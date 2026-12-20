@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My First Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6f8;
+      color: #222;
+      text-align: center;
+    }
+    header {
+      background: #1e293b;
+      color: white;
+      padding: 60px 20px;
+    }
+    main {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Welcome to My Website</h1>
+    <p>Built from scratch in VS Code.</p>
+  </header>
+
+  <main>
+    <h2>About</h2>
+    <p>This is my first live webpage. I can edit this text anytime.</p>
+    <button onclick="showMessage()">Click Me</button>
+    <p id="msg" style="margin-top: 20px; font-weight: bold; color: #2563eb;"></p>
+  </main>
+
+  <script>
+    function showMessage() {
+      document.getElementById("msg").innerText = "It works! Your JavaScript is running.";
+    }
+  </script>
+</body>
+</html>

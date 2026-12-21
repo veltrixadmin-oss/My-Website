@@ -723,26 +723,7 @@
     }
 
     function loadLinkedTripExpenses() {
-      try {
-        const raw = localStorage.getItem(TRIP_EXPENSES_KEY);
-        if (!raw) return [];
-        const list = JSON.parse(raw);
-        if (!Array.isArray(list)) return [];
-        return list.map((e, i) => ({
-          id: e.id || ('TE-' + i),
-          date: e.date || new Date().toISOString().slice(0, 10),
-          vehicle: (e.truckPlate || e.vehicle || e.plate || 'UNASSIGNED').toUpperCase(),
-          tripId: (e.tripId || e.trip || 'TRIP').toUpperCase(),
-          type: 'expense',
-          category: (e.category || e.type || 'TRIP EXPENSE').toUpperCase(),
-          remarks: e.remarks || '',
-          desc: e.desc || e.description || 'Linked trip expense',
-          amount: Number(e.amount || e.cost) || 0,
-          source: 'Trip'
-        }));
-      } catch {
-        return [];
-      }
+      return [];
     }
 
     function inr(num) {

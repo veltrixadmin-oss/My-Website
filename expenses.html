@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -675,27 +675,46 @@
     const TRIP_EXPENSES_KEY = 'veltrix-expenses-registry';
     const BANKS_KEY = 'veltrix-bank-accounts';
 
-    const DEFAULT_BANKS = [
-      { id: 'B-1', name: 'HDFC Bank', last4: '1234', balance: 150000 }
-    ];
+    // Convert Supabase snake_case row to UI camelCase object
+    function fromCloudLedger(e) {
+      return {
+        id: e.id,
+        date: e.date,
+        vehicle: e.vehicle || 'GENERAL',
+        tripId: e.trip_id ?? e.tripId ?? '',
+        type: e.type || 'expense',
+        category: e.category || 'OTHER',
+        remarks: e.remarks || '',
+        desc: e.description ?? e.desc ?? '',
+        amount: Number(e.amount) || 0,
+        bankId: e.bank_id ?? e.bankId ?? '',
+        source: e.source || 'Manual'
+      };
+    }
 
-    const DEFAULT_ENTRIES = [
-      { id: 'L-1', date: '2023-11-12', vehicle: 'KA-01-JK-1234', tripId: 'TRP002', type: 'expense', category: 'TOLL TAX', remarks: '', desc: 'Hosur Toll Plaza', amount: 500, bankId: 'B-1' },
-      { id: 'L-2', date: '2023-11-10', vehicle: 'KA-01-JK-1234', tripId: 'TRP002', type: 'income', category: 'TRIP FARE', remarks: '', desc: 'Revenue from Global Steel Works', amount: 45000, bankId: 'B-1' },
-      { id: 'L-3', date: '2023-11-08', vehicle: 'MH-12-AQ-9876', tripId: 'TRP001', type: 'expense', category: 'DIESEL', remarks: '', desc: 'HP Fuel Station Highway', amount: 12000, bankId: 'B-1' },
-      { id: 'L-4', date: '2023-11-05', vehicle: 'MH-12-AQ-9876', tripId: 'TRP001', type: 'income', category: 'TRIP FARE', remarks: '', desc: 'Revenue from ABC Cement Ltd', amount: 25000, bankId: 'B-1' }
-    ];
+    // Convert UI camelCase object to Supabase snake_case row
+    function toCloudLedger(e) {
+      return {
+        id: e.id,
+        date: e.date,
+        vehicle: e.vehicle,
+        trip_id: e.tripId || '',
+        type: e.type,
+        category: e.category,
+        remarks: e.remarks || '',
+        description: e.desc || '',
+        amount: Number(e.amount) || 0,
+        bank_id: e.bankId || '',
+        source: e.source || 'Manual'
+      };
+    }
 
-    function loadJson(key, fallback) {
+    function loadJson(key) {
       try {
         const raw = localStorage.getItem(key);
-        if (!raw) {
-          localStorage.setItem(key, JSON.stringify(fallback));
-          return [...fallback];
-        }
-        return JSON.parse(raw);
+        return raw ? JSON.parse(raw) : [];
       } catch {
-        return [...fallback];
+        return [];
       }
     }
 
@@ -734,13 +753,54 @@
       return String(raw || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     }
 
-    let banks = loadJson(BANKS_KEY, DEFAULT_BANKS);
-    let entries = loadJson(STORAGE_KEY, DEFAULT_ENTRIES);
+    // Clean start: no sample seed data
+    let banks = [];
+    let entries = [];
+
+    async function syncFromSupabase() {
+      banks = loadJson(BANKS_KEY);
+      entries = loadJson(STORAGE_KEY).map(fromCloudLedger);
+      renderBanks();
+      renderLedger();
+
+      if (typeof cloudLoad === 'function') {
+        const [cBanks, cLedger] = await Promise.all([
+          cloudLoad('bank_accounts'),
+          cloudLoad('ledger')
+        ]);
+
+        if (Array.isArray(cBanks)) {
+          banks = cBanks.map(b => ({
+            id: b.id,
+            name: b.name,
+            last4: b.last4,
+            balance: Number(b.balance) || 0
+          }));
+          saveJson(BANKS_KEY, banks);
+        }
+
+        if (Array.isArray(cLedger)) {
+          entries = cLedger.map(fromCloudLedger);
+          saveJson(STORAGE_KEY, entries);
+        }
+
+        renderBanks();
+        renderLedger();
+      }
+    }
 
     function renderBanks() {
       const listEl = document.getElementById('bank-list');
       const total = banks.reduce((sum, b) => sum + (Number(b.balance) || 0), 0);
       document.getElementById('total-bank-balance').textContent = inr(total);
+
+      if (banks.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:4px 0;">No bank accounts linked yet. Click "Link Bank" to add one.</div>`;
+        const emptyOpt = `<option value="">No Bank Linked</option>`;
+        document.getElementById('e-bank').innerHTML = emptyOpt;
+        document.getElementById('s-bank').innerHTML = emptyOpt;
+        return;
+      }
 
       listEl.innerHTML = banks.map(b => `
         <div class="bank-item">
@@ -757,12 +817,21 @@
       document.getElementById('s-bank').innerHTML = optionsHtml;
     }
 
-    function adjustBankBalance(bankId, type, amount) {
+    async function adjustBankBalance(bankId, type, amount) {
+      if (!bankId) return;
       const b = banks.find(acc => acc.id === bankId);
       if (!b) return;
       b.balance = Number(b.balance) + (type === 'income' ? Number(amount) : -Number(amount));
       saveJson(BANKS_KEY, banks);
       renderBanks();
+      if (typeof cloudSave === 'function') {
+        await cloudSave('bank_accounts', {
+          id: b.id,
+          name: b.name,
+          last4: b.last4,
+          balance: Number(b.balance) || 0
+        });
+      }
     }
 
     function getAllCombinedEntries() {
@@ -796,7 +865,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No matching ledger entries found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No ledger entries yet. Click "Add Income" or "Add Expense" to start.</td></tr>`;
         return;
       }
 
@@ -851,22 +920,26 @@
       b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
     });
 
-    // Bank Modal
+    // Bank Modal (Supabase synced)
     function openBankModal() {
       document.getElementById('bank-form').reset();
       document.getElementById('bank-modal').classList.add('open');
     }
-    document.getElementById('bank-form').addEventListener('submit', e => {
+    document.getElementById('bank-form').addEventListener('submit', async e => {
       e.preventDefault();
-      banks.push({
+      const newBank = {
         id: 'B-' + Date.now(),
         name: document.getElementById('b-name').value.trim(),
         last4: document.getElementById('b-last4').value.trim(),
         balance: Number(document.getElementById('b-balance').value) || 0
-      });
+      };
+      banks.push(newBank);
       saveJson(BANKS_KEY, banks);
       renderBanks();
       document.getElementById('bank-modal').classList.remove('open');
+      if (typeof cloudSave === 'function') {
+        await cloudSave('bank_accounts', newBank);
+      }
     });
 
     // SMS Capture & Parser
@@ -912,7 +985,7 @@
       syncSmsRemarks();
     }
 
-    document.getElementById('sms-form').addEventListener('submit', e => {
+    document.getElementById('sms-form').addEventListener('submit', async e => {
       e.preventDefault();
       const type = document.getElementById('s-type').value;
       const bankId = document.getElementById('s-bank').value;
@@ -922,7 +995,7 @@
       const vehicle = (document.getElementById('s-vehicle').value.trim() || 'GENERAL').toUpperCase();
       const tripId = parseTripIds(document.getElementById('s-trip').value).join(', ') || 'SMS';
 
-      entries.unshift({
+      const newEntry = {
         id: 'SMS-' + Date.now(),
         date: document.getElementById('s-date').value,
         vehicle,
@@ -934,14 +1007,20 @@
         amount,
         bankId,
         source: 'SMS'
-      });
+      };
+
+      entries.unshift(newEntry);
       saveJson(STORAGE_KEY, entries);
-      adjustBankBalance(bankId, type, amount);
+      await adjustBankBalance(bankId, type, amount);
       document.getElementById('sms-modal').classList.remove('open');
       renderLedger();
+
+      if (typeof cloudSave === 'function') {
+        await cloudSave('ledger', toCloudLedger(newEntry));
+      }
     });
 
-    // Manual Income / Expense Modal
+    // Manual Income / Expense Modal (Supabase synced)
     const modal = document.getElementById('entry-modal');
     const submitBtn = document.getElementById('modal-submit-btn');
 
@@ -964,7 +1043,7 @@
       modal.classList.add('open');
     }
 
-    document.getElementById('entry-form').addEventListener('submit', e => {
+    document.getElementById('entry-form').addEventListener('submit', async e => {
       e.preventDefault();
       const type = document.getElementById('e-type').value;
       const bankId = document.getElementById('e-bank').value;
@@ -973,7 +1052,7 @@
       const remarks = category === 'OTHER' ? document.getElementById('e-remarks').value.trim().toUpperCase() : '';
       const tripIds = parseTripIds(document.getElementById('e-trip').value).join(', ');
 
-      entries.unshift({
+      const newEntry = {
         id: 'L-' + Date.now(),
         date: document.getElementById('e-date').value,
         vehicle: document.getElementById('e-vehicle').value.trim().toUpperCase(),
@@ -985,13 +1064,19 @@
         amount,
         bankId,
         source: 'Manual'
-      });
+      };
+
+      entries.unshift(newEntry);
       saveJson(STORAGE_KEY, entries);
-      adjustBankBalance(bankId, type, amount);
+      await adjustBankBalance(bankId, type, amount);
       e.target.reset();
       syncEntryRemarks();
       modal.classList.remove('open');
       renderLedger();
+
+      if (typeof cloudSave === 'function') {
+        await cloudSave('ledger', toCloudLedger(newEntry));
+      }
     });
 
     // Search
@@ -1058,9 +1143,10 @@
       }
     });
 
-    renderBanks();
-    renderLedger();
-    updateProfileMenu();
+    window.addEventListener('DOMContentLoaded', () => {
+      syncFromSupabase();
+      updateProfileMenu();
+    });
   </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -580,7 +580,7 @@
           </div>
           <div class="form-group">
             <label>Advance Payment (₹)</label>
-            <input type="number" id="m-advance" value="20000" min="0" step="any" required>
+            <input type="number" id="m-advance" value="0" min="0" step="any" required>
           </div>
         </div>
 
@@ -669,57 +669,52 @@
     const STORAGE_KEY = 'veltrix-trip-logs';
     const EDIT_LOCK_DAYS = 39; // 1.3 months ≈ 39 days
 
-    const DEFAULT_TRIPS = [
-      {
-        id: 'VLT-101',
-        date: '2026-12-18',
-        plate: 'KA-01-JK-1234',
-        client: 'GLOBAL STEEL WORKS',
-        origin: 'BANGALORE',
-        destination: 'CHENNAI',
-        status: 'ongoing',
-        completedAt: null,
-        ratePerTon: 1500,
-        loadQty: 30,
-        receivedQty: 0,
-        totalFare: 45000,
-        totalReceivedFare: 0,
-        advancePayment: 20000,
-        expenses: [
-          { category: 'Diesel Expense', amount: 8000 },
-          { category: 'Driver', amount: 2000 }
-        ],
-        days: 4
-      },
-      {
-        id: 'VLT-102',
-        date: '2026-12-10',
-        plate: 'MH-12-AQ-9876',
-        client: 'ABC CEMENT LTD',
-        origin: 'RAIPUR',
-        destination: 'NAGPUR',
-        status: 'completed',
-        completedAt: '2026-12-13',
-        ratePerTon: 1000,
-        loadQty: 25,
-        receivedQty: 24.5,
-        totalFare: 25000,
-        totalReceivedFare: 24500,
-        advancePayment: 15000,
-        expenses: [
-          { category: 'Diesel Expense', amount: 6000 },
-          { category: 'Toll', amount: 2000 }
-        ],
-        days: 3
-      }
-    ];
+    // Convert Supabase snake_case row to UI camelCase object
+    function fromCloudTrip(t) {
+      return normalizeTrip({
+        id: t.id,
+        date: t.date,
+        plate: t.plate,
+        client: t.client,
+        origin: t.origin,
+        destination: t.destination,
+        status: t.status,
+        completedAt: t.completed_at ?? t.completedAt ?? null,
+        ratePerTon: t.rate_per_ton ?? t.ratePerTon ?? 0,
+        loadQty: t.load_qty ?? t.loadQty ?? 0,
+        receivedQty: t.received_qty ?? t.receivedQty ?? 0,
+        totalFare: t.total_fare ?? t.totalFare ?? 0,
+        totalReceivedFare: t.total_received_fare ?? t.totalReceivedFare ?? 0,
+        advancePayment: t.advance_payment ?? t.advancePayment ?? 0,
+        expenses: Array.isArray(t.expenses) ? t.expenses : [],
+        days: t.days ?? 1
+      });
+    }
+
+    // Convert UI camelCase object to Supabase snake_case row
+    function toCloudTrip(t) {
+      return {
+        id: t.id,
+        date: t.date,
+        plate: t.plate,
+        client: t.client,
+        origin: t.origin,
+        destination: t.destination,
+        status: t.status,
+        completed_at: t.completedAt || null,
+        rate_per_ton: Number(t.ratePerTon) || 0,
+        load_qty: Number(t.loadQty) || 0,
+        received_qty: Number(t.receivedQty) || 0,
+        total_fare: Number(t.totalFare) || 0,
+        total_received_fare: Number(t.totalReceivedFare) || 0,
+        advance_payment: Number(t.advancePayment) || 0,
+        expenses: Array.isArray(t.expenses) ? t.expenses : [],
+        days: Number(t.days) || 1
+      };
+    }
 
     function normalizeTrip(t) {
       let expenses = Array.isArray(t.expenses) ? t.expenses : [];
-      if (!Array.isArray(t.expenses)) {
-        if (Number(t.diesel) > 0) expenses.push({ category: 'Diesel Expense', amount: Number(t.diesel) });
-        if (Number(t.driver) > 0) expenses.push({ category: 'Driver', amount: Number(t.driver) });
-      }
       const ratePerTon = Number(t.ratePerTon) || 0;
       const loadQty = Number(t.loadQty) || 0;
       const receivedQty = Number(t.receivedQty) || 0;
@@ -729,7 +724,7 @@
       const completedAt = t.status === 'completed' ? (t.completedAt || t.date || '2026-12-01') : null;
       return {
         ...t,
-        date: t.date || '2026-12-01',
+        date: t.date || new Date().toISOString().slice(0, 10),
         completedAt,
         ratePerTon,
         loadQty,
@@ -741,7 +736,6 @@
       };
     }
 
-    // Check if trip editing is auto-locked (1.3 months / 39 days after completion)
     function isEditLocked(trip) {
       if (trip.status !== 'completed' || !trip.completedAt) return false;
       const completedDate = new Date(trip.completedAt);
@@ -768,16 +762,12 @@
       return new Date(year, month - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
     }
 
-    function loadTrips() {
+    function loadLocalTrips() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_TRIPS));
-          return DEFAULT_TRIPS.map(normalizeTrip);
-        }
-        return JSON.parse(raw).map(normalizeTrip);
+        return raw ? JSON.parse(raw).map(normalizeTrip) : [];
       } catch {
-        return DEFAULT_TRIPS.map(normalizeTrip);
+        return [];
       }
     }
 
@@ -789,10 +779,26 @@
       return '₹' + Number(num || 0).toLocaleString('en-IN');
     }
 
-    let trips = loadTrips();
+    let trips = [];
     let activeFilter = 'all';
     let selectedMonth = 'all';
     let modalExpenses = [];
+
+    async function syncFromSupabase() {
+      trips = loadLocalTrips();
+      populateMonthFilter();
+      renderTrips();
+
+      if (typeof cloudLoad === 'function') {
+        const cloudTrips = await cloudLoad('trips');
+        if (Array.isArray(cloudTrips)) {
+          trips = cloudTrips.map(fromCloudTrip);
+          saveTrips(trips);
+          populateMonthFilter();
+          renderTrips();
+        }
+      }
+    }
 
     function populateMonthFilter() {
       const select = document.getElementById('month-filter');
@@ -844,7 +850,6 @@
 
       const ongoingCount = monthTrips.filter(t => t.status === 'ongoing').length;
       const completedCount = monthTrips.filter(t => t.status === 'completed').length;
-      // Pending = Total Fare - Advance Payment
       const totalOutstanding = monthTrips.reduce((sum, t) => sum + Math.max(0, t.totalFare - t.advancePayment), 0);
 
       document.getElementById('kpi-total-label').textContent =
@@ -865,27 +870,25 @@
         const tripNoText = mInfo ? `trip #${mInfo.num} ${mInfo.monthLabel}`.toLowerCase() : '';
         const matchesSearch =
           !query ||
-          t.plate.toLowerCase().includes(query) ||
-          t.client.toLowerCase().includes(query) ||
-          t.origin.toLowerCase().includes(query) ||
-          t.destination.toLowerCase().includes(query) ||
+          (t.plate || '').toLowerCase().includes(query) ||
+          (t.client || '').toLowerCase().includes(query) ||
+          (t.origin || '').toLowerCase().includes(query) ||
+          (t.destination || '').toLowerCase().includes(query) ||
           tripNoText.includes(query);
         return matchesTab && matchesSearch;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="trip-card" style="text-align:center;color:var(--text-muted);">No matching trip records found for this selection.</div>`;
+        container.innerHTML = `<div class="trip-card" style="text-align:center;color:var(--text-muted);">No trips logged yet. Click "+ Create Trip" to add your first trip.</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(t => {
         const totalExp = getTotalExpenses(t);
-        // If Received Qty is filled, use Total Received Fare; otherwise use Total Fare
         const activeFare = (t.receivedQty > 0) ? t.totalReceivedFare : t.totalFare;
         const netProfit = activeFare - totalExp;
         const isLowProfit = activeFare <= 0 || netProfit < (activeFare * 0.35);
 
-        // Pending = Total Fare - Advance Payment
         const pending = Math.max(0, t.totalFare - t.advancePayment);
         const pillClass = t.status === 'ongoing' ? 'pill-ongoing' : 'pill-completed';
         const pillText = t.status === 'ongoing' ? 'IN-PROGRESS' : 'COMPLETED';
@@ -1135,8 +1138,8 @@
       }
     };
 
-    // Quick Mark Complete from trip card
-    window.quickCompleteTrip = function (tripId) {
+    // Quick Mark Complete from trip card (Supabase synced)
+    window.quickCompleteTrip = async function (tripId) {
       const t = trips.find(x => x.id === tripId);
       if (!t) return;
       if (isEditLocked(t)) {
@@ -1152,6 +1155,9 @@
       t.totalReceivedFare = t.ratePerTon * t.receivedQty;
       saveTrips(trips);
       renderTrips();
+      if (typeof cloudSave === 'function') {
+        await cloudSave('trips', toCloudTrip(t));
+      }
     };
 
     // Mark Trip Complete button inside modal
@@ -1170,14 +1176,13 @@
     document.getElementById('close-modal-btn').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
-    // Save Create or Edit Trip
-    document.getElementById('create-trip-form').addEventListener('submit', (e) => {
+    // Save Create or Edit Trip (Supabase synced)
+    document.getElementById('create-trip-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('edit-trip-id').value;
       const status = document.getElementById('m-status').value;
       const receivedQty = Number(document.getElementById('m-received-qty').value) || 0;
 
-      // Require Received Qty if marking trip as Completed
       if (status === 'completed' && receivedQty <= 0) {
         alert('Please enter Received Qty (Tons) to mark this trip as Completed.');
         document.getElementById('m-received-qty').focus();
@@ -1227,6 +1232,10 @@
       populateMonthFilter();
       modal.classList.remove('open');
       renderTrips();
+
+      if (typeof cloudSave === 'function') {
+        await cloudSave('trips', toCloudTrip(tripData));
+      }
     });
 
     // Export CSV
@@ -1308,9 +1317,10 @@
       }
     });
 
-    populateMonthFilter();
-    renderTrips();
-    updateProfileMenu();
+    window.addEventListener('DOMContentLoaded', () => {
+      syncFromSupabase();
+      updateProfileMenu();
+    });
   </script>
 </body>
 </html>

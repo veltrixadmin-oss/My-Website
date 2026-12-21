@@ -1,4 +1,4 @@
-// supabase.js — Veltrix Group Cloud Sync (Supabase)
+// supabase.js — Veltrix Group Cloud Sync & Auth (Supabase)
 // Include the Supabase CDN script before this file in your HTML:
 // <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 // <script src="supabase.js" defer></script>
@@ -18,6 +18,80 @@ const VELTRIX_TABLE_MAP = {
   'veltrix-bank-accounts': 'bank_accounts',
   'veltrix-gps-links': 'gps_links'
 };
+
+/**
+ * Auth Helper: Check active session and redirect to login.html if signed out
+ */
+async function requireAuth() {
+  const path = window.location.pathname.toLowerCase();
+  const isPublicPage =
+    path.endsWith('/login.html') ||
+    path.endsWith('/about.html') ||
+    path.endsWith('/contact.html');
+
+  try {
+    const { data: { session } } = await veltrixSupabase.auth.getSession();
+
+    if (session && session.user) {
+      localStorage.setItem('veltrix-user-session', JSON.stringify({
+        id: session.user.id,
+        email: session.user.email
+      }));
+      return session;
+    }
+
+    if (!isPublicPage) {
+      localStorage.removeItem('veltrix-user-session');
+      window.location.href = 'login.html';
+    }
+    return null;
+  } catch (err) {
+    console.error('Auth session check error:', err);
+    return null;
+  }
+}
+
+/**
+ * Auth Helper: Sign in with Email & Password
+ */
+async function cloudSignIn(email, password) {
+  try {
+    const { data, error } = await veltrixSupabase.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    if (data && data.user) {
+      localStorage.setItem('veltrix-user-session', JSON.stringify({
+        id: data.user.id,
+        email: data.user.email
+      }));
+    }
+    return { success: true, data };
+  } catch (err) {
+    return { success: false, error: err.message || 'Network error' };
+  }
+}
+
+/**
+ * Auth Helper: Sign out and redirect to login.html
+ */
+async function cloudSignOut() {
+  try {
+    await veltrixSupabase.auth.signOut();
+  } catch (err) {
+    console.error('Sign out error:', err);
+  }
+  localStorage.removeItem('veltrix-user-session');
+  window.location.href = 'login.html';
+}
+
+// Run auth guard automatically on page load
+document.addEventListener('DOMContentLoaded', () => {
+  requireAuth();
+});
 
 /**
  * Load all rows from a Supabase table

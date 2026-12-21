@@ -1,0 +1,73 @@
+/* Veltrix Group Theme System */
+:root,
+[data-theme="navy"] {
+  color-scheme: dark;
+  --bg-color: #0A192F;
+  --surface-color: #112240;
+  --surface-hover: #1D3461;
+  --text-color: #E6F1FF;
+  --muted-text: #8892B0;
+  --primary-color: #64FFDA;
+  --primary-hover: #4CD6B7;
+  --primary-text: #0A192F;
+  --border-color: #233554;
+  --input-bg: #0A192F;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --shadow: 0 4px 12px rgba(2, 12, 27, 0.45);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-color: #F1F5F9;
+  --surface-color: #FFFFFF;
+  --surface-hover: #F8FAFC;
+  --text-color: #0F172A;
+  --muted-text: #475569;
+  --primary-color: #0A192F;
+  --primary-hover: #1E3A8A;
+  --primary-text: #FFFFFF;
+  --border-color: #CBD5E1;
+  --input-bg: #FFFFFF;
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #09090B;
+  --surface-color: #18181B;
+  --surface-hover: #27272A;
+  --text-color: #FAFAFA;
+  --muted-text: #A1A1AA;
+  --primary-color: #3B82F6;
+  --primary-hover: #60A5FA;
+  --primary-text: #FFFFFF;
+  --border-color: #27272A;
+  --input-bg: #09090B;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="ocean"] {
+  color-scheme: light;
+  --bg-color: #ECFEFF;
+  --surface-color: #FFFFFF;
+  --surface-hover: #CFFAFE;
+  --text-color: #083344;
+  --muted-text: #155E75;
+  --primary-color: #0E7490;
+  --primary-hover: #155E75;
+  --primary-text: #FFFFFF;
+  --border-color: #A5F3FC;
+  --input-bg: #FFFFFF;
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --shadow: 0 2px 8px rgba(8, 51, 68, 0.1);
+}

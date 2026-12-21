@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veltrix Group — Live GPS Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet Map CSS & JS (Free OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="theme.js" defer></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --navy: #0B193C;
+      --navy-dark: #071029;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --orange: #F97316;
+      --orange-bg: #FFF7ED;
+      --red: #EF4444;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 500;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .icon-btn {
+      background: transparent; border: none; padding: 6px; cursor: pointer;
+      color: var(--navy); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+    }
+    .brand-lockup { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.65rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .avatar-btn {
+      width: 34px; height: 34px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
+      border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* Container */
+    .container {
+      max-width: 560px; margin: 0 auto; padding: 16px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    @media (min-width: 768px) { .container { max-width: 860px; } }
+
+    .page-title { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .page-subtitle {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-light);
+      letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 0 0;
+    }
+
+    /* Action Buttons */
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-primary {
+      background: var(--navy); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .btn-outline {
+      background: var(--surface); color: var(--navy); border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .btn-green {
+      background: var(--green); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+
+    /* Map Card */
+    .map-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--navy);
+      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    #map { width: 100%; height: 360px; z-index: 1; }
+
+    /* Vehicle Status Cards */
+    .vehicle-list { display: flex; flex-direction: column; gap: 10px; }
+    .v-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 10px;
+      padding: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+    }
+    .v-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer;
+    }
+    .v-plate { font-size: 0.98rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .v-meta { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+    .v-gps-url {
+      font-size: 0.68rem; color: var(--green); font-weight: 600; margin-top: 4px; word-break: break-all;
+    }
+
+    .v-actions { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid #F1F5F9; padding-top: 10px; }
+    .btn-sm {
+      border: 1px solid var(--border); background: var(--surface-muted); color: var(--navy);
+      border-radius: 6px; padding: 6px 10px; font-size: 0.66rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; display: inline-flex; align-items: center;
+      gap: 4px; cursor: pointer; text-decoration: none;
+    }
+    .btn-sm:hover { background: #E2E8F0; }
+    .btn-sm.maps { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+    .btn-sm.live-link { background: var(--green-bg); color: var(--green); border-color: #BBF7D0; }
+
+    .status-pill {
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .pill-live { background: var(--green-bg); color: var(--green); }
+    .pill-idle { background: var(--orange-bg); color: var(--orange); }
+    .pill-active { background: var(--surface-muted); color: var(--navy); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.45);
+      z-index: 700; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); width: 100%; max-width: 440px; border-radius: 12px;
+      padding: 20px; box-shadow: var(--shadow-md);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group label { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .form-group input, .form-group select {
+      padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font: inherit; font-size: 0.88rem; color: var(--navy);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11,25,60,0.35); z-index: 600; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -260px; width: 250px; height: 100%; background: var(--surface);
+      z-index: 610; padding: 20px 16px; box-shadow: var(--shadow-md); transition: left 0.25s ease;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .drawer.open { left: 0; }
+    .drawer a { padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 0.92rem; }
+    .drawer a:hover, .drawer a.active { background: var(--surface-muted); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      align-items: center; padding: 8px 0 10px; z-index: 500;
+    }
+    .nav-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
+      color: var(--text-light); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; flex: 1;
+    }
+    .nav-tab i { width: 20px; height: 20px; }
+    .nav-tab.active { color: var(--navy); }
+  </style>
+</head>
+<body>
+
+  <!-- Slide-out Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div style="margin-bottom: 14px; padding-left: 8px;">
+      <div class="brand-title">VELTRIX</div>
+      <div class="brand-sub">GROUP</div>
+    </div>
+    <a href="Index.html">Dashboard</a>
+    <a href="trips.html">Trips</a>
+    <a href="Expenses.html">Expenses</a>
+    <a href="fleet.html">Fleet</a>
+    <a href="tracking.html" class="active">Live GPS</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" style="color: #DC2626; margin-top: auto;">Sign Out</a>
+  </aside>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="menu-btn" aria-label="Open menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <a href="Index.html" class="brand-lockup">
+        <span class="brand-title">VELTRIX</span>
+        <span class="brand-sub">GROUP</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <button class="avatar-btn" onclick="location.href='login.html'" aria-label="Profile">
+        <i data-lucide="user" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div>
+      <h1 class="page-title">LIVE GPS TRACKING</h1>
+      <p class="page-subtitle" id="status-text">Synced with Fleet Registry &bull; Google Maps Enabled</p>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-primary" id="open-gps-modal-btn" type="button">
+        <i data-lucide="link" style="width:15px;height:15px;"></i>
+        Add GPS Link
+      </button>
+      <button class="btn-green" id="my-gps-btn" type="button">
+        <i data-lucide="locate" style="width:15px;height:15px;"></i>
+        Track My Device GPS
+      </button>
+      <button class="btn-outline" id="sim-btn" type="button">
+        <i data-lucide="play" style="width:15px;height:15px;"></i>
+        <span id="sim-label">Simulate</span>
+      </button>
+      <button class="btn-outline" id="fit-btn" type="button">
+        <i data-lucide="maximize-2" style="width:15px;height:15px;"></i>
+        View All
+      </button>
+    </div>
+
+    <div class="map-card">
+      <div id="map"></div>
+    </div>
+
+    <section class="vehicle-list" id="vehicle-list"></section>
+  </main>
+
+  <!-- Add / Edit GPS Link Modal -->
+  <div class="modal-backdrop" id="gps-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Link GPS Tracker to Vehicle</h2>
+        <button class="icon-btn" id="close-gps-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <form id="gps-form">
+        <div class="form-group">
+          <label>Select Vehicle (from Fleet)</label>
+          <select id="g-plate" required></select>
+        </div>
+        <div class="form-group">
+          <label>Live GPS Tracking URL (Optional)</label>
+          <input type="url" id="g-url" placeholder="https://maps.google.com/... or tracker link">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Latitude</label>
+            <input type="number" step="any" id="g-lat" placeholder="21.2514" required>
+          </div>
+          <div class="form-group">
+            <label>Longitude</label>
+            <input type="number" step="any" id="g-lng" placeholder="81.6296" required>
+          </div>
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%; justify-content:center; margin-top:6px;">
+          Save GPS Link
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="Index.html" class="nav-tab">
+      <i data-lucide="bar-chart-2"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="trips.html" class="nav-tab">
+      <i data-lucide="map-pin"></i>
+      <span>Trips</span>
+    </a>
+    <a href="Expenses.html" class="nav-tab">
+      <i data-lucide="receipt"></i>
+      <span>Expenses</span>
+    </a>
+    <a href="fleet.html" class="nav-tab">
+      <i data-lucide="truck"></i>
+      <span>Fleet</span>
+    </a>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    // Drawer toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+    menuBtn.addEventListener('click', () => { drawer.classList.add('open'); backdrop.classList.add('open'); });
+    backdrop.addEventListener('click', () => { drawer.classList.remove('open'); backdrop.classList.remove('open'); });
+
+    // Storage Keys — Linked directly to fleet.html
+    const FLEET_KEY = 'veltrix-fleet-registry';
+    const GPS_KEY = 'veltrix-gps-links';
+
+    const DEFAULT_FLEET = [
+      { id: 'F-1', plate: 'MH-12-AQ-9876', model: 'ASHOK LEYLAND 4220', driver: 'Rajesh Verma', status: 'active' },
+      { id: 'F-2', plate: 'KA-01-JK-1234', model: 'TATA PRIMA 4028.S', driver: 'Amit Patel', status: 'on-trip' }
+    ];
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    const fleetData = loadJson(FLEET_KEY, DEFAULT_FLEET);
+    const gpsLinks = loadJson(GPS_KEY, {
+      'MH-12-AQ-9876': { lat: 21.2514, lng: 81.6296, url: '' },
+      'KA-01-JK-1234': { lat: 22.0797, lng: 82.1409, url: '' }
+    });
+
+    // Build combined live vehicle list from Fleet + GPS Links
+    let vehicles = fleetData.map((f, idx) => {
+      const saved = gpsLinks[f.plate] || {};
+      return {
+        plate: f.plate,
+        driver: f.driver || 'Unassigned',
+        model: f.model || 'Fleet Vehicle',
+        status: f.status || 'active',
+        lat: Number(saved.lat) || (21.2514 + idx * 0.45),
+        lng: Number(saved.lng) || (81.6296 + idx * 0.35),
+        gpsUrl: saved.url || '',
+        speed: f.status === 'on-trip' ? 54 : 0
+      };
+    });
+
+    // Initialize Leaflet Map
+    const map = L.map('map').setView([22.3595, 82.7501], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markers = {};
+
+    function populatePlateSelect() {
+      const sel = document.getElementById('g-plate');
+      sel.innerHTML = vehicles.map(v => `<option value="${v.plate}">${v.plate} (${v.driver})</option>`).join('');
+    }
+
+    function openGpsModal(plate = '') {
+      populatePlateSelect();
+      const targetPlate = plate || (vehicles[0] && vehicles[0].plate) || '';
+      const v = vehicles.find(x => x.plate === targetPlate);
+      document.getElementById('g-plate').value = targetPlate;
+      document.getElementById('g-url').value = v ? v.gpsUrl : '';
+      document.getElementById('g-lat').value = v ? v.lat : 21.2514;
+      document.getElementById('g-lng').value = v ? v.lng : 81.6296;
+      document.getElementById('gps-modal').classList.add('open');
+    }
+
+    function renderMarkersAndList() {
+      const listEl = document.getElementById('vehicle-list');
+      listEl.innerHTML = '';
+
+      vehicles.forEach(v => {
+        const googleMapsUrl = `https://www.google.com/maps?q=${v.lat},${v.lng}`;
+        const popupHtml = `
+          <strong>${v.plate}</strong><br>
+          Driver: ${v.driver}<br>
+          Speed: ${v.speed} km/h<br>
+          <a href="${googleMapsUrl}" target="_blank" rel="noopener">Open in Google Maps</a>
+          ${v.gpsUrl ? `<br><a href="${v.gpsUrl}" target="_blank" rel="noopener">Open GPS Link</a>` : ''}
+        `;
+
+        if (!markers[v.plate]) {
+          markers[v.plate] = L.marker([v.lat, v.lng]).addTo(map).bindPopup(popupHtml);
+        } else {
+          markers[v.plate].setLatLng([v.lat, v.lng]).setPopupContent(popupHtml);
+        }
+
+        const pillClass = v.status === 'on-trip' ? 'pill-live' : (v.status === 'maintenance' ? 'pill-idle' : 'pill-active');
+        const pillText = v.status === 'on-trip' ? 'ON TRIP' : v.status.toUpperCase();
+
+        const card = document.createElement('div');
+        card.className = 'v-card';
+        card.innerHTML = `
+          <div class="v-top" data-plate="${v.plate}">
+            <div>
+              <h3 class="v-plate">${v.plate}</h3>
+              <div class="v-meta">${v.driver} &bull; ${v.model} &bull; ${v.speed} km/h</div>
+              <div class="v-meta" style="color:var(--text-light);">GPS: ${v.lat.toFixed(5)}, ${v.lng.toFixed(5)}</div>
+              ${v.gpsUrl ? `<div class="v-gps-url">Linked GPS: ${v.gpsUrl}</div>` : ''}
+            </div>
+            <span class="status-pill ${pillClass}">${pillText}</span>
+          </div>
+          <div class="v-actions">
+            <a href="${googleMapsUrl}" target="_blank" rel="noopener" class="btn-sm maps">
+              <i data-lucide="map" style="width:12px;height:12px;"></i> Google Maps
+            </a>
+            ${v.gpsUrl ? `
+              <a href="${v.gpsUrl}" target="_blank" rel="noopener" class="btn-sm live-link">
+                <i data-lucide="external-link" style="width:12px;height:12px;"></i> Track in GPS
+              </a>
+            ` : ''}
+            <button type="button" class="btn-sm" onclick="openGpsModal('${v.plate}')">
+              <i data-lucide="link" style="width:12px;height:12px;"></i> ${v.gpsUrl ? 'Edit GPS Link' : 'Add GPS Link'}
+            </button>
+          </div>
+        `;
+
+        card.querySelector('.v-top').addEventListener('click', () => {
+          map.setView([v.lat, v.lng], 13);
+          markers[v.plate].openPopup();
+        });
+        listEl.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Modal handlers
+    document.getElementById('open-gps-modal-btn').addEventListener('click', () => openGpsModal());
+    document.getElementById('close-gps-modal').addEventListener('click', () => {
+      document.getElementById('gps-modal').classList.remove('open');
+    });
+    document.getElementById('gps-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'gps-modal') e.target.classList.remove('open');
+    });
+
+    document.getElementById('gps-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const plate = document.getElementById('g-plate').value;
+      const url = document.getElementById('g-url').value.trim();
+      const lat = Number(document.getElementById('g-lat').value);
+      const lng = Number(document.getElementById('g-lng').value);
+
+      gpsLinks[plate] = { lat, lng, url };
+      localStorage.setItem(GPS_KEY, JSON.stringify(gpsLinks));
+
+      const v = vehicles.find(x => x.plate === plate);
+      if (v) {
+        v.lat = lat;
+        v.lng = lng;
+        v.gpsUrl = url;
+      }
+
+      document.getElementById('gps-modal').classList.remove('open');
+      renderMarkersAndList();
+      map.setView([lat, lng], 13);
+      if (markers[plate]) markers[plate].openPopup();
+    });
+
+    // Fit all markers in view
+    document.getElementById('fit-btn').addEventListener('click', () => {
+      const markerValues = Object.values(markers);
+      if (markerValues.length === 0) return;
+      const group = L.featureGroup(markerValues);
+      map.fitBounds(group.getBounds().pad(0.25));
+    });
+
+    // Simulate live truck movement
+    let simTimer = null;
+    document.getElementById('sim-btn').addEventListener('click', () => {
+      const label = document.getElementById('sim-label');
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        label.textContent = 'Simulate';
+        document.getElementById('status-text').textContent = 'Simulation paused';
+      } else {
+        label.textContent = 'Stop';
+        document.getElementById('status-text').textContent = 'Simulating live GPS updates every 2s...';
+        simTimer = setInterval(() => {
+          vehicles.forEach(v => {
+            if (v.status === 'on-trip') {
+              v.lat += (Math.random() - 0.35) * 0.008;
+              v.lng += (Math.random() - 0.35) * 0.008;
+              v.speed = Math.floor(42 + Math.random() * 22);
+            }
+          });
+          renderMarkersAndList();
+        }, 2000);
+      }
+    });
+
+    // Real Browser Device GPS Tracking
+    let myMarker = null;
+    document.getElementById('my-gps-btn').addEventListener('click', () => {
+      const status = document.getElementById('status-text');
+      if (!navigator.geolocation) {
+        status.textContent = 'Geolocation is not supported by this browser.';
+        return;
+      }
+      status.textContent = 'Requesting device GPS location...';
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          status.textContent = `Device GPS Locked: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          if (!myMarker) {
+            myMarker = L.circleMarker([lat, lng], {
+              radius: 9, fillColor: '#16A34A', color: '#FFFFFF', weight: 2, fillOpacity: 1
+            }).addTo(map).bindPopup('<strong>Your Device (Live GPS)</strong>').openPopup();
+          } else {
+            myMarker.setLatLng([lat, lng]);
+          }
+          map.setView([lat, lng], 14);
+        },
+        (err) => {
+          status.textContent = 'GPS Error: ' + err.message;
+        },
+        { enableHighAccuracy: true }
+      );
+    });
+
+    renderMarkersAndList();
+    if (vehicles.length > 0) document.getElementById('fit-btn').click();
+  </script>
+</body>
+</html>

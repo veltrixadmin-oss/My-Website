@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veltrix Group — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --navy: #0B193C;
+      --navy-dark: #071029;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-top: 4px solid var(--navy);
+      border-radius: 14px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-lockup {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.03em;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.16em;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    .auth-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 6px;
+      text-align: center;
+    }
+
+    .auth-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0 0 22px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap i {
+      position: absolute;
+      left: 12px;
+      width: 17px;
+      height: 17px;
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      padding: 11px 12px 11px 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-wrap input:focus,
+    .input-wrap select:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.08);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toggle-pw:hover {
+      color: var(--navy);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-dark);
+    }
+
+    .btn-danger {
+      width: 100%;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-danger:hover {
+      background: #FEE2E2;
+    }
+
+    .alert-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .alert-box.error {
+      display: block;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #FECACA;
+    }
+
+    .alert-box.success {
+      display: block;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #BBF7D0;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .user-meta-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .user-meta-role {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .demo-hint {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #F1F5F9;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="auth-card">
+    <div class="brand-lockup">
+      <div class="brand-title">VELTRIX</div>
+      <div class="brand-sub">GROUP</div>
+    </div>
+
+    <div class="alert-box" id="alert-box"></div>
+
+    <!-- SIGN IN VIEW -->
+    <section id="signin-view">
+      <h1 class="auth-heading">Sign In</h1>
+      <p class="auth-desc">Access your fleet, trips, and financial ledger.</p>
+
+      <form id="signin-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <i data-lucide="mail"></i>
+            <input id="email" type="email" placeholder="admin@veltrix.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i data-lucide="lock"></i>
+            <input id="password" type="password" placeholder="Enter your password" required>
+            <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Show password">
+              <i data-lucide="eye" style="position:static;pointer-events:auto;"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role</label>
+          <div class="input-wrap">
+            <i data-lucide="shield"></i>
+            <select id="role">
+              <option value="Admin">Admin</option>
+              <option value="Accountant">Accountant</option>
+              <option value="Fleet Manager">Fleet Manager</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-primary" type="submit">
+          <i data-lucide="log-in" style="width:16px;height:16px;"></i>
+          Sign In
+        </button>
+      </form>
+
+      <div class="demo-hint">
+        Demo mode: enter any email and password to sign in.<br>
+        Ready to connect to Supabase or Firebase Auth later.
+      </div>
+    </section>
+
+    <!-- SIGNED IN / SIGN OUT VIEW -->
+    <section id="signedin-view" class="hidden">
+      <h1 class="auth-heading">Active Session</h1>
+      <p class="auth-desc">You are currently signed in to Veltrix Group.</p>
+
+      <div class="user-badge">
+        <div class="avatar-circle" id="user-initials">VG</div>
+        <div>
+          <div class="user-meta-name" id="user-email">admin@veltrix.com</div>
+          <div class="user-meta-role" id="user-role">Admin</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" type="button" id="go-dashboard-btn">
+        <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+        Go to Dashboard
+      </button>
+
+      <button class="btn-danger" type="button" id="signout-btn">
+        <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+        Sign Out
+      </button>
+    </section>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    const SESSION_KEY = 'veltrix-user-session';
+    const DASHBOARD_URL = 'Index.html'; // Change to 'index.html' if you renamed Index.html
+
+    const signinView = document.getElementById('signin-view');
+    const signedinView = document.getElementById('signedin-view');
+    const alertBox = document.getElementById('alert-box');
+
+    function showAlert(msg, type) {
+      alertBox.textContent = msg;
+      alertBox.className = 'alert-box ' + type;
+    }
+
+    function clearAlert() {
+      alertBox.textContent = '';
+      alertBox.className = 'alert-box';
+    }
+
+    function getSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderView() {
+      const session = getSession();
+      if (session && session.email) {
+        signinView.classList.add('hidden');
+        signedinView.classList.remove('hidden');
+        document.getElementById('user-email').textContent = session.email;
+        document.getElementById('user-role').textContent = session.role || 'Admin';
+        document.getElementById('user-initials').textContent =
+          session.email.slice(0, 2).toUpperCase();
+      } else {
+        signinView.classList.remove('hidden');
+        signedinView.classList.add('hidden');
+      }
+    }
+
+    // Toggle password visibility
+    const pwInput = document.getElementById('password');
+    document.getElementById('toggle-pw').addEventListener('click', () => {
+      const isHidden = pwInput.type === 'password';
+      pwInput.type = isHidden ? 'text' : 'password';
+    });
+
+    // Sign In
+    document.getElementById('signin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+
+      if (!email || !password) {
+        showAlert('Please enter both email and password.', 'error');
+        return;
+      }
+
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({ email, role, signedInAt: new Date().toISOString() })
+      );
+
+      showAlert('Signed in successfully!', 'success');
+      renderView();
+    });
+
+    // Go to Dashboard
+    document.getElementById('go-dashboard-btn').addEventListener('click', () => {
+      window.location.href = DASHBOARD_URL;
+    });
+
+    // Sign Out
+    document.getElementById('signout-btn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('signin-form').reset();
+      showAlert('You have been signed out.', 'success');
+      renderView();
+    });
+
+    renderView();
+  </script>
+</body>
+</html>

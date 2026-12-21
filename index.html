@@ -3,168 +3,926 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veltrix | Official Website</title>
+  <title>Veltrix Group — Command Center &amp; Veltrix Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="theme.js" defer></script>
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --navy: #0B193C;
+      --navy-dark: #071029;
+      --green: #16A34A;
+      --green-bg: #ECFDF5;
+      --green-border: #D1FAE5;
+      --orange: #F97316;
+      --orange-bg: #FFF7ED;
+      --orange-border: #FED7AA;
+      --red: #EF4444;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f8fafc;
-      color: #1e293b;
-      line-height: 1.6;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
     }
-    nav {
-      background: #0f172a;
-      color: white;
-      padding: 16px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
     }
-    .logo {
-      font-size: 22px;
-      font-weight: bold;
-      letter-spacing: 1.5px;
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .icon-btn {
+      background: transparent; border: none; padding: 6px; cursor: pointer;
+      color: var(--navy); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     }
-    nav a {
-      color: #cbd5e1;
-      text-decoration: none;
-      margin-left: 20px;
-      font-size: 15px;
+    .brand-lockup { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.65rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .notif-wrap { position: relative; }
+    .notif-dot {
+      position: absolute; top: 5px; right: 6px; width: 7px; height: 7px;
+      background: var(--red); border-radius: 50%; border: 1.5px solid #fff;
     }
-    nav a:hover { color: white; }
-    header {
-      background: #1e293b;
-      color: white;
-      text-align: center;
-      padding: 80px 20px;
+    .avatar-btn {
+      width: 34px; height: 34px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
+      border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    header h1 { font-size: 40px; margin-bottom: 12px; }
-    header p { font-size: 18px; color: #cbd5e1; max-width: 600px; margin: 0 auto 24px; }
-    .btn {
-      display: inline-block;
-      background: #2563eb;
-      color: white;
-      padding: 12px 26px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: bold;
-      border: none;
-      cursor: pointer;
+
+    /* Profile Dropdown */
+    .profile-wrap { position: relative; }
+    .profile-dropdown {
+      display: none; position: absolute; top: 44px; right: 0; width: 210px;
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 6px; z-index: 250;
     }
-    .btn:hover { background: #1d4ed8; }
-    section {
-      max-width: 900px;
-      margin: 50px auto;
-      padding: 0 20px;
+    .profile-dropdown.open { display: block; }
+    .profile-header { padding: 8px 10px 10px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+    .profile-name { font-size: 0.85rem; font-weight: 800; color: #0B193C; }
+    .profile-email { font-size: 0.7rem; font-weight: 500; color: #64748B; margin-top: 2px; word-break: break-all; }
+    .pm-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px;
+      text-decoration: none; font-size: 0.82rem; font-weight: 600; color: #0B193C;
     }
-    h2 {
-      font-size: 28px;
-      margin-bottom: 20px;
-      text-align: center;
+    .pm-item:hover { background: #F1F5F9; }
+    .pm-auth.signed-in { color: #DC2626; }
+
+    /* Main Container */
+    .container {
+      max-width: 600px; margin: 0 auto; padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 14px;
     }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 20px;
+    @media (min-width: 768px) { .container { max-width: 860px; } }
+
+    /* Period Filter Row */
+    .header-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .card {
-      background: white;
-      padding: 24px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    .page-title { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.02em; }
+    .page-subtitle {
+      font-size: 0.7rem; font-weight: 700; color: var(--text-light);
+      letter-spacing: 0.08em; text-transform: uppercase; margin: 3px 0 0;
     }
-    .card h3 { margin-bottom: 10px; color: #0f172a; }
-    form {
-      background: white;
-      padding: 28px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      max-width: 500px;
-      margin: 0 auto;
+    .controls-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .period-controls {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px; border-radius: 8px; box-shadow: var(--shadow-sm);
     }
-    input, textarea {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-family: inherit;
+    .period-btn {
+      border: none; background: transparent; padding: 7px 12px; border-radius: 6px;
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); cursor: pointer;
     }
-    footer {
-      background: #0f172a;
-      color: #94a3b8;
-      text-align: center;
-      padding: 20px;
-      margin-top: 60px;
-      font-size: 14px;
+    .period-btn.active { background: var(--navy); color: #FFFFFF; }
+    .period-select {
+      border: 1px solid var(--border); background: #F8FAFC; color: var(--navy);
+      border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-report {
+      background: var(--surface); color: var(--navy); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm);
+    }
+    .btn-report:hover { background: var(--surface-muted); }
+
+    /* 2x2 KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 12px;
+      padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+    .kpi-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-muted);
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.02em; }
+    .val-green { color: var(--green); }
+    .val-navy { color: var(--navy); }
+    .kpi-trend { font-size: 0.66rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; }
+
+    /* Outstanding Collection Banner (Clickable) */
+    .pending-banner {
+      width: 100%; border: 1px solid #F1F5F9; background: var(--surface);
+      border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      cursor: pointer; text-align: left; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .pending-banner:hover { border-color: var(--orange); transform: translateY(-1px); }
+    .pending-left { display: flex; align-items: center; gap: 12px; }
+    .pending-icon-box {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--orange-bg); color: var(--orange);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pending-title { font-size: 0.78rem; font-weight: 800; color: var(--orange); text-transform: uppercase; letter-spacing: 0.04em; }
+    .pending-sub { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; }
+    .pending-amount { font-size: 1.45rem; font-weight: 800; color: var(--orange); white-space: nowrap; }
+
+    /* Veltrix Report Card (Deep Analytics) */
+    .ai-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--navy);
+      border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .ai-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ai-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .ai-icon {
+      width: 34px; height: 34px; border-radius: 8px; background: #EEF2FF; color: var(--navy);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ai-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .ai-sub { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin: 2px 0 0; }
+    .btn-analyze {
+      background: var(--navy); color: #FFFFFF; border: none; border-radius: 8px;
+      padding: 10px 16px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .btn-analyze:hover { background: var(--navy-dark); }
+    .ai-insight-box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ai-summary { font-size: 0.82rem; line-height: 1.5; color: var(--navy); margin: 0; }
+    .ai-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 600px) { .ai-metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+    .ai-mini {
+      background: var(--surface); border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 10px;
+    }
+    .ai-mini-label { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .ai-mini-val { font-size: 0.92rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .ai-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--text-main); line-height: 1.45; }
+
+    /* Monthly Performance Bar Chart */
+    .chart-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 12px;
+      padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chart-title { font-size: 0.82rem; font-weight: 800; color: var(--navy); letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
+    .chart-legend { display: flex; align-items: center; gap: 14px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+    .legend-dot.income { background: var(--green); }
+    .legend-dot.expense { background: var(--orange); }
+
+    .chart-body {
+      display: flex; align-items: flex-end; gap: 12px; height: 220px; padding-top: 10px;
+    }
+    .y-axis {
+      display: flex; flex-direction: column; justify-content: space-between; height: 190px;
+      font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-align: right; padding-right: 4px;
+    }
+    .bars-area {
+      flex: 1; display: flex; align-items: flex-end; justify-content: space-around;
+      height: 190px; border-bottom: 1px solid var(--border); padding-bottom: 0; gap: 8px;
+    }
+    .month-group {
+      display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; flex: 1;
+    }
+    .bar-pair {
+      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 100%; width: 100%;
+    }
+    .bar {
+      width: 24px; max-width: 38%; border-radius: 5px 5px 0 0; min-height: 4px;
+      transition: height 0.35s ease, opacity 0.2s ease; cursor: pointer;
+    }
+    .bar:hover { opacity: 0.85; }
+    .bar.income { background: var(--green); }
+    .bar.expense { background: var(--orange); }
+    .x-label {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 8px;
+    }
+
+    /* Live Operational Feed */
+    .feed-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 12px;
+      padding: 16px 18px; box-shadow: var(--shadow-sm);
+    }
+    .feed-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #F1F5F9; font-size: 0.78rem;
+    }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-title { font-weight: 700; color: var(--navy); }
+    .feed-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+    .status-pill {
+      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border);
+    }
+    .status-pill.pending { color: var(--orange); background: var(--orange-bg); border-color: var(--orange-border); }
+    .status-pill.paid { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.45);
+      z-index: 300; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); width: 100%; max-width: 560px; border-radius: 12px;
+      padding: 20px; box-shadow: var(--shadow-md); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .pending-trip-item {
+      border: 1px solid var(--border); border-left: 4px solid var(--orange);
+      border-radius: 8px; padding: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .pt-plate { font-size: 0.92rem; font-weight: 800; color: var(--navy); }
+    .pt-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+    .pt-due { font-size: 1rem; font-weight: 800; color: var(--orange); text-align: right; white-space: nowrap; }
+    .pt-fare { font-size: 0.68rem; color: var(--text-muted); text-align: right; margin-top: 2px; }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.35); z-index: 200; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -260px; width: 250px; height: 100%; background: var(--surface);
+      z-index: 210; padding: 20px 16px; box-shadow: var(--shadow-md); transition: left 0.25s ease;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .drawer.open { left: 0; }
+    .drawer a { padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 0.92rem; }
+    .drawer a:hover, .drawer a.active { background: var(--surface-muted); }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      align-items: center; padding: 8px 0 10px; z-index: 150;
+    }
+    .nav-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
+      color: var(--text-light); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; flex: 1;
+    }
+    .nav-tab i { width: 20px; height: 20px; }
+    .nav-tab.active { color: var(--navy); }
+
+    @media print {
+      .topbar, .bottom-nav, .period-controls, .btn-report, .btn-analyze, .drawer, .drawer-backdrop { display: none !important; }
+      body { padding-bottom: 0; background: #FFFFFF; }
     }
   </style>
 </head>
 <body>
 
-  <nav>
-    <div class="logo">VELTRIX</div>
-    <div>
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
+  <!-- Slide-out Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div style="margin-bottom: 14px; padding-left: 8px;">
+      <div class="brand-title">VELTRIX</div>
+      <div class="brand-sub">GROUP</div>
     </div>
-  </nav>
+    <a href="Index.html" class="active">Dashboard</a>
+    <a href="trips.html">Trips</a>
+    <a href="Expenses.html">Expenses</a>
+    <a href="fleet.html">Fleet</a>
+    <a href="tracking.html">Live GPS</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" style="color: #DC2626; margin-top: auto;">Sign Out</a>
+  </aside>
 
-  <header>
-    <h1>Welcome to Veltrix</h1>
-    <p>Reliable solutions built for performance, efficiency, and growth.</p>
-    <a href="#contact" class="btn">Get in Touch</a>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="menu-btn" aria-label="Open menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <a href="Index.html" class="brand-lockup">
+        <span class="brand-title">VELTRIX</span>
+        <span class="brand-sub">GROUP</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-wrap">
+        <button class="icon-btn" aria-label="Notifications" onclick="openPendingModal()">
+          <i data-lucide="bell"></i>
+        </button>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="profile-wrap">
+        <button class="avatar-btn" id="profile-btn" type="button" aria-label="User Menu">
+          <i data-lucide="user" style="width:18px;height:18px;"></i>
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown">
+          <div class="profile-header">
+            <div class="profile-name" id="pm-name">Guest User</div>
+            <div class="profile-email" id="pm-email">Not signed in</div>
+          </div>
+          <a href="about.html" class="pm-item"><i data-lucide="user" style="width:15px;height:15px;"></i> Profile</a>
+          <a href="login.html" class="pm-item pm-auth" id="pm-auth-btn">
+            <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+            <span id="pm-auth-text">Sign In</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <section id="about">
-    <h2>About Veltrix</h2>
-    <p style="text-align: center; max-width: 700px; margin: 0 auto;">
-      Veltrix is committed to delivering dependable, high-standard operations and services for our clients across India.
-    </p>
-  </section>
-
-  <section id="services">
-    <h2>Our Services</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Service 1</h3>
-        <p>Describe your primary service or offering here.</p>
+  <!-- Main Content -->
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1 class="page-title">COMMAND CENTER</h1>
+        <p class="page-subtitle">Veltrix Report &bull; Real-Time Fleet Revenue &amp; Profit</p>
       </div>
-      <div class="card">
-        <h3>Service 2</h3>
-        <p>Describe your second core service or capability here.</p>
-      </div>
-      <div class="card">
-        <h3>Service 3</h3>
-        <p>Describe your third service or support offering here.</p>
+      <div class="controls-wrap">
+        <div class="period-controls">
+          <button class="period-btn active" id="btn-all" type="button">All</button>
+          <button class="period-btn" id="btn-month" type="button">Month-Wise</button>
+          <select class="period-select" id="month-select" style="display:none;"></select>
+        </div>
+        <button class="btn-report" type="button" onclick="exportVeltrixReportCsv()">
+          <i data-lucide="download" style="width:14px;height:14px;"></i>
+          CSV
+        </button>
+        <button class="btn-report" type="button" onclick="window.print()">
+          <i data-lucide="printer" style="width:14px;height:14px;"></i>
+          Print
+        </button>
       </div>
     </div>
-  </section>
 
-  <section id="contact">
-    <h2>Contact Us</h2>
-    <form onsubmit="handleSubmit(event)">
-      <input type="text" id="name" placeholder="Your Name" required>
-      <input type="email" id="email" placeholder="Your Email" required>
-      <textarea id="message" rows="4" placeholder="How can we help you?" required></textarea>
-      <button type="submit" class="btn" style="width: 100%;">Send Message</button>
-      <p id="form-status" style="margin-top: 14px; text-align: center; font-weight: bold; color: #16a34a;"></p>
-    </form>
-  </section>
+    <!-- 2x2 KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Revenue</span>
+          <i data-lucide="indian-rupee" style="width:18px;height:18px;color:var(--green);"></i>
+        </div>
+        <div class="kpi-value val-green" id="kpi-revenue">₹0</div>
+        <div class="kpi-trend" id="kpi-rev-sub">SUM OF TOTAL FARE</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Net Profit</span>
+          <i data-lucide="trending-up" style="width:18px;height:18px;color:var(--green);"></i>
+        </div>
+        <div class="kpi-value val-green" id="kpi-profit">₹0</div>
+        <div class="kpi-trend" id="kpi-profit-sub">SUM OF TRIP NET PROFIT</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Active Trucks</span>
+          <i data-lucide="truck" style="width:18px;height:18px;color:var(--navy);"></i>
+        </div>
+        <div class="kpi-value val-navy" id="kpi-trucks">0/0</div>
+        <div class="kpi-trend">FLEET OPERATIONAL</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Ongoing Trips</span>
+          <i data-lucide="map-pin" style="width:18px;height:18px;color:var(--green);"></i>
+        </div>
+        <div class="kpi-value val-green" id="kpi-ongoing">0</div>
+        <div class="kpi-trend" id="kpi-trips-sub">TOTAL TRIPS</div>
+      </div>
+    </section>
 
-  <footer>
-    &copy; 2026 Veltrix. All rights reserved.
-  </footer>
+    <!-- Clickable Outstanding Fleet Collection Banner -->
+    <button class="pending-banner" type="button" onclick="openPendingModal()">
+      <div class="pending-left">
+        <div class="pending-icon-box">
+          <i data-lucide="wallet" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+          <div class="pending-title">Outstanding Fleet Collection</div>
+          <div class="pending-sub" id="pending-sub">Tap to audit 0 pending dispatch logs</div>
+        </div>
+      </div>
+      <div class="pending-amount" id="pending-total">₹0</div>
+    </button>
+
+    <!-- Veltrix Report (Deep Executive Analysis) -->
+    <section class="ai-card">
+      <div class="ai-header">
+        <div class="ai-title-wrap">
+          <div class="ai-icon">
+            <i data-lucide="file-bar-chart-2" style="width:18px;height:18px;"></i>
+          </div>
+          <div>
+            <h2 class="ai-title">Veltrix Report</h2>
+            <p class="ai-sub">Executive audit of margins, fuel risk, asset ranking &amp; pending collections</p>
+          </div>
+        </div>
+        <button class="btn-analyze" type="button" onclick="runVeltrixReport(true)">
+          <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+          Refresh Report
+        </button>
+      </div>
+      <div class="ai-insight-box" id="report-output"></div>
+    </section>
+
+    <!-- Monthly Performance Bar Chart (Income = Green, Expense = Orange) -->
+    <section class="chart-card">
+      <div class="chart-header">
+        <h2 class="chart-title">Monthly Performance</h2>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot income"></span> Income</span>
+          <span class="legend-item"><span class="legend-dot expense"></span> Expense</span>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="y-axis" id="chart-y-axis"></div>
+        <div class="bars-area" id="chart-bars"></div>
+      </div>
+    </section>
+
+    <!-- Live Operational Feed -->
+    <section class="feed-card">
+      <h2 class="chart-title" style="margin-bottom:8px;">Live Operational Feed</h2>
+      <div id="feed-list"></div>
+    </section>
+  </main>
+
+  <!-- Pending Collection Trips Modal -->
+  <div class="modal-backdrop" id="pending-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Payment Pending Trip List</h2>
+        <button class="icon-btn" id="close-pending-btn" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div id="pending-trip-list"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="Index.html" class="nav-tab active"><i data-lucide="bar-chart-2"></i><span>Dashboard</span></a>
+    <a href="trips.html" class="nav-tab"><i data-lucide="map-pin"></i><span>Trips</span></a>
+    <a href="Expenses.html" class="nav-tab"><i data-lucide="receipt"></i><span>Expenses</span></a>
+    <a href="fleet.html" class="nav-tab"><i data-lucide="truck"></i><span>Fleet</span></a>
+  </nav>
 
   <script>
-    function handleSubmit(event) {
-      event.preventDefault();
-      const name = document.getElementById("name").value;
-      document.getElementById("form-status").innerText = "Thank you, " + name + "! Your message has been received.";
-      event.target.reset();
-    }
-  </script>
+    lucide.createIcons();
 
+    // Drawer toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const drawer = document.getElementById('drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    menuBtn.addEventListener('click', () => { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); });
+    drawerBackdrop.addEventListener('click', () => { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); });
+
+    // Storage Keys — connected directly to trips.html
+    const TRIPS_KEY = 'veltrix-trip-logs';
+    const FLEET_KEY = 'veltrix-fleet-registry';
+
+    const DEFAULT_TRIPS = [
+      {
+        id: 'VLT-101',
+        date: '2026-12-18',
+        plate: 'KA-01-JK-1234',
+        client: 'GLOBAL STEEL WORKS',
+        origin: 'BANGALORE',
+        destination: 'CHENNAI',
+        status: 'ongoing',
+        totalFare: 45000,
+        totalReceivedFare: 0,
+        receivedQty: 0,
+        advancePayment: 20000,
+        expenses: [
+          { category: 'Diesel Expense', amount: 8000 },
+          { category: 'Driver', amount: 2000 }
+        ],
+        days: 4
+      },
+      {
+        id: 'VLT-102',
+        date: '2026-12-10',
+        plate: 'MH-12-AQ-9876',
+        client: 'ABC CEMENT LTD',
+        origin: 'RAIPUR',
+        destination: 'NAGPUR',
+        status: 'completed',
+        totalFare: 25000,
+        totalReceivedFare: 24500,
+        receivedQty: 24.5,
+        advancePayment: 15000,
+        expenses: [
+          { category: 'Diesel Expense', amount: 6000 },
+          { category: 'Toll', amount: 2000 }
+        ],
+        days: 3
+      }
+    ];
+
+    const DEFAULT_FLEET = [
+      { id: 'F-1', plate: 'MH-12-AQ-9876', status: 'active' },
+      { id: 'F-2', plate: 'KA-01-JK-1234', status: 'on-trip' }
+    ];
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return [...fallback];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...fallback];
+      }
+    }
+
+    function inr(val) {
+      return '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+
+    function normalizeTrip(t, idx) {
+      const expensesArr = Array.isArray(t.expenses) ? t.expenses : [];
+      const totalExp = expensesArr.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const fuelCost = expensesArr
+        .filter(e => /diesel|fuel/i.test(e.category || ''))
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      const ratePerTon = Number(t.ratePerTon) || 0;
+      const loadQty = Number(t.loadQty) || 0;
+      const receivedQty = Number(t.receivedQty) || 0;
+
+      const totalFare = (ratePerTon > 0 && loadQty > 0)
+        ? ratePerTon * loadQty
+        : (Number(t.totalFare ?? t.fare) || 0);
+
+      const totalReceivedFare = (ratePerTon > 0 && receivedQty > 0)
+        ? ratePerTon * receivedQty
+        : (Number(t.totalReceivedFare) || 0);
+
+      const advancePayment = t.advancePayment !== undefined
+        ? Number(t.advancePayment)
+        : (Number(t.paid ?? t.advance) || 0);
+
+      const activeFare = (receivedQty > 0) ? totalReceivedFare : totalFare;
+      const netProfit = activeFare - totalExp;
+      const pending = Math.max(0, totalFare - advancePayment);
+
+      const dateStr = t.date || t.startDate || '2026-12-01';
+      const monthKey = dateStr.slice(0, 7);
+
+      return {
+        id: t.id || t.tripId || ('VLT-' + (idx + 1)),
+        truckPlate: (t.plate || t.truckPlate || t.vehicle || 'UNASSIGNED').toUpperCase(),
+        party: t.client || t.party || 'Client Dispatch',
+        route: (t.origin && t.destination) ? `${t.origin} → ${t.destination}` : (t.route || 'Assigned Route'),
+        date: dateStr,
+        monthKey,
+        fare: totalFare,
+        paid: advancePayment,
+        pending,
+        expense: totalExp,
+        fuelCost,
+        netProfit,
+        status: (t.status || 'ongoing').toLowerCase()
+      };
+    }
+
+    let rawTrips = loadJson(TRIPS_KEY, DEFAULT_TRIPS);
+    let fleet = loadJson(FLEET_KEY, DEFAULT_FLEET);
+    let trips = rawTrips.map(normalizeTrip);
+
+    let filterMode = 'all';
+    let selectedMonth = '';
+
+    function getMonthLabel(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${names[Number(m) - 1] || m} ${y}`;
+    }
+
+    function populateMonthSelect() {
+      const sel = document.getElementById('month-select');
+      const months = [...new Set(trips.map(t => t.monthKey))].sort().reverse();
+      sel.innerHTML = months.map(m => `<option value="${m}">${getMonthLabel(m)}</option>`).join('');
+      if (!selectedMonth && months.length) selectedMonth = months[0];
+      sel.value = selectedMonth;
+    }
+
+    function getFilteredTrips() {
+      if (filterMode === 'month' && selectedMonth) {
+        return trips.filter(t => t.monthKey === selectedMonth);
+      }
+      return trips;
+    }
+
+    function renderDashboard() {
+      const list = getFilteredTrips();
+
+      const totalRevenue = list.reduce((sum, t) => sum + t.fare, 0);
+      const totalNetProfit = list.reduce((sum, t) => sum + t.netProfit, 0);
+      const ongoingCount = list.filter(t => t.status === 'ongoing' || t.status === 'on-trip').length;
+      const pendingTrips = list.filter(t => t.pending > 0);
+      const totalPending = pendingTrips.reduce((sum, t) => sum + t.pending, 0);
+      const operationalTrucks = fleet.filter(f => f.status !== 'maintenance').length;
+
+      document.getElementById('kpi-revenue').textContent = inr(totalRevenue);
+      document.getElementById('kpi-profit').textContent = inr(totalNetProfit);
+      document.getElementById('kpi-trucks').textContent = `${operationalTrucks}/${fleet.length}`;
+      document.getElementById('kpi-ongoing').textContent = ongoingCount;
+      document.getElementById('kpi-trips-sub').textContent = `${list.length} TRIPS IN VIEW`;
+      document.getElementById('kpi-rev-sub').textContent = filterMode === 'all' ? 'ALL-TIME TOTAL FARE' : `${getMonthLabel(selectedMonth)} FARE`;
+      document.getElementById('kpi-profit-sub').textContent = totalRevenue > 0
+        ? `${((totalNetProfit / totalRevenue) * 100).toFixed(1)}% AVG MARGIN`
+        : 'SUM OF TRIP NET PROFIT';
+
+      document.getElementById('pending-total').textContent = inr(totalPending);
+      document.getElementById('pending-sub').textContent = `TAP TO AUDIT ${pendingTrips.length} PENDING DISPATCH LOG${pendingTrips.length === 1 ? '' : 'S'}`;
+
+      renderChart();
+      renderFeed(list);
+      runVeltrixReport(false);
+    }
+
+    function renderChart() {
+      const byMonth = {};
+      trips.forEach(t => {
+        if (!byMonth[t.monthKey]) byMonth[t.monthKey] = { income: 0, expense: 0 };
+        byMonth[t.monthKey].income += t.fare;
+        byMonth[t.monthKey].expense += t.expense;
+      });
+      const keys = Object.keys(byMonth).sort().slice(-6);
+      const maxVal = Math.max(10000, ...keys.flatMap(k => [byMonth[k].income, byMonth[k].expense]));
+      const ceilVal = Math.ceil(maxVal / 50000) * 50000;
+
+      const yAxis = document.getElementById('chart-y-axis');
+      yAxis.innerHTML = [1, 0.75, 0.5, 0.25, 0].map(f => `<span>₹${Math.round((ceilVal * f) / 1000)}k</span>`).join('');
+
+      const barsEl = document.getElementById('chart-bars');
+      barsEl.innerHTML = keys.map(k => {
+        const inc = byMonth[k].income;
+        const exp = byMonth[k].expense;
+        const incH = Math.max(4, Math.round((inc / ceilVal) * 100));
+        const expH = Math.max(4, Math.round((exp / ceilVal) * 100));
+        const shortLabel = getMonthLabel(k).split(' ')[0];
+        const isHighlighted = filterMode === 'month' && k === selectedMonth;
+        return `
+          <div class="month-group" style="${isHighlighted ? 'opacity:1;' : (filterMode === 'month' ? 'opacity:0.45;' : '')}">
+            <div class="bar-pair">
+              <div class="bar income" style="height:${incH}%;" title="${shortLabel} Income: ${inr(inc)}"></div>
+              <div class="bar expense" style="height:${expH}%;" title="${shortLabel} Expense: ${inr(exp)}"></div>
+            </div>
+            <div class="x-label">${shortLabel}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFeed(list) {
+      const feed = document.getElementById('feed-list');
+      if (list.length === 0) {
+        feed.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;padding:10px 0;">No trips found for this period.</div>`;
+        return;
+      }
+      feed.innerHTML = list.slice(0, 6).map(t => `
+        <div class="feed-item">
+          <div>
+            <div class="feed-title">${t.truckPlate} • ${t.id}</div>
+            <div class="feed-sub">${t.party} • ${t.route} • Fare ${inr(t.fare)} • Profit ${inr(t.netProfit)}</div>
+          </div>
+          <span class="status-pill ${t.pending > 0 ? 'pending' : 'paid'}">
+            ${t.pending > 0 ? 'DUE ' + inr(t.pending) : 'PAID'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function runVeltrixReport(clicked) {
+      const box = document.getElementById('report-output');
+      const list = getFilteredTrips();
+      const scopeLabel = filterMode === 'all' ? 'All-Time' : getMonthLabel(selectedMonth);
+
+      if (list.length === 0) {
+        box.innerHTML = `<p class="ai-summary">No trips recorded for <strong>${scopeLabel}</strong> to generate the Veltrix Report.</p>`;
+        return;
+      }
+
+      const rev = list.reduce((s, t) => s + t.fare, 0);
+      const profit = list.reduce((s, t) => s + t.netProfit, 0);
+      const exp = list.reduce((s, t) => s + t.expense, 0);
+      const fuel = list.reduce((s, t) => s + t.fuelCost, 0);
+      const pending = list.reduce((s, t) => s + t.pending, 0);
+
+      const margin = rev > 0 ? (profit / rev) * 100 : 0;
+      const fuelRatio = rev > 0 ? (fuel / rev) * 100 : 0;
+      const expRatio = rev > 0 ? (exp / rev) * 100 : 0;
+      const collectionRisk = rev > 0 ? (pending / rev) * 100 : 0;
+
+      const byTruck = {};
+      list.forEach(t => {
+        if (!byTruck[t.truckPlate]) byTruck[t.truckPlate] = { profit: 0, rev: 0, trips: 0 };
+        byTruck[t.truckPlate].profit += t.netProfit;
+        byTruck[t.truckPlate].rev += t.fare;
+        byTruck[t.truckPlate].trips += 1;
+      });
+      const truckRank = Object.entries(byTruck).sort((a, b) => b[1].profit - a[1].profit);
+      const topTruck = truckRank[0];
+      const lowTruck = truckRank[truckRank.length - 1];
+
+      const potentialSavings = fuelRatio > 32 ? Math.round(((fuelRatio - 32) / 100) * rev) : 0;
+      const projectedProfit = profit + potentialSavings;
+
+      const actions = [];
+      if (pending > 0) {
+        actions.push(`<strong>Collection Priority:</strong> ${inr(pending)} (${collectionRisk.toFixed(1)}% of freight) is unpaid. Follow up on pending dispatches to stabilize working capital.`);
+      } else {
+        actions.push(`<strong>Cash Flow Healthy:</strong> All ${list.length} trips in this period are settled with no outstanding receivables.`);
+      }
+      if (fuelRatio > 35) {
+        actions.push(`<strong>Fuel Alert (${fuelRatio.toFixed(1)}%):</strong> Fuel exceeds the 35% benchmark. Optimizing route speeds and idle time could save roughly <strong>${inr(potentialSavings)}</strong>.`);
+      } else {
+        actions.push(`<strong>Fuel Efficiency (${fuelRatio.toFixed(1)}%):</strong> Fuel spend is within the target range under 35% of freight revenue.`);
+      }
+      if (topTruck) {
+        actions.push(`<strong>Top Asset:</strong> <strong>${topTruck[0]}</strong> generated ${inr(topTruck[1].profit)} net profit across ${topTruck[1].trips} trip(s).` +
+          (lowTruck && lowTruck[0] !== topTruck[0] ? ` Review <strong>${lowTruck[0]}</strong> (${inr(lowTruck[1].profit)}) for cost leakage or idle time.` : ''));
+      }
+
+      const healthBadge = margin >= 45 ? 'STRONG' : (margin >= 25 ? 'MODERATE' : 'AT RISK');
+
+      box.innerHTML = `
+        <p class="ai-summary">
+          <strong>${scopeLabel} Veltrix Report (${healthBadge} • ${margin.toFixed(1)}% Margin):</strong>
+          Total net profit is <strong>${inr(profit)}</strong> on <strong>${inr(rev)}</strong> revenue (${expRatio.toFixed(1)}% expense ratio).
+          ${clicked ? ' Updated just now.' : ''}
+        </p>
+        <div class="ai-metrics-grid">
+          <div class="ai-mini">
+            <div class="ai-mini-label">Profit Margin</div>
+            <div class="ai-mini-val" style="color:var(--green);">${margin.toFixed(1)}%</div>
+          </div>
+          <div class="ai-mini">
+            <div class="ai-mini-label">Fuel / Freight</div>
+            <div class="ai-mini-val" style="color:${fuelRatio > 35 ? 'var(--orange)' : 'var(--navy)'};">${fuelRatio.toFixed(1)}%</div>
+          </div>
+          <div class="ai-mini">
+            <div class="ai-mini-label">Pending Risk</div>
+            <div class="ai-mini-val" style="color:${collectionRisk > 20 ? 'var(--red)' : 'var(--navy)'};">${collectionRisk.toFixed(1)}%</div>
+          </div>
+          <div class="ai-mini">
+            <div class="ai-mini-label">Profit Potential</div>
+            <div class="ai-mini-val" style="color:var(--green);">${inr(projectedProfit)}</div>
+          </div>
+        </div>
+        <ul class="ai-list">${actions.map(a => `<li>${a}</li>`).join('')}</ul>
+      `;
+    }
+
+    function exportVeltrixReportCsv() {
+      const list = getFilteredTrips();
+      const headers = ['TripID,Date,TruckPlate,Party,Route,TotalFare,AdvancePaid,PendingDue,TotalExpense,FuelCost,NetProfit,Status'];
+      const rows = list.map(t => [
+        t.id, t.date, t.truckPlate, `"${t.party}"`, `"${t.route}"`,
+        t.fare, t.paid, t.pending, t.expense, t.fuelCost, t.netProfit, t.status
+      ].join(','));
+      const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `veltrix-report-${filterMode === 'all' ? 'all' : selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Pending Collection Modal
+    const pendingModal = document.getElementById('pending-modal');
+    function openPendingModal() {
+      const list = getFilteredTrips().filter(t => t.pending > 0);
+      const container = document.getElementById('pending-trip-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;font-weight:600;">No payment-pending trips for this period.</div>`;
+      } else {
+        container.innerHTML = list.map(t => `
+          <div class="pending-trip-item">
+            <div>
+              <div class="pt-plate">${t.truckPlate} • ${t.id}</div>
+              <div class="pt-meta">${t.party} • ${t.route}<br>Date: ${t.date} • Paid: ${inr(t.paid)}</div>
+            </div>
+            <div>
+              <div class="pt-due">${inr(t.pending)}</div>
+              <div class="pt-fare">Fare: ${inr(t.fare)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      pendingModal.classList.add('open');
+    }
+    document.getElementById('close-pending-btn').addEventListener('click', () => pendingModal.classList.remove('open'));
+    pendingModal.addEventListener('click', e => { if (e.target === pendingModal) pendingModal.classList.remove('open'); });
+
+    // Filter controls
+    const btnAll = document.getElementById('btn-all');
+    const btnMonth = document.getElementById('btn-month');
+    const monthSelect = document.getElementById('month-select');
+
+    btnAll.addEventListener('click', () => {
+      filterMode = 'all';
+      btnAll.classList.add('active');
+      btnMonth.classList.remove('active');
+      monthSelect.style.display = 'none';
+      renderDashboard();
+    });
+
+    btnMonth.addEventListener('click', () => {
+      filterMode = 'month';
+      btnMonth.classList.add('active');
+      btnAll.classList.remove('active');
+      monthSelect.style.display = 'inline-block';
+      renderDashboard();
+    });
+
+    monthSelect.addEventListener('change', () => {
+      selectedMonth = monthSelect.value;
+      renderDashboard();
+    });
+
+    // Profile Dropdown Logic
+    const profileBtn = document.getElementById('profile-btn');
+    const profileDropdown = document.getElementById('profile-dropdown');
+    function updateProfileMenu() {
+      let session = null;
+      try { session = JSON.parse(localStorage.getItem('veltrix-user-session')); } catch {}
+      const nameEl = document.getElementById('pm-name');
+      const emailEl = document.getElementById('pm-email');
+      const authBtn = document.getElementById('pm-auth-btn');
+      const authText = document.getElementById('pm-auth-text');
+      if (session && session.email) {
+        nameEl.textContent = session.email.split('@')[0].toUpperCase();
+        emailEl.textContent = session.email;
+        authText.textContent = 'Sign Out';
+        authBtn.classList.add('signed-in');
+        authBtn.href = '#';
+        authBtn.onclick = e => {
+          e.preventDefault();
+          localStorage.removeItem('veltrix-user-session');
+          window.location.href = 'login.html';
+        };
+      } else {
+        nameEl.textContent = 'Guest User';
+        emailEl.textContent = 'Not signed in';
+        authText.textContent = 'Sign In';
+        authBtn.classList.remove('signed-in');
+        authBtn.href = 'login.html';
+        authBtn.onclick = null;
+      }
+    }
+    profileBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      updateProfileMenu();
+      profileDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', e => {
+      if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
+        profileDropdown.classList.remove('open');
+      }
+    });
+
+    populateMonthSelect();
+    renderDashboard();
+    updateProfileMenu();
+  </script>
 </body>
 </html>

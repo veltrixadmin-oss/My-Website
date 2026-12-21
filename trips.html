@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veltrix Group — Trip Logs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="theme.js" defer></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --navy: #0B193C;
+      --navy-dark: #071029;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --green-border: #BBF7D0;
+      --orange: #F97316;
+      --orange-bg: #FFF7ED;
+      --red: #EF4444;
+      --red-bg: #FEF2F2;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .icon-btn:hover { background: var(--surface-muted); }
+
+    .brand-lockup { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.65rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 2px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .notif-wrap { position: relative; }
+    .notif-dot {
+      position: absolute; top: 5px; right: 6px; width: 7px; height: 7px;
+      background: var(--red); border-radius: 50%; border: 1.5px solid #fff;
+    }
+
+    .avatar-btn {
+      width: 34px; height: 34px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
+      border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* Profile Dropdown */
+    .profile-wrap { position: relative; }
+    .profile-dropdown {
+      display: none; position: absolute; top: 44px; right: 0; width: 210px;
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 6px; z-index: 250;
+    }
+    .profile-dropdown.open { display: block; }
+    .profile-header { padding: 8px 10px 10px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+    .profile-name { font-size: 0.85rem; font-weight: 800; color: #0B193C; }
+    .profile-email { font-size: 0.7rem; font-weight: 500; color: #64748B; margin-top: 2px; word-break: break-all; }
+    .pm-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px;
+      text-decoration: none; font-size: 0.82rem; font-weight: 600; color: #0B193C;
+    }
+    .pm-item:hover { background: #F1F5F9; }
+    .pm-auth.signed-in { color: #DC2626; }
+
+    /* Main Container */
+    .container {
+      max-width: 560px; margin: 0 auto; padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    @media (min-width: 768px) { .container { max-width: 820px; } }
+
+    .page-title { font-size: 1.65rem; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.02em; }
+    .page-subtitle {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-light);
+      letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 0 0;
+    }
+
+    /* 2x2 KPI Summary Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 10px;
+      padding: 14px; box-shadow: var(--shadow-sm); display: flex;
+      align-items: center; justify-content: space-between;
+    }
+    .kpi-label { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .val-navy { color: var(--navy); }
+    .val-green { color: var(--green); }
+    .val-orange { color: var(--orange); }
+    .kpi-icon-circle { width: 28px; height: 28px; color: var(--text-light); display: flex; align-items: center; justify-content: center; }
+
+    /* Action Buttons Row */
+    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--navy); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 11px 18px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-complete-modal {
+      background: var(--green); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 11px 18px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; cursor: pointer; box-shadow: var(--shadow-sm); width: 100%; margin-top: 8px;
+    }
+    .btn-complete-modal:hover { opacity: 0.92; }
+
+    .btn-outline {
+      background: var(--surface); color: var(--navy); border: 1px solid var(--border);
+      border-radius: 6px; padding: 11px 18px; font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; display: inline-flex;
+      align-items: center; gap: 8px; cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover { background: var(--surface-muted); }
+
+    .card-btn-group {
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px;
+    }
+    .btn-edit-card {
+      background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
+      align-items: center; gap: 4px; cursor: pointer;
+    }
+    .btn-edit-card:hover { background: #E2E8F0; }
+
+    .btn-complete-card {
+      background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
+      align-items: center; gap: 4px; cursor: pointer;
+    }
+    .btn-complete-card:hover { background: #BBF7D0; }
+
+    .badge-locked {
+      background: #F1F5F9; color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
+      align-items: center; gap: 4px;
+    }
+
+    /* Search Input */
+    .search-box {
+      position: relative; display: flex; align-items: center; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; box-shadow: var(--shadow-sm);
+    }
+    .search-box i { color: var(--text-light); width: 18px; height: 18px; flex-shrink: 0; }
+    .search-box input {
+      width: 100%; border: none; outline: none; padding: 12px 10px; font-family: inherit;
+      font-size: 0.8rem; font-weight: 600; color: var(--navy); background: transparent;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .search-box input::placeholder { color: var(--text-light); }
+
+    /* Filter + Month Selector Row */
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .filter-tabs { display: inline-flex; background: var(--surface-muted); border-radius: 8px; padding: 4px; gap: 4px; }
+    .tab-btn {
+      border: none; background: transparent; padding: 8px 14px; border-radius: 6px;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--text-muted); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
+    .tab-btn[data-filter="completed"] { color: var(--green); }
+
+    .month-select-wrap {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; box-shadow: var(--shadow-sm);
+    }
+    .month-select-wrap i { width: 15px; height: 15px; color: var(--navy); flex-shrink: 0; }
+    .month-select-wrap select {
+      border: none; outline: none; background: transparent; font: inherit; font-size: 0.74rem;
+      font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
+    }
+
+    /* Trip Cards — Uniform Format */
+    .trip-list { display: flex; flex-direction: column; gap: 14px; }
+    .trip-card {
+      background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--green);
+      border-radius: 10px; padding: 16px; box-shadow: var(--shadow-sm);
+    }
+    .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .status-pill {
+      display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+    }
+    .pill-ongoing { background: var(--green-bg); color: var(--green); }
+    .pill-completed { background: #15803D; color: #FFFFFF; }
+    .pill-month-no {
+      background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px;
+    }
+
+    .trip-plate { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .trip-client {
+      display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase; margin-top: 4px;
+    }
+    .trip-rate-meta { font-size: 0.68rem; font-weight: 600; color: var(--text-light); margin-top: 3px; }
+    .trip-rec-meta { font-size: 0.68rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+
+    .fare-col { text-align: right; }
+    .fare-label { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
+    .fare-value { font-size: 1.45rem; font-weight: 800; color: var(--green); margin-top: 2px; }
+
+    /* Route Box */
+    .route-box {
+      display: flex; align-items: center; justify-content: space-between; background: var(--bg-page);
+      border: 1px solid #F1F5F9; border-radius: 8px; padding: 12px 14px; margin: 14px 0;
+    }
+    .route-end { display: flex; flex-direction: column; gap: 2px; }
+    .route-end.right { text-align: right; }
+    .route-label { font-size: 0.6rem; font-weight: 700; color: var(--text-light); letter-spacing: 0.06em; text-transform: uppercase; }
+    .route-city { font-size: 0.88rem; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+    .route-arrow {
+      width: 28px; height: 28px; border-radius: 50%; background: #EEF2F6; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Duration Row */
+    .meta-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid #F1F5F9;
+    }
+    .duration-wrap { display: flex; align-items: center; gap: 8px; }
+    .duration-label { font-size: 0.6rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; }
+    .duration-val { font-size: 0.78rem; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+
+    /* Uniform 4-Column Financial Breakdown */
+    .breakdown-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 12px;
+    }
+    .bd-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-light); }
+    .bd-label.green { color: var(--green); }
+    .bd-label.orange { color: var(--orange); }
+    .bd-label.red { color: var(--red); }
+    .bd-label.navy { color: var(--navy); }
+    .bd-val { font-size: 0.85rem; font-weight: 800; margin-top: 3px; }
+    .bd-red { color: var(--red); }
+    .bd-green { color: var(--green); }
+    .bd-orange { color: var(--orange); }
+
+    .exp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .exp-chip {
+      background: var(--red-bg); color: var(--red); border: 1px solid #FECACA;
+      font-size: 0.64rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    }
+
+    /* Modal for Creating / Editing Trip */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.45);
+      z-index: 300; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); width: 100%; max-width: 500px; border-radius: 12px;
+      padding: 20px; box-shadow: var(--shadow-md); max-height: 92vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .form-group input, .form-group select {
+      padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font: inherit; font-size: 0.88rem; color: var(--navy); background: var(--surface);
+    }
+
+    .auto-fare-bar {
+      background: var(--surface-muted); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 0.8rem; font-weight: 700; color: var(--navy);
+    }
+    .auto-fare-bar span { color: var(--green); font-size: 1rem; font-weight: 800; }
+    .auto-fare-bar.received-bar {
+      background: var(--green-bg); border-color: var(--green-border); margin-bottom: 12px;
+    }
+
+    /* Dynamic Expense Builder inside Modal */
+    .expense-builder {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+    .expense-builder-title {
+      font-size: 0.74rem; font-weight: 800; color: var(--navy); text-transform: uppercase;
+      letter-spacing: 0.05em; margin: 0 0 8px;
+    }
+    .exp-add-row {
+      display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 8px; margin-bottom: 8px;
+    }
+    .exp-add-row select, .exp-add-row input, .exp-other-input {
+      padding: 8px 9px; border: 1px solid var(--border); border-radius: 6px;
+      font: inherit; font-size: 0.84rem; color: var(--navy);
+    }
+    .exp-other-wrap { display: none; margin-bottom: 8px; }
+    .exp-other-wrap.show { display: block; }
+    .exp-other-input { width: 100%; }
+    .btn-add-exp {
+      background: var(--green); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 8px 12px; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
+    }
+    .exp-list-modal { display: flex; flex-direction: column; gap: 6px; }
+    .exp-row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-page); border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 10px; font-size: 0.8rem; font-weight: 600; color: var(--navy);
+    }
+    .exp-del-btn {
+      background: transparent; border: none; color: var(--red); cursor: pointer;
+      font-weight: 800; font-size: 0.9rem; padding: 0 4px;
+    }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.35); z-index: 200; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -260px; width: 250px; height: 100%; background: var(--surface);
+      z-index: 210; padding: 20px 16px; box-shadow: var(--shadow-md); transition: left 0.25s ease;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .drawer.open { left: 0; }
+    .drawer a { padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 0.92rem; }
+    .drawer a:hover, .drawer a.active { background: var(--surface-muted); }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      align-items: center; padding: 8px 0 10px; z-index: 150;
+    }
+    .nav-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
+      color: var(--text-light); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; flex: 1;
+    }
+    .nav-tab i { width: 20px; height: 20px; }
+    .nav-tab.active { color: var(--navy); }
+  </style>
+</head>
+<body>
+
+  <!-- Slide-out Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div style="margin-bottom: 14px; padding-left: 8px;">
+      <div class="brand-title">VELTRIX</div>
+      <div class="brand-sub">GROUP</div>
+    </div>
+    <a href="index.html">Dashboard</a>
+    <a href="trips.html" class="active">Trips</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="fleet.html">Fleet</a>
+    <a href="tracking.html">Live GPS</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" style="color: #DC2626; margin-top: auto;">Sign Out</a>
+  </aside>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="menu-btn" aria-label="Open menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <a href="index.html" class="brand-lockup">
+        <span class="brand-title">VELTRIX</span>
+        <span class="brand-sub">GROUP</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-wrap">
+        <button class="icon-btn" aria-label="Notifications" onclick="alert('Pending dispatch logs ready for audit.')">
+          <i data-lucide="bell"></i>
+        </button>
+        <span class="notif-dot"></span>
+      </div>
+
+      <div class="profile-wrap">
+        <button class="avatar-btn" id="profile-btn" type="button" aria-label="User Menu">
+          <i data-lucide="user" style="width:18px;height:18px;"></i>
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown">
+          <div class="profile-header">
+            <div class="profile-name" id="pm-name">Guest User</div>
+            <div class="profile-email" id="pm-email">Not signed in</div>
+          </div>
+          <a href="about.html" class="pm-item">
+            <i data-lucide="user" style="width:15px;height:15px;"></i>
+            Profile
+          </a>
+          <a href="login.html" class="pm-item pm-auth" id="pm-auth-btn">
+            <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+            <span id="pm-auth-text">Sign In</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div>
+      <h1 class="page-title">TRIP LOGS</h1>
+      <p class="page-subtitle" id="page-subtitle">Fleet Operational Journeys</p>
+    </div>
+
+    <!-- 2x2 KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label" id="kpi-total-label">Total Trips</div>
+          <div class="kpi-value val-navy" id="kpi-total">0</div>
+        </div>
+        <div class="kpi-icon-circle"><i data-lucide="clipboard-list"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Ongoing</div>
+          <div class="kpi-value val-green" id="kpi-ongoing">0</div>
+        </div>
+        <div class="kpi-icon-circle"><i data-lucide="activity"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Completed</div>
+          <div class="kpi-value val-green" id="kpi-completed">0</div>
+        </div>
+        <div class="kpi-icon-circle" style="color:var(--green);"><i data-lucide="check-circle-2"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Outstanding</div>
+          <div class="kpi-value val-orange" id="kpi-outstanding">₹0</div>
+        </div>
+        <div class="kpi-icon-circle" style="color:var(--orange);"><i data-lucide="alert-circle"></i></div>
+      </div>
+    </section>
+
+    <!-- Actions Row -->
+    <div class="actions-row">
+      <button class="btn-primary" id="open-modal-btn" type="button">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i>
+        Create Trip
+      </button>
+      <button class="btn-outline" id="export-csv-btn" type="button">
+        <i data-lucide="download" style="width:16px;height:16px;"></i>
+        Export CSV
+      </button>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="text" id="search-input" placeholder="Search by truck, customer, or route">
+    </div>
+
+    <!-- Filter Tabs + Month Selector -->
+    <div class="controls-row">
+      <div class="filter-tabs" role="tablist">
+        <button class="tab-btn active" data-filter="all" type="button">All Records</button>
+        <button class="tab-btn" data-filter="ongoing" type="button">Ongoing</button>
+        <button class="tab-btn" data-filter="completed" type="button">Completed</button>
+      </div>
+
+      <div class="month-select-wrap">
+        <i data-lucide="calendar"></i>
+        <select id="month-filter" aria-label="Select Month"></select>
+      </div>
+    </div>
+
+    <!-- Trip Cards List -->
+    <section class="trip-list" id="trip-list"></section>
+  </main>
+
+  <!-- Create / Edit Trip Modal -->
+  <div class="modal-backdrop" id="trip-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Create New Trip</h2>
+        <button class="icon-btn" id="close-modal-btn" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <form id="create-trip-form">
+        <input type="hidden" id="edit-trip-id" value="">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Truck Plate No</label>
+            <input type="text" id="m-plate" placeholder="KA-01-JK-1234" required>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="m-status">
+              <option value="ongoing">In-Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Trip Date</label>
+            <input type="date" id="m-date" required>
+          </div>
+          <div class="form-group">
+            <label>Duration (Days)</label>
+            <input type="number" id="m-days" value="3" min="1" required>
+          </div>
+          <div class="form-group full">
+            <label>Client / Customer</label>
+            <input type="text" id="m-client" placeholder="Global Steel Works" required>
+          </div>
+          <div class="form-group">
+            <label>From</label>
+            <input type="text" id="m-origin" placeholder="Bangalore" required>
+          </div>
+          <div class="form-group">
+            <label>To</label>
+            <input type="text" id="m-dest" placeholder="Chennai" required>
+          </div>
+          <div class="form-group">
+            <label>Per Ton Fare (₹)</label>
+            <input type="number" id="m-rate" value="1500" min="0" step="any" required>
+          </div>
+          <div class="form-group">
+            <label>Load Qty (Tons)</label>
+            <input type="number" id="m-qty" value="30" min="0" step="any" required>
+          </div>
+          <div class="form-group">
+            <label>Received Qty (Tons)</label>
+            <input type="number" id="m-received-qty" placeholder="Enter on delivery" min="0" step="any">
+          </div>
+          <div class="form-group">
+            <label>Advance Payment (₹)</label>
+            <input type="number" id="m-advance" value="20000" min="0" step="any" required>
+          </div>
+        </div>
+
+        <!-- Auto-calculated Total Fare -->
+        <div class="auto-fare-bar">
+          <div>Total Fare (Per Ton × Load Qty)</div>
+          <span id="calc-total-fare">₹45,000</span>
+        </div>
+
+        <!-- Auto-calculated Total Received Fare -->
+        <div class="auto-fare-bar received-bar">
+          <div>Total Received Fare (Per Ton × Received Qty)</div>
+          <span id="calc-received-fare">₹0</span>
+        </div>
+
+        <!-- Dynamic Add Expense Section -->
+        <div class="expense-builder">
+          <div class="expense-builder-title">Add Expense</div>
+          <div class="exp-add-row">
+            <select id="exp-cat">
+              <option value="Diesel Expense">Diesel Expense</option>
+              <option value="Food">Food</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Toll">Toll</option>
+              <option value="Fuel">Fuel</option>
+              <option value="Breakdown">Breakdown</option>
+              <option value="Driver">Driver</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="number" id="exp-amt" placeholder="Amount (₹)" min="1" step="any">
+            <button type="button" class="btn-add-exp" id="add-exp-btn">+ Add</button>
+          </div>
+          <div class="exp-other-wrap" id="exp-other-wrap">
+            <input type="text" id="exp-other-name" class="exp-other-input" placeholder="Enter expense type (e.g., Parking, Loading, Challan)">
+          </div>
+          <div class="exp-list-modal" id="modal-exp-list"></div>
+        </div>
+
+        <button class="btn-primary" id="modal-save-btn" type="submit" style="width:100%; justify-content:center; margin-top:6px;">
+          Save Trip Record
+        </button>
+        <button class="btn-complete-modal" id="modal-mark-complete-btn" type="button">
+          <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+          Mark Trip Complete
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-tab">
+      <i data-lucide="bar-chart-2"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="trips.html" class="nav-tab active">
+      <i data-lucide="map-pin"></i>
+      <span>Trips</span>
+    </a>
+    <a href="expenses.html" class="nav-tab">
+      <i data-lucide="receipt"></i>
+      <span>Expenses</span>
+    </a>
+    <a href="fleet.html" class="nav-tab">
+      <i data-lucide="truck"></i>
+      <span>Fleet</span>
+    </a>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    // Drawer toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const drawer = document.getElementById('drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    menuBtn.addEventListener('click', () => {
+      drawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    });
+    drawerBackdrop.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    });
+
+    const STORAGE_KEY = 'veltrix-trip-logs';
+    const EDIT_LOCK_DAYS = 39; // 1.3 months ≈ 39 days
+
+    const DEFAULT_TRIPS = [
+      {
+        id: 'VLT-101',
+        date: '2026-12-18',
+        plate: 'KA-01-JK-1234',
+        client: 'GLOBAL STEEL WORKS',
+        origin: 'BANGALORE',
+        destination: 'CHENNAI',
+        status: 'ongoing',
+        completedAt: null,
+        ratePerTon: 1500,
+        loadQty: 30,
+        receivedQty: 0,
+        totalFare: 45000,
+        totalReceivedFare: 0,
+        advancePayment: 20000,
+        expenses: [
+          { category: 'Diesel Expense', amount: 8000 },
+          { category: 'Driver', amount: 2000 }
+        ],
+        days: 4
+      },
+      {
+        id: 'VLT-102',
+        date: '2026-12-10',
+        plate: 'MH-12-AQ-9876',
+        client: 'ABC CEMENT LTD',
+        origin: 'RAIPUR',
+        destination: 'NAGPUR',
+        status: 'completed',
+        completedAt: '2026-12-13',
+        ratePerTon: 1000,
+        loadQty: 25,
+        receivedQty: 24.5,
+        totalFare: 25000,
+        totalReceivedFare: 24500,
+        advancePayment: 15000,
+        expenses: [
+          { category: 'Diesel Expense', amount: 6000 },
+          { category: 'Toll', amount: 2000 }
+        ],
+        days: 3
+      }
+    ];
+
+    function normalizeTrip(t) {
+      let expenses = Array.isArray(t.expenses) ? t.expenses : [];
+      if (!Array.isArray(t.expenses)) {
+        if (Number(t.diesel) > 0) expenses.push({ category: 'Diesel Expense', amount: Number(t.diesel) });
+        if (Number(t.driver) > 0) expenses.push({ category: 'Driver', amount: Number(t.driver) });
+      }
+      const ratePerTon = Number(t.ratePerTon) || 0;
+      const loadQty = Number(t.loadQty) || 0;
+      const receivedQty = Number(t.receivedQty) || 0;
+      const totalFare = (ratePerTon > 0 && loadQty > 0) ? ratePerTon * loadQty : (Number(t.totalFare) || 0);
+      const totalReceivedFare = (ratePerTon > 0 && receivedQty > 0) ? ratePerTon * receivedQty : (Number(t.totalReceivedFare) || 0);
+      const advancePayment = t.advancePayment !== undefined ? Number(t.advancePayment) : (Number(t.advance) || 0);
+      const completedAt = t.status === 'completed' ? (t.completedAt || t.date || '2026-12-01') : null;
+      return {
+        ...t,
+        date: t.date || '2026-12-01',
+        completedAt,
+        ratePerTon,
+        loadQty,
+        receivedQty,
+        totalFare,
+        totalReceivedFare,
+        advancePayment,
+        expenses
+      };
+    }
+
+    // Check if trip editing is auto-locked (1.3 months / 39 days after completion)
+    function isEditLocked(trip) {
+      if (trip.status !== 'completed' || !trip.completedAt) return false;
+      const completedDate = new Date(trip.completedAt);
+      if (isNaN(completedDate.getTime())) return false;
+      const diffMs = Date.now() - completedDate.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      return diffDays >= EDIT_LOCK_DAYS;
+    }
+
+    function getTotalExpenses(trip) {
+      return (trip.expenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    }
+
+    function getMonthKey(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      return dateStr.slice(0, 7);
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [year, month] = monthKey.split('-').map(Number);
+      return new Date(year, month - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+    }
+
+    function loadTrips() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_TRIPS));
+          return DEFAULT_TRIPS.map(normalizeTrip);
+        }
+        return JSON.parse(raw).map(normalizeTrip);
+      } catch {
+        return DEFAULT_TRIPS.map(normalizeTrip);
+      }
+    }
+
+    function saveTrips(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function inr(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    let trips = loadTrips();
+    let activeFilter = 'all';
+    let selectedMonth = 'all';
+    let modalExpenses = [];
+
+    function populateMonthFilter() {
+      const select = document.getElementById('month-filter');
+      const monthsSet = new Set(trips.map(t => getMonthKey(t.date)));
+      const now = new Date();
+      monthsSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+
+      const sortedMonths = Array.from(monthsSet).sort().reverse();
+      const previous = selectedMonth;
+
+      select.innerHTML =
+        `<option value="all">All Months</option>` +
+        sortedMonths.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+
+      if (previous !== 'all' && sortedMonths.includes(previous)) {
+        select.value = previous;
+      } else {
+        select.value = 'all';
+        selectedMonth = 'all';
+      }
+    }
+
+    function computeMonthlyNumbers(allTrips) {
+      const byMonth = {};
+      allTrips.forEach(t => {
+        const key = getMonthKey(t.date);
+        if (!byMonth[key]) byMonth[key] = [];
+        byMonth[key].push(t);
+      });
+
+      const numberMap = {};
+      Object.keys(byMonth).forEach(monthKey => {
+        const sorted = [...byMonth[monthKey]].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        sorted.forEach((t, idx) => {
+          numberMap[t.id] = { monthKey, monthLabel: formatMonthLabel(monthKey), num: idx + 1 };
+        });
+      });
+      return numberMap;
+    }
+
+    function renderTrips() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const container = document.getElementById('trip-list');
+      const monthlyNumbers = computeMonthlyNumbers(trips);
+
+      const monthTrips = selectedMonth === 'all'
+        ? trips
+        : trips.filter(t => getMonthKey(t.date) === selectedMonth);
+
+      const ongoingCount = monthTrips.filter(t => t.status === 'ongoing').length;
+      const completedCount = monthTrips.filter(t => t.status === 'completed').length;
+      // Pending = Total Fare - Advance Payment
+      const totalOutstanding = monthTrips.reduce((sum, t) => sum + Math.max(0, t.totalFare - t.advancePayment), 0);
+
+      document.getElementById('kpi-total-label').textContent =
+        selectedMonth === 'all' ? 'Total Trips' : `Trips (${formatMonthLabel(selectedMonth).split(' ')[0]})`;
+      document.getElementById('page-subtitle').textContent =
+        selectedMonth === 'all'
+          ? 'Fleet Operational Journeys — All Months'
+          : `Fleet Operational Journeys — ${formatMonthLabel(selectedMonth)}`;
+
+      document.getElementById('kpi-total').textContent = monthTrips.length;
+      document.getElementById('kpi-ongoing').textContent = ongoingCount;
+      document.getElementById('kpi-completed').textContent = completedCount;
+      document.getElementById('kpi-outstanding').textContent = inr(totalOutstanding);
+
+      const filtered = monthTrips.filter(t => {
+        const matchesTab = activeFilter === 'all' || t.status === activeFilter;
+        const mInfo = monthlyNumbers[t.id];
+        const tripNoText = mInfo ? `trip #${mInfo.num} ${mInfo.monthLabel}`.toLowerCase() : '';
+        const matchesSearch =
+          !query ||
+          t.plate.toLowerCase().includes(query) ||
+          t.client.toLowerCase().includes(query) ||
+          t.origin.toLowerCase().includes(query) ||
+          t.destination.toLowerCase().includes(query) ||
+          tripNoText.includes(query);
+        return matchesTab && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="trip-card" style="text-align:center;color:var(--text-muted);">No matching trip records found for this selection.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const totalExp = getTotalExpenses(t);
+        // If Received Qty is filled, use Total Received Fare; otherwise use Total Fare
+        const activeFare = (t.receivedQty > 0) ? t.totalReceivedFare : t.totalFare;
+        const netProfit = activeFare - totalExp;
+        const isLowProfit = activeFare <= 0 || netProfit < (activeFare * 0.35);
+
+        // Pending = Total Fare - Advance Payment
+        const pending = Math.max(0, t.totalFare - t.advancePayment);
+        const pillClass = t.status === 'ongoing' ? 'pill-ongoing' : 'pill-completed';
+        const pillText = t.status === 'ongoing' ? 'IN-PROGRESS' : 'COMPLETED';
+        const mInfo = monthlyNumbers[t.id];
+        const shortMonth = mInfo.monthLabel.split(' ')[0].slice(0, 3).toUpperCase();
+        const rateInfo = (t.ratePerTon > 0 && t.loadQty > 0)
+          ? `${inr(t.ratePerTon)}/ton × ${t.loadQty} Tons`
+          : 'Custom Fare';
+
+        const recInfo = (t.receivedQty > 0)
+          ? `<div class="trip-rec-meta">Received: ${t.receivedQty} Tons • ${inr(t.totalReceivedFare)}</div>`
+          : `<div class="trip-rec-meta" style="color:var(--orange);">Received Qty: Pending</div>`;
+
+        const locked = isEditLocked(t);
+        let actionControls = '';
+        if (locked) {
+          actionControls = `<span class="badge-locked" title="Locked 1.3 months after completion"><i data-lucide="lock" style="width:12px;height:12px;"></i> Edit Closed</span>`;
+        } else {
+          const completeBtn = t.status === 'ongoing'
+            ? `<button type="button" class="btn-complete-card" onclick="quickCompleteTrip('${t.id}')"><i data-lucide="check-circle-2" style="width:12px;height:12px;"></i> Mark Complete</button>`
+            : '';
+          actionControls = `${completeBtn}<button type="button" class="btn-edit-card" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>`;
+        }
+
+        const expChips = (t.expenses && t.expenses.length)
+          ? `<div class="exp-chips">${t.expenses.map(e => `<span class="exp-chip">${e.category}: ${inr(e.amount)}</span>`).join('')}</div>`
+          : '';
+
+        return `
+          <article class="trip-card">
+            <div class="trip-card-top">
+              <div>
+                <div class="badge-row">
+                  <span class="status-pill ${pillClass}">${pillText}</span>
+                  <span class="pill-month-no">${shortMonth} TRIP #${mInfo.num}</span>
+                </div>
+                <h2 class="trip-plate">${t.plate}</h2>
+                <div class="trip-client">
+                  <i data-lucide="user" style="width:13px;height:13px;"></i>
+                  <span>CLIENT: ${t.client}</span>
+                </div>
+                <div class="trip-rate-meta">${rateInfo}</div>
+                ${recInfo}
+              </div>
+              <div class="fare-col">
+                <div class="fare-label">Total Fare</div>
+                <div class="fare-value">${inr(t.totalFare)}</div>
+                <div class="card-btn-group">${actionControls}</div>
+              </div>
+            </div>
+
+            <div class="route-box">
+              <div class="route-end">
+                <span class="route-label">From</span>
+                <span class="route-city">${t.origin}</span>
+              </div>
+              <div class="route-arrow">
+                <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+              </div>
+              <div class="route-end right">
+                <span class="route-label">To</span>
+                <span class="route-city">${t.destination}</span>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <div class="duration-wrap">
+                <i data-lucide="calendar" style="width:16px;height:16px;color:var(--text-light);"></i>
+                <div>
+                  <div class="duration-label">Date • Duration</div>
+                  <div class="duration-val">${t.date} • ${t.days} Days</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="breakdown-grid">
+              <div>
+                <div class="bd-label red">Total Expense</div>
+                <div class="bd-val bd-red">${inr(totalExp)}</div>
+              </div>
+              <div>
+                <div class="bd-label green">Advance</div>
+                <div class="bd-val bd-green">${inr(t.advancePayment)}</div>
+              </div>
+              <div>
+                <div class="bd-label orange">Pending</div>
+                <div class="bd-val bd-orange">${inr(pending)}</div>
+              </div>
+              <div>
+                <div class="bd-label ${isLowProfit ? 'red' : 'green'}">Net Profit</div>
+                <div class="bd-val ${isLowProfit ? 'bd-red' : 'bd-green'}">${inr(netProfit)}</div>
+              </div>
+            </div>
+            ${expChips}
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Show/hide custom expense type input when "Other" is selected
+    const expCatSelect = document.getElementById('exp-cat');
+    const expOtherWrap = document.getElementById('exp-other-wrap');
+    const expOtherInput = document.getElementById('exp-other-name');
+
+    expCatSelect.addEventListener('change', () => {
+      if (expCatSelect.value === 'Other') {
+        expOtherWrap.classList.add('show');
+        expOtherInput.focus();
+      } else {
+        expOtherWrap.classList.remove('show');
+        expOtherInput.value = '';
+      }
+    });
+
+    // Modal Expense Builder Logic
+    function renderModalExpenses() {
+      const box = document.getElementById('modal-exp-list');
+      if (modalExpenses.length === 0) {
+        box.innerHTML = `<div style="font-size:0.76rem;color:var(--text-light);">No expenses added yet.</div>`;
+        return;
+      }
+      box.innerHTML = modalExpenses.map((e, idx) => `
+        <div class="exp-row-item">
+          <span>${e.category}</span>
+          <span>
+            <strong style="color:var(--red);margin-right:8px;">${inr(e.amount)}</strong>
+            <button type="button" class="exp-del-btn" onclick="removeModalExpense(${idx})" title="Remove">&times;</button>
+          </span>
+        </div>
+      `).join('');
+    }
+
+    window.removeModalExpense = function (idx) {
+      modalExpenses.splice(idx, 1);
+      renderModalExpenses();
+    };
+
+    document.getElementById('add-exp-btn').addEventListener('click', () => {
+      let cat = expCatSelect.value;
+      const amt = Number(document.getElementById('exp-amt').value);
+
+      if (cat === 'Other') {
+        const customName = expOtherInput.value.trim();
+        if (!customName) {
+          expOtherInput.focus();
+          return;
+        }
+        cat = customName;
+      }
+
+      if (!amt || amt <= 0) {
+        document.getElementById('exp-amt').focus();
+        return;
+      }
+
+      modalExpenses.push({ category: cat, amount: amt });
+      document.getElementById('exp-amt').value = '';
+      expOtherInput.value = '';
+      expCatSelect.value = 'Diesel Expense';
+      expOtherWrap.classList.remove('show');
+      renderModalExpenses();
+    });
+
+    // Live Total Fare & Total Received Fare Calculation
+    function updateAutoFare() {
+      const rate = Number(document.getElementById('m-rate').value) || 0;
+      const qty = Number(document.getElementById('m-qty').value) || 0;
+      const recQty = Number(document.getElementById('m-received-qty').value) || 0;
+      document.getElementById('calc-total-fare').textContent = inr(rate * qty);
+      document.getElementById('calc-received-fare').textContent = inr(rate * recQty);
+    }
+    document.getElementById('m-rate').addEventListener('input', updateAutoFare);
+    document.getElementById('m-qty').addEventListener('input', updateAutoFare);
+    document.getElementById('m-received-qty').addEventListener('input', updateAutoFare);
+
+    // Filter tabs & Month filter & Search
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderTrips();
+      });
+    });
+
+    document.getElementById('month-filter').addEventListener('change', (e) => {
+      selectedMonth = e.target.value;
+      renderTrips();
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderTrips);
+
+    // Modal Open (Create vs Edit)
+    const modal = document.getElementById('trip-modal');
+
+    document.getElementById('open-modal-btn').addEventListener('click', () => {
+      document.getElementById('edit-trip-id').value = '';
+      document.getElementById('modal-title').textContent = 'Create New Trip';
+      document.getElementById('modal-save-btn').textContent = 'Save Trip Record';
+      document.getElementById('create-trip-form').reset();
+      document.getElementById('m-date').valueAsDate = new Date();
+      document.getElementById('m-rate').value = 1500;
+      document.getElementById('m-qty').value = 30;
+      document.getElementById('m-received-qty').value = '';
+      document.getElementById('m-advance').value = 0;
+      expCatSelect.value = 'Diesel Expense';
+      expOtherWrap.classList.remove('show');
+      expOtherInput.value = '';
+      modalExpenses = [];
+      updateAutoFare();
+      renderModalExpenses();
+      modal.classList.add('open');
+    });
+
+    window.openEditModal = function (tripId, focusReceivedQty = false) {
+      const t = trips.find(x => x.id === tripId);
+      if (!t) return;
+      if (isEditLocked(t)) {
+        alert('Editing is closed automatically 1.3 months after a trip is completed.');
+        return;
+      }
+      document.getElementById('edit-trip-id').value = t.id;
+      document.getElementById('modal-title').textContent = focusReceivedQty ? 'Complete Trip — Enter Received Qty' : 'Edit Trip';
+      document.getElementById('modal-save-btn').textContent = 'Update Trip Record';
+      document.getElementById('m-plate').value = t.plate;
+      document.getElementById('m-status').value = focusReceivedQty ? 'completed' : t.status;
+      document.getElementById('m-date').value = t.date;
+      document.getElementById('m-days').value = t.days;
+      document.getElementById('m-client').value = t.client;
+      document.getElementById('m-origin').value = t.origin;
+      document.getElementById('m-dest').value = t.destination;
+      document.getElementById('m-rate').value = t.ratePerTon || 0;
+      document.getElementById('m-qty').value = t.loadQty || 0;
+      document.getElementById('m-received-qty').value = t.receivedQty > 0 ? t.receivedQty : '';
+      document.getElementById('m-advance').value = t.advancePayment || 0;
+      expCatSelect.value = 'Diesel Expense';
+      expOtherWrap.classList.remove('show');
+      expOtherInput.value = '';
+      modalExpenses = (t.expenses || []).map(e => ({ ...e }));
+      updateAutoFare();
+      renderModalExpenses();
+      modal.classList.add('open');
+      if (focusReceivedQty) {
+        setTimeout(() => document.getElementById('m-received-qty').focus(), 100);
+      }
+    };
+
+    // Quick Mark Complete from trip card
+    window.quickCompleteTrip = function (tripId) {
+      const t = trips.find(x => x.id === tripId);
+      if (!t) return;
+      if (isEditLocked(t)) {
+        alert('Editing is closed automatically 1.3 months after a trip is completed.');
+        return;
+      }
+      if (!t.receivedQty || t.receivedQty <= 0) {
+        openEditModal(tripId, true);
+        return;
+      }
+      t.status = 'completed';
+      t.completedAt = new Date().toISOString().slice(0, 10);
+      t.totalReceivedFare = t.ratePerTon * t.receivedQty;
+      saveTrips(trips);
+      renderTrips();
+    };
+
+    // Mark Trip Complete button inside modal
+    document.getElementById('modal-mark-complete-btn').addEventListener('click', () => {
+      const recInput = document.getElementById('m-received-qty');
+      const recQty = Number(recInput.value);
+      if (!recQty || recQty <= 0) {
+        alert('Please fill in Received Qty (Tons) before marking the trip as complete.');
+        recInput.focus();
+        return;
+      }
+      document.getElementById('m-status').value = 'completed';
+      document.getElementById('create-trip-form').requestSubmit();
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    // Save Create or Edit Trip
+    document.getElementById('create-trip-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('edit-trip-id').value;
+      const status = document.getElementById('m-status').value;
+      const receivedQty = Number(document.getElementById('m-received-qty').value) || 0;
+
+      // Require Received Qty if marking trip as Completed
+      if (status === 'completed' && receivedQty <= 0) {
+        alert('Please enter Received Qty (Tons) to mark this trip as Completed.');
+        document.getElementById('m-received-qty').focus();
+        return;
+      }
+
+      const ratePerTon = Number(document.getElementById('m-rate').value) || 0;
+      const loadQty = Number(document.getElementById('m-qty').value) || 0;
+      const totalFare = ratePerTon * loadQty;
+      const totalReceivedFare = ratePerTon * receivedQty;
+
+      const existing = editId ? trips.find(x => x.id === editId) : null;
+      let completedAt = null;
+      if (status === 'completed') {
+        completedAt = (existing && existing.completedAt)
+          ? existing.completedAt
+          : new Date().toISOString().slice(0, 10);
+      }
+
+      const tripData = {
+        id: editId || ('VLT-' + Date.now()),
+        date: document.getElementById('m-date').value,
+        plate: document.getElementById('m-plate').value.trim().toUpperCase(),
+        status,
+        completedAt,
+        client: document.getElementById('m-client').value.trim().toUpperCase(),
+        origin: document.getElementById('m-origin').value.trim().toUpperCase(),
+        destination: document.getElementById('m-dest').value.trim().toUpperCase(),
+        days: Number(document.getElementById('m-days').value) || 1,
+        ratePerTon,
+        loadQty,
+        receivedQty,
+        totalFare,
+        totalReceivedFare,
+        advancePayment: Number(document.getElementById('m-advance').value) || 0,
+        expenses: modalExpenses.map(x => ({ ...x }))
+      };
+
+      if (editId) {
+        const idx = trips.findIndex(x => x.id === editId);
+        if (idx !== -1) trips[idx] = tripData;
+      } else {
+        trips.unshift(tripData);
+      }
+
+      saveTrips(trips);
+      populateMonthFilter();
+      modal.classList.remove('open');
+      renderTrips();
+    });
+
+    // Export CSV
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const monthlyNumbers = computeMonthlyNumbers(trips);
+      const exportList = selectedMonth === 'all'
+        ? trips
+        : trips.filter(t => getMonthKey(t.date) === selectedMonth);
+
+      const headers = ['ID,Date,Month,MonthlyTripNo,Plate,Client,From,To,Status,CompletedAt,RatePerTon,LoadQty,ReceivedQty,TotalFare,TotalReceivedFare,TotalExpense,AdvancePayment,Pending,NetProfit,ExpenseBreakdown'];
+      const rows = exportList.map(t => {
+        const mInfo = monthlyNumbers[t.id];
+        const totalExp = getTotalExpenses(t);
+        const pending = Math.max(0, t.totalFare - t.advancePayment);
+        const activeFare = (t.receivedQty > 0) ? t.totalReceivedFare : t.totalFare;
+        const profit = activeFare - totalExp;
+        const breakdown = (t.expenses || []).map(e => `${e.category}:${e.amount}`).join(' | ');
+        return [
+          t.id, t.date, `"${mInfo.monthLabel}"`, mInfo.num, t.plate, `"${t.client}"`,
+          t.origin, t.destination, t.status, t.completedAt || '', t.ratePerTon, t.loadQty,
+          t.receivedQty, t.totalFare, t.totalReceivedFare, totalExp, t.advancePayment,
+          pending, profit, `"${breakdown}"`
+        ].join(',');
+      });
+      const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `veltrix-trip-logs-${selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Profile Dropdown Logic
+    const profileBtn = document.getElementById('profile-btn');
+    const profileDropdown = document.getElementById('profile-dropdown');
+
+    function updateProfileMenu() {
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem('veltrix-user-session'));
+      } catch {}
+
+      const nameEl = document.getElementById('pm-name');
+      const emailEl = document.getElementById('pm-email');
+      const authBtn = document.getElementById('pm-auth-btn');
+      const authText = document.getElementById('pm-auth-text');
+
+      if (session && session.email) {
+        nameEl.textContent = session.email.split('@')[0].toUpperCase();
+        emailEl.textContent = session.email;
+        authText.textContent = 'Sign Out';
+        authBtn.classList.add('signed-in');
+        authBtn.href = '#';
+        authBtn.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('veltrix-user-session');
+          window.location.href = 'login.html';
+        };
+      } else {
+        nameEl.textContent = 'Guest User';
+        emailEl.textContent = 'Not signed in';
+        authText.textContent = 'Sign In';
+        authBtn.classList.remove('signed-in');
+        authBtn.href = 'login.html';
+        authBtn.onclick = null;
+      }
+    }
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      updateProfileMenu();
+      profileDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
+        profileDropdown.classList.remove('open');
+      }
+    });
+
+    populateMonthFilter();
+    renderTrips();
+    updateProfileMenu();
+  </script>
+</body>
+</html>

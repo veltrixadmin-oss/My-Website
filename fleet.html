@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veltrix Group — Fleet Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="theme.js" defer></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --navy: #0B193C;
+      --navy-dark: #071029;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --orange: #F97316;
+      --orange-bg: #FFF7ED;
+      --red: #EF4444;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+      text-decoration: none;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.14em;
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-wrap { position: relative; }
+
+    .notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+    }
+
+    .avatar-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: var(--navy);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Profile Dropdown */
+    .profile-wrap { position: relative; }
+
+    .profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: 210px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      padding: 6px;
+      z-index: 250;
+    }
+
+    .profile-dropdown.open { display: block; }
+
+    .profile-header {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 4px;
+    }
+
+    .profile-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0B193C;
+    }
+
+    .profile-email {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #64748B;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .pm-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0B193C;
+    }
+
+    .pm-item:hover { background: #F1F5F9; }
+    .pm-auth.signed-in { color: #DC2626; }
+
+    /* Main Container */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .container { max-width: 860px; }
+    }
+
+    /* Page Heading */
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-light);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 4px 0 0;
+    }
+
+    /* 2x2 KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+
+    .kpi-icon-circle {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 18px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      align-self: flex-start;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover { background: var(--navy-dark); }
+
+    /* Small Card Action Buttons */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--navy);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover { background: #E2E8F0; }
+
+    .btn-sm.leave {
+      border-color: #FED7AA;
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+
+    /* Search Input */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box i {
+      color: var(--text-light);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .search-box input::placeholder { color: var(--text-light); }
+
+    /* 4-Tab Bar */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface-muted);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Asset Cards List */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vehicle-card {
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-top: 3px solid var(--navy);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .truck-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #F1F5F9;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vehicle-info { flex: 1; min-width: 0; }
+
+    .vehicle-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vehicle-plate {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .status-pill {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--navy);
+      color: var(--navy);
+      background: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .status-pill.on-trip {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .status-pill.maintenance,
+    .status-pill.on-leave {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--orange-bg);
+    }
+
+    .vehicle-model {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 4px 0 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .reg-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    /* Simple Cards for Drivers / Documents / Reports */
+    .info-card {
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .info-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .info-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .info-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Report Highlights & Expense Grid */
+    .report-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .report-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .expense-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .expense-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .report-stat-card {
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-top: 3px solid var(--green);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .report-stat-card.navy { border-top-color: var(--navy); }
+    .report-stat-card.orange { border-top-color: var(--orange); }
+    .report-stat-card.red { border-top-color: var(--red); }
+
+    .report-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .report-winner {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 6px 0 2px;
+    }
+
+    .report-meta {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .report-card {
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      min-width: 620px;
+    }
+
+    .report-table th {
+      text-align: left;
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .report-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #F1F5F9;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .report-table tr:last-child td { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 25, 60, 0.45);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .form-group input, .form-group select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 25, 60, 0.35);
+      z-index: 200;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -260px;
+      width: 250px;
+      height: 100%;
+      background: var(--surface);
+      z-index: 210;
+      padding: 20px 16px;
+      box-shadow: var(--shadow-md);
+      transition: left 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer.open { left: 0; }
+
+    .drawer a {
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .drawer a:hover, .drawer a.active { background: var(--surface-muted); }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 10px;
+      z-index: 150;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-light);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      flex: 1;
+    }
+
+    .nav-tab i { width: 20px; height: 20px; }
+    .nav-tab.active { color: var(--navy); }
+  </style>
+</head>
+<body>
+
+  <!-- Slide-out Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div style="margin-bottom: 14px; padding-left: 8px;">
+      <div class="brand-title">VELTRIX</div>
+      <div class="brand-sub">GROUP</div>
+    </div>
+    <a href="Index.html">Dashboard</a>
+    <a href="trips.html">Trips</a>
+    <a href="Expenses.html">Expenses</a>
+    <a href="fleet.html" class="active">Fleet</a>
+<a href="tracking.html">Live GPS</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" style="color: #DC2626; margin-top: auto;">Sign Out</a>
+  </aside>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="menu-btn" aria-label="Open menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <a href="Index.html" class="brand-lockup">
+        <span class="brand-title">VELTRIX</span>
+        <span class="brand-sub">GROUP</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-wrap">
+        <button class="icon-btn" aria-label="Notifications" onclick="alert('All fleet documents are up to date.')">
+          <i data-lucide="bell"></i>
+        </button>
+        <span class="notif-dot"></span>
+      </div>
+
+      <!-- Profile Dropdown -->
+      <div class="profile-wrap">
+        <button class="avatar-btn" id="profile-btn" type="button" aria-label="User Menu">
+          <i data-lucide="user" style="width:18px;height:18px;"></i>
+        </button>
+
+        <div class="profile-dropdown" id="profile-dropdown">
+          <div class="profile-header">
+            <div class="profile-name" id="pm-name">Guest User</div>
+            <div class="profile-email" id="pm-email">Not signed in</div>
+          </div>
+          <a href="about.html" class="pm-item">
+            <i data-lucide="user" style="width:15px;height:15px;"></i>
+            Profile
+          </a>
+          <a href="login.html" class="pm-item pm-auth" id="pm-auth-btn">
+            <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+            <span id="pm-auth-text">Sign In</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div>
+      <h1 class="page-title">FLEET MANAGEMENT</h1>
+      <p class="page-subtitle">Industrial Asset &amp; Driver Registry</p>
+    </div>
+
+    <!-- 2x2 KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Trucks</div>
+          <div class="kpi-value" id="kpi-total">2</div>
+        </div>
+        <div class="kpi-icon-circle"><i data-lucide="truck"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active</div>
+          <div class="kpi-value" id="kpi-active">1</div>
+        </div>
+        <div class="kpi-icon-circle"><i data-lucide="activity"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">On Trip</div>
+          <div class="kpi-value" id="kpi-ontrip">1</div>
+        </div>
+        <div class="kpi-icon-circle" style="color:var(--green);"><i data-lucide="navigation"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Maintenance</div>
+          <div class="kpi-value" id="kpi-maint">0</div>
+        </div>
+        <div class="kpi-icon-circle" style="color:var(--orange);"><i data-lucide="wrench"></i></div>
+      </div>
+    </section>
+
+    <!-- Dynamic Action Button -->
+    <button class="btn-primary" id="open-modal-btn" type="button">
+      <i data-lucide="plus" style="width:16px;height:16px;"></i>
+      <span id="action-btn-label">Add New Truck</span>
+    </button>
+
+    <!-- Search Bar -->
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="text" id="search-input" placeholder="Search by truck no, driver, status">
+    </div>
+
+    <!-- 4-Tab Bar -->
+    <div class="tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="vehicles" type="button">Vehicles</button>
+      <button class="tab-btn" data-tab="drivers" type="button">Drivers</button>
+      <button class="tab-btn" data-tab="documents" type="button">Documents</button>
+      <button class="tab-btn" data-tab="reports" type="button">Reports</button>
+    </div>
+
+    <!-- Dynamic Tab Content -->
+    <section class="list-stack" id="tab-content"></section>
+  </main>
+
+  <!-- Add / Edit Truck Modal -->
+  <div class="modal-backdrop" id="truck-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="truck-modal-title">Add New Truck</h2>
+        <button class="icon-btn" data-close="truck-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <form id="truck-form">
+        <input type="hidden" id="t-id">
+        <div class="form-group">
+          <label>Plate Number</label>
+          <input type="text" id="t-plate" placeholder="MH-12-AQ-9876" required>
+        </div>
+        <div class="form-group">
+          <label>Model &amp; Type</label>
+          <input type="text" id="t-model" placeholder="Ashok Leyland 4220 | Multi-Axle" required>
+        </div>
+        <div class="form-group">
+          <label>Assigned Driver</label>
+          <input type="text" id="t-driver" placeholder="Rajesh Verma" required>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="t-status">
+            <option value="active">Active</option>
+            <option value="on-trip">On Trip</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+        <button class="btn-primary" type="submit" id="truck-submit-btn" style="width:100%; justify-content:center; margin-top:6px;">
+          Save Truck
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Driver Modal -->
+  <div class="modal-backdrop" id="driver-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="driver-modal-title">Add New Driver</h2>
+        <button class="icon-btn" data-close="driver-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <form id="driver-form">
+        <input type="hidden" id="d-id">
+        <div class="form-group">
+          <label>Driver Name</label>
+          <input type="text" id="d-name" placeholder="Suresh Yadav" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="d-phone" placeholder="+91 98765 43210" required>
+        </div>
+        <div class="form-group">
+          <label>Assigned Truck Plate</label>
+          <input type="text" id="d-plate" placeholder="MH-12-AQ-9876" required>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="d-status">
+            <option value="available">Available</option>
+            <option value="on-trip">On Route</option>
+            <option value="on-leave">On Leave</option>
+          </select>
+        </div>
+        <p style="font-size:0.72rem;color:var(--text-muted);margin:6px 0 10px;">
+          Trips, distance, fuel, and expenses are automatically calculated from this driver's assigned vehicle plate.
+        </p>
+        <button class="btn-primary" type="submit" id="driver-submit-btn" style="width:100%; justify-content:center;">
+          Save Driver
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Document Modal -->
+  <div class="modal-backdrop" id="document-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="doc-modal-title">Add New Document</h2>
+        <button class="icon-btn" data-close="document-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <form id="document-form">
+        <input type="hidden" id="doc-id">
+        <div class="form-group">
+          <label>Truck Plate Number</label>
+          <input type="text" id="doc-plate" placeholder="MH-12-AQ-9876" required>
+        </div>
+        <div class="form-group">
+          <label>Document Type</label>
+          <select id="doc-type">
+            <option value="RC (Registration)">RC (Registration)</option>
+            <option value="Insurance">Insurance</option>
+            <option value="PUC Certificate">PUC Certificate</option>
+            <option value="Fitness Certificate">Fitness Certificate</option>
+            <option value="National Permit">National Permit</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group" id="doc-remarks-group" style="display:none;">
+          <label id="doc-remarks-label">Document Name / Remarks</label>
+          <input type="text" id="doc-remarks" placeholder="Enter custom document name or remarks">
+        </div>
+        <div class="form-group">
+          <label>Document Number</label>
+          <input type="text" id="doc-number" placeholder="INS-2026-9981" required>
+        </div>
+        <div class="form-group">
+          <label>Expiry Date</label>
+          <input type="date" id="doc-expiry" required>
+        </div>
+        <button class="btn-primary" type="submit" id="doc-submit-btn" style="width:100%; justify-content:center; margin-top:6px;">
+          Save Document
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="Index.html" class="nav-tab">
+      <i data-lucide="bar-chart-2"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="trips.html" class="nav-tab">
+      <i data-lucide="map-pin"></i>
+      <span>Trips</span>
+    </a>
+    <a href="Expenses.html" class="nav-tab">
+      <i data-lucide="receipt"></i>
+      <span>Expenses</span>
+    </a>
+    <a href="fleet.html" class="nav-tab active">
+      <i data-lucide="truck"></i>
+      <span>Fleet</span>
+    </a>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    // Drawer toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const drawer = document.getElementById('drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    menuBtn.addEventListener('click', () => {
+      drawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    });
+    drawerBackdrop.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    });
+
+    // Storage Keys
+    const FLEET_KEY = 'veltrix-fleet-registry';
+    const DRIVERS_KEY = 'veltrix-drivers-registry';
+    const DOCS_KEY = 'veltrix-documents-registry';
+    const TRIPS_KEY = 'veltrix-trips-registry';
+    const EXPENSES_KEY = 'veltrix-expenses-registry';
+
+    // Default Seed Data
+    const DEFAULT_FLEET = [
+      { id: 'F-1', plate: 'MH-12-AQ-9876', model: 'ASHOK LEYLAND 4220 | MULTI-AXLE', driver: 'Rajesh Verma', status: 'active' },
+      { id: 'F-2', plate: 'KA-01-JK-1234', model: 'TATA PRIMA 4028.S | TRAILER', driver: 'Amit Patel', status: 'on-trip' }
+    ];
+
+    const DEFAULT_DRIVERS = [
+      { id: 'D-1', name: 'Rajesh Verma', phone: '+91 98200 11223', plate: 'MH-12-AQ-9876', status: 'available' },
+      { id: 'D-2', name: 'Amit Patel', phone: '+91 98450 55443', plate: 'KA-01-JK-1234', status: 'on-trip' }
+    ];
+
+    const DEFAULT_DOCS = [
+      { id: 'DOC-1', plate: 'MH-12-AQ-9876', type: 'RC (Registration)', remarks: '', number: 'RC-MH12-8842', expiry: '2028-04-15' },
+      { id: 'DOC-2', plate: 'MH-12-AQ-9876', type: 'Insurance', remarks: '', number: 'INS-2026-4410', expiry: '2027-02-10' },
+      { id: 'DOC-3', plate: 'KA-01-JK-1234', type: 'RC (Registration)', remarks: '', number: 'RC-KA01-9910', expiry: '2027-11-22' }
+    ];
+
+    const DEFAULT_TRIPS = [
+      { id: 'T-1', truckPlate: 'MH-12-AQ-9876', distance: 420, fuelLitres: 95, idleHours: 3.5, startDate: '2026-12-01', endDate: '2026-12-02' },
+      { id: 'T-2', truckPlate: 'MH-12-AQ-9876', distance: 510, fuelLitres: 112, idleHours: 2.0, startDate: '2026-12-05', endDate: '2026-12-06' },
+      { id: 'T-3', truckPlate: 'MH-12-AQ-9876', distance: 390, fuelLitres: 88, idleHours: 1.5, startDate: '2026-12-10', endDate: '2026-12-11' },
+      { id: 'T-4', truckPlate: 'KA-01-JK-1234', distance: 610, fuelLitres: 165, idleHours: 5.5, startDate: '2026-12-03', endDate: '2026-12-05' },
+      { id: 'T-5', truckPlate: 'KA-01-JK-1234', distance: 480, fuelLitres: 132, idleHours: 4.0, startDate: '2026-12-12', endDate: '2026-12-13' }
+    ];
+
+    const DEFAULT_EXPENSES = [
+      { id: 'E-1', truckPlate: 'MH-12-AQ-9876', category: 'fuel', amount: 26500 },
+      { id: 'E-2', truckPlate: 'MH-12-AQ-9876', category: 'maintenance', amount: 4200 },
+      { id: 'E-3', truckPlate: 'MH-12-AQ-9876', category: 'toll', amount: 1850 },
+      { id: 'E-4', truckPlate: 'MH-12-AQ-9876', category: 'food', amount: 1400 },
+      { id: 'E-5', truckPlate: 'KA-01-JK-1234', category: 'fuel', amount: 28200 },
+      { id: 'E-6', truckPlate: 'KA-01-JK-1234', category: 'maintenance', amount: 6800 },
+      { id: 'E-7', truckPlate: 'KA-01-JK-1234', category: 'toll', amount: 2200 },
+      { id: 'E-8', truckPlate: 'KA-01-JK-1234', category: 'food', amount: 1600 }
+    ];
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return [...fallback];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...fallback];
+      }
+    }
+
+    function saveData(key, list) {
+      localStorage.setItem(key, JSON.stringify(list));
+    }
+
+    let fleet = loadData(FLEET_KEY, DEFAULT_FLEET);
+    let drivers = loadData(DRIVERS_KEY, DEFAULT_DRIVERS);
+    let documents = loadData(DOCS_KEY, DEFAULT_DOCS);
+    let trips = loadData(TRIPS_KEY, DEFAULT_TRIPS);
+    let expenses = loadData(EXPENSES_KEY, DEFAULT_EXPENSES);
+    let activeTab = 'vehicles';
+
+    function formatINR(val) {
+      return '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+
+    function normPlate(p) {
+      return (p || '').trim().toUpperCase();
+    }
+
+    // Aggregate trips, idle time & expenses automatically per vehicle plate
+    function getVehicleStats(plate) {
+      const target = normPlate(plate);
+
+      const vTrips = trips.filter(t =>
+        normPlate(t.truckPlate || t.plate || t.vehicle || t.truck) === target
+      );
+
+      const tripCount = vTrips.length;
+      const distance = vTrips.reduce((s, t) => s + (Number(t.distance) || 0), 0);
+      const fuelLitres = vTrips.reduce((s, t) => s + (Number(t.fuelLitres || t.fuel) || 0), 0);
+      const idleHours = vTrips.reduce((s, t) => s + (Number(t.idleHours || t.idleTime) || 0), 0);
+
+      const vExpenses = expenses.filter(e =>
+        normPlate(e.truckPlate || e.plate || e.vehicle || e.truck) === target
+      );
+
+      const exp = { fuel: 0, maintenance: 0, toll: 0, food: 0 };
+      vExpenses.forEach(e => {
+        const cat = (e.category || e.type || '').toLowerCase();
+        const amt = Number(e.amount || e.cost) || 0;
+        if (cat.includes('fuel') || cat.includes('diesel')) exp.fuel += amt;
+        else if (cat.includes('maint') || cat.includes('repair') || cat.includes('service')) exp.maintenance += amt;
+        else if (cat.includes('toll')) exp.toll += amt;
+        else if (cat.includes('food') || cat.includes('meal') || cat.includes('diet')) exp.food += amt;
+      });
+
+      const totalExpense = exp.fuel + exp.maintenance + exp.toll + exp.food;
+      const kmPerLitre = fuelLitres > 0 ? distance / fuelLitres : 0;
+      const fuelPerTrip = tripCount > 0 ? fuelLitres / tripCount : 0;
+
+      return { tripCount, distance, fuelLitres, idleHours, exp, totalExpense, kmPerLitre, fuelPerTrip };
+    }
+
+    function updateActionButton() {
+      const label = document.getElementById('action-btn-label');
+      const btnIcon = document.querySelector('#open-modal-btn i');
+      if (activeTab === 'vehicles') {
+        label.textContent = 'Add New Truck';
+        if (btnIcon) btnIcon.setAttribute('data-lucide', 'plus');
+      } else if (activeTab === 'drivers') {
+        label.textContent = 'Add New Driver';
+        if (btnIcon) btnIcon.setAttribute('data-lucide', 'plus');
+      } else if (activeTab === 'documents') {
+        label.textContent = 'Add New Document';
+        if (btnIcon) btnIcon.setAttribute('data-lucide', 'plus');
+      } else {
+        label.textContent = 'Export Report (CSV)';
+        if (btnIcon) btnIcon.setAttribute('data-lucide', 'download');
+      }
+    }
+
+    function isDocValid(expiryStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return new Date(expiryStr) >= today;
+    }
+
+    // Show/hide custom Document Name / Remarks field when "Other" is selected
+    function syncDocRemarksField() {
+      const docType = document.getElementById('doc-type').value;
+      const group = document.getElementById('doc-remarks-group');
+      const input = document.getElementById('doc-remarks');
+      if (docType === 'Other') {
+        group.style.display = 'flex';
+        input.required = true;
+      } else {
+        group.style.display = 'none';
+        input.required = false;
+      }
+    }
+    document.getElementById('doc-type').addEventListener('change', syncDocRemarksField);
+
+    // Edit Helpers
+    function openEditTruck(id) {
+      const t = fleet.find(item => item.id === id);
+      if (!t) return;
+      document.getElementById('truck-modal-title').textContent = 'Edit Truck';
+      document.getElementById('truck-submit-btn').textContent = 'Update Truck';
+      document.getElementById('t-id').value = t.id;
+      document.getElementById('t-plate').value = t.plate;
+      document.getElementById('t-model').value = t.model;
+      document.getElementById('t-driver').value = t.driver || '';
+      document.getElementById('t-status').value = t.status;
+      document.getElementById('truck-modal').classList.add('open');
+    }
+
+    function openEditDriver(id) {
+      const d = drivers.find(item => item.id === id);
+      if (!d) return;
+      document.getElementById('driver-modal-title').textContent = 'Edit Driver';
+      document.getElementById('driver-submit-btn').textContent = 'Update Driver';
+      document.getElementById('d-id').value = d.id;
+      document.getElementById('d-name').value = d.name;
+      document.getElementById('d-phone').value = d.phone || '';
+      document.getElementById('d-plate').value = d.plate;
+      document.getElementById('d-status').value = d.status;
+      document.getElementById('driver-modal').classList.add('open');
+    }
+
+    function toggleDriverLeave(id) {
+      const d = drivers.find(item => item.id === id);
+      if (!d) return;
+      d.status = d.status === 'on-leave' ? 'available' : 'on-leave';
+      saveData(DRIVERS_KEY, drivers);
+      renderFleet();
+    }
+
+    function openEditDoc(id) {
+      const doc = documents.find(item => item.id === id);
+      if (!doc) return;
+      document.getElementById('doc-modal-title').textContent = 'Edit Document';
+      document.getElementById('doc-submit-btn').textContent = 'Update Document';
+      document.getElementById('doc-id').value = doc.id;
+      document.getElementById('doc-plate').value = doc.plate;
+      const typeSelect = document.getElementById('doc-type');
+      const standardOptions = Array.from(typeSelect.options).map(o => o.value);
+      if (standardOptions.includes(doc.type)) {
+        typeSelect.value = doc.type;
+        document.getElementById('doc-remarks').value = doc.remarks || '';
+      } else {
+        typeSelect.value = 'Other';
+        document.getElementById('doc-remarks').value = doc.remarks || doc.type;
+      }
+      syncDocRemarksField();
+      document.getElementById('doc-number').value = doc.number;
+      document.getElementById('doc-expiry').value = doc.expiry;
+      document.getElementById('document-modal').classList.add('open');
+    }
+
+    function renderReports(container) {
+      const driverStats = drivers.map(d => ({
+        ...d,
+        stats: getVehicleStats(d.plate)
+      }));
+
+      const totalFuelExp = fleet.reduce((s, t) => s + getVehicleStats(t.plate).exp.fuel, 0);
+      const totalMaintExp = fleet.reduce((s, t) => s + getVehicleStats(t.plate).exp.maintenance, 0);
+      const totalTollExp = fleet.reduce((s, t) => s + getVehicleStats(t.plate).exp.toll, 0);
+      const totalFoodExp = fleet.reduce((s, t) => s + getVehicleStats(t.plate).exp.food, 0);
+      const grandTotalExp = totalFuelExp + totalMaintExp + totalTollExp + totalFoodExp;
+      const totalIdleHrs = fleet.reduce((s, t) => s + getVehicleStats(t.plate).idleHours, 0);
+      const totalTrips = fleet.reduce((s, t) => s + getVehicleStats(t.plate).tripCount, 0);
+      const operational = fleet.filter(t => t.status !== 'maintenance').length;
+
+      const mostTrips = [...driverStats].sort((a, b) => b.stats.tripCount - a.stats.tripCount)[0];
+      const bestMileage = [...driverStats].filter(d => d.stats.fuelLitres > 0).sort((a, b) => b.stats.kmPerLitre - a.stats.kmPerLitre)[0] || driverStats[0];
+      const leastFuel = [...driverStats].filter(d => d.stats.fuelLitres > 0).sort((a, b) => a.stats.fuelLitres - b.stats.fuelLitres)[0] || driverStats[0];
+
+      const sortedLeaderboard = [...driverStats].sort((a, b) => b.stats.tripCount - a.stats.tripCount || b.stats.kmPerLitre - a.stats.kmPerLitre);
+
+      container.innerHTML = `
+        <div class="report-grid">
+          <div class="report-stat-card navy">
+            <div class="report-tag">Most Trips Completed</div>
+            <div class="report-winner">${mostTrips ? mostTrips.name : '—'}</div>
+            <div class="report-meta">${mostTrips ? `${mostTrips.stats.tripCount} trips • ${mostTrips.stats.distance.toLocaleString()} km` : 'No trips yet'}</div>
+          </div>
+          <div class="report-stat-card">
+            <div class="report-tag">Best Fuel Efficiency</div>
+            <div class="report-winner">${bestMileage ? bestMileage.name : '—'}</div>
+            <div class="report-meta">${bestMileage && bestMileage.stats.fuelLitres > 0 ? `${bestMileage.stats.kmPerLitre.toFixed(2)} km/L • ${bestMileage.stats.fuelPerTrip.toFixed(1)} L/trip` : 'No fuel logs'}</div>
+          </div>
+          <div class="report-stat-card orange">
+            <div class="report-tag">Lowest Fuel Used</div>
+            <div class="report-winner">${leastFuel ? leastFuel.name : '—'}</div>
+            <div class="report-meta">${leastFuel ? `${leastFuel.stats.fuelLitres.toLocaleString()} L total` : 'No fuel logs'}</div>
+          </div>
+        </div>
+
+        <div class="expense-grid">
+          <div class="report-stat-card navy">
+            <div class="report-tag">Total Fuel</div>
+            <div class="report-winner">${formatINR(totalFuelExp)}</div>
+            <div class="report-meta" style="color:var(--text-muted);">Fleet fuel spend</div>
+          </div>
+          <div class="report-stat-card orange">
+            <div class="report-tag">Maintenance</div>
+            <div class="report-winner">${formatINR(totalMaintExp)}</div>
+            <div class="report-meta" style="color:var(--text-muted);">Service &amp; repairs</div>
+          </div>
+          <div class="report-stat-card">
+            <div class="report-tag">Toll Charges</div>
+            <div class="report-winner">${formatINR(totalTollExp)}</div>
+            <div class="report-meta" style="color:var(--text-muted);">Highway tolls</div>
+          </div>
+          <div class="report-stat-card red">
+            <div class="report-tag">Food / Diet</div>
+            <div class="report-winner">${formatINR(totalFoodExp)}</div>
+            <div class="report-meta" style="color:var(--text-muted);">Driver meals</div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div>
+            <h3 class="info-title">Fleet Summary &amp; Idle Time</h3>
+            <div class="info-sub">
+              ${operational}/${fleet.length} operational • ${totalTrips} auto-counted trips • Total Idle Time: <strong>${totalIdleHrs.toFixed(1)} hrs</strong> • Total Expenses: <strong>${formatINR(grandTotalExp)}</strong>
+            </div>
+          </div>
+          <span class="status-pill on-trip">LIVE</span>
+        </div>
+
+        <div class="report-card">
+          <h3 class="info-title" style="margin-bottom:10px;">Driver Trip, Fuel &amp; Idle Time Leaderboard</h3>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>Assigned Truck</th>
+                <th>Trips (Auto)</th>
+                <th>Distance</th>
+                <th>Fuel (L)</th>
+                <th>km / L</th>
+                <th>Idle Time</th>
+                <th>Total Expense</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sortedLeaderboard.map(d => `
+                <tr>
+                  <td>${d.name}</td>
+                  <td>${d.plate}</td>
+                  <td>${d.stats.tripCount}</td>
+                  <td>${d.stats.distance.toLocaleString()} km</td>
+                  <td>${d.stats.fuelLitres.toLocaleString()} L</td>
+                  <td style="color:${bestMileage && d.name === bestMileage.name ? 'var(--green)' : 'var(--navy)'};">
+                    ${d.stats.fuelLitres > 0 ? d.stats.kmPerLitre.toFixed(2) : '—'}
+                  </td>
+                  <td>${d.stats.idleHours.toFixed(1)} hrs</td>
+                  <td>${formatINR(d.stats.totalExpense)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportReportCSV() {
+      const headers = ['Driver', 'Truck Plate', 'Trips', 'Distance (km)', 'Fuel (L)', 'km/L', 'Idle Hours', 'Fuel Exp', 'Maintenance Exp', 'Toll Exp', 'Food Exp', 'Total Expense'];
+      const rows = drivers.map(d => {
+        const s = getVehicleStats(d.plate);
+        return [
+          d.name,
+          d.plate,
+          s.tripCount,
+          s.distance,
+          s.fuelLitres,
+          s.fuelLitres > 0 ? s.kmPerLitre.toFixed(2) : '0',
+          s.idleHours.toFixed(1),
+          s.exp.fuel,
+          s.exp.maintenance,
+          s.exp.toll,
+          s.exp.food,
+          s.totalExpense
+        ].join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'veltrix-fleet-report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderFleet() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const container = document.getElementById('tab-content');
+
+      document.getElementById('kpi-total').textContent = fleet.length;
+      document.getElementById('kpi-active').textContent = fleet.filter(t => t.status === 'active').length;
+      document.getElementById('kpi-ontrip').textContent = fleet.filter(t => t.status === 'on-trip').length;
+      document.getElementById('kpi-maint').textContent = fleet.filter(t => t.status === 'maintenance').length;
+
+      updateActionButton();
+
+      if (activeTab === 'vehicles') {
+        const filtered = fleet.filter(t =>
+          !query ||
+          t.plate.toLowerCase().includes(query) ||
+          t.model.toLowerCase().includes(query) ||
+          (t.driver || '').toLowerCase().includes(query) ||
+          t.status.toLowerCase().includes(query)
+        );
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No matching vehicles found.</div>`;
+        } else {
+          container.innerHTML = filtered.map(t => {
+            const s = getVehicleStats(t.plate);
+            const pillClass = t.status === 'on-trip' ? 'on-trip' : (t.status === 'maintenance' ? 'maintenance' : '');
+            const pillText = t.status === 'on-trip' ? 'ON TRIP' : t.status.toUpperCase();
+            return `
+              <article class="vehicle-card">
+                <div class="truck-icon-box">
+                  <i data-lucide="truck" style="width:22px;height:22px;"></i>
+                </div>
+                <div class="vehicle-info">
+                  <div class="vehicle-top">
+                    <h2 class="vehicle-plate">${t.plate}</h2>
+                    <span class="status-pill ${pillClass}">${pillText}</span>
+                  </div>
+                  <div class="vehicle-model">${t.model}</div>
+                  <div class="badge-row">
+                    <span class="reg-badge">Driver: ${t.driver || 'Unassigned'}</span>
+                    <span class="reg-badge">Trips: ${s.tripCount}</span>
+                    <span class="reg-badge" style="color:var(--orange);background:var(--orange-bg);">Idle: ${s.idleHours.toFixed(1)} hrs</span>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn-sm" type="button" onclick="openEditTruck('${t.id}')">
+                      <i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+      } else if (activeTab === 'drivers') {
+        const filtered = drivers.filter(d =>
+          !query ||
+          d.name.toLowerCase().includes(query) ||
+          d.plate.toLowerCase().includes(query) ||
+          (d.phone || '').toLowerCase().includes(query) ||
+          d.status.toLowerCase().includes(query)
+        );
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No matching drivers found.</div>`;
+        } else {
+          container.innerHTML = filtered.map(d => {
+            const s = getVehicleStats(d.plate);
+            const pillClass = d.status === 'on-trip' ? 'on-trip' : (d.status === 'on-leave' ? 'on-leave' : '');
+            const pillText = d.status === 'on-trip' ? 'ON ROUTE' : (d.status === 'on-leave' ? 'ON LEAVE' : 'AVAILABLE');
+            return `
+              <div class="info-card">
+                <div>
+                  <h3 class="info-title">${d.name}</h3>
+                  <div class="info-sub">Assigned to ${d.plate} • ${d.phone || 'Contact on file'} • <strong>${s.tripCount} trips</strong> • ${s.idleHours.toFixed(1)} hrs idle</div>
+                  <div class="card-actions">
+                    <button class="btn-sm" type="button" onclick="openEditDriver('${d.id}')">
+                      <i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit
+                    </button>
+                    <button class="btn-sm leave" type="button" onclick="toggleDriverLeave('${d.id}')">
+                      <i data-lucide="${d.status === 'on-leave' ? 'user-check' : 'calendar-off'}" style="width:12px;height:12px;"></i>
+                      ${d.status === 'on-leave' ? 'Mark Available' : 'Mark Leave'}
+                    </button>
+                  </div>
+                </div>
+                <div class="info-right">
+                  <span class="status-pill ${pillClass}">${pillText}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } else if (activeTab === 'documents') {
+        const filtered = documents.filter(doc =>
+          !query ||
+          doc.plate.toLowerCase().includes(query) ||
+          doc.type.toLowerCase().includes(query) ||
+          (doc.remarks || '').toLowerCase().includes(query) ||
+          doc.number.toLowerCase().includes(query)
+        );
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No matching documents found.</div>`;
+        } else {
+          container.innerHTML = filtered.map(doc => {
+            const valid = isDocValid(doc.expiry);
+            const displayType = doc.type === 'Other' && doc.remarks ? doc.remarks : doc.type;
+            return `
+              <div class="info-card">
+                <div>
+                  <h3 class="info-title">${doc.plate} — ${displayType}</h3>
+                  <div class="info-sub">No: ${doc.number} • Expiry: ${doc.expiry}${doc.type === 'Other' ? ' • Category: Other' : ''}</div>
+                  <div class="card-actions">
+                    <button class="btn-sm" type="button" onclick="openEditDoc('${doc.id}')">
+                      <i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit
+                    </button>
+                  </div>
+                </div>
+                <div class="info-right">
+                  <span class="reg-badge" style="color:${valid ? 'var(--green)' : 'var(--red)'};background:${valid ? 'var(--green-bg)' : '#FEE2E2'};">
+                    ${valid ? 'Valid' : 'Expired'}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } else {
+        renderReports(container);
+      }
+
+      lucide.createIcons();
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderFleet();
+      });
+    });
+
+    // Search
+    document.getElementById('search-input').addEventListener('input', renderFleet);
+
+    // Dynamic Modal Opening (for Adding new items)
+    document.getElementById('open-modal-btn').addEventListener('click', () => {
+      if (activeTab === 'vehicles') {
+        document.getElementById('truck-form').reset();
+        document.getElementById('t-id').value = '';
+        document.getElementById('truck-modal-title').textContent = 'Add New Truck';
+        document.getElementById('truck-submit-btn').textContent = 'Save Truck';
+        document.getElementById('truck-modal').classList.add('open');
+      } else if (activeTab === 'drivers') {
+        document.getElementById('driver-form').reset();
+        document.getElementById('d-id').value = '';
+        document.getElementById('driver-modal-title').textContent = 'Add New Driver';
+        document.getElementById('driver-submit-btn').textContent = 'Save Driver';
+        document.getElementById('driver-modal').classList.add('open');
+      } else if (activeTab === 'documents') {
+        document.getElementById('document-form').reset();
+        document.getElementById('doc-id').value = '';
+        document.getElementById('doc-modal-title').textContent = 'Add New Document';
+        document.getElementById('doc-submit-btn').textContent = 'Save Document';
+        syncDocRemarksField();
+        document.getElementById('document-modal').classList.add('open');
+      } else {
+        exportReportCSV();
+      }
+    });
+
+    // Close modals
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.remove('open');
+      });
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    // Add / Update Truck Form
+    document.getElementById('truck-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('t-id').value;
+      const entry = {
+        id: id || ('F-' + Date.now()),
+        plate: document.getElementById('t-plate').value.trim().toUpperCase(),
+        model: document.getElementById('t-model').value.trim().toUpperCase(),
+        driver: document.getElementById('t-driver').value.trim(),
+        status: document.getElementById('t-status').value
+      };
+      if (id) {
+        const idx = fleet.findIndex(item => item.id === id);
+        if (idx !== -1) fleet[idx] = entry;
+      } else {
+        fleet.unshift(entry);
+      }
+      saveData(FLEET_KEY, fleet);
+      e.target.reset();
+      document.getElementById('truck-modal').classList.remove('open');
+      renderFleet();
+    });
+
+    // Add / Update Driver Form
+    document.getElementById('driver-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('d-id').value;
+      const entry = {
+        id: id || ('D-' + Date.now()),
+        name: document.getElementById('d-name').value.trim(),
+        phone: document.getElementById('d-phone').value.trim(),
+        plate: document.getElementById('d-plate').value.trim().toUpperCase(),
+        status: document.getElementById('d-status').value
+      };
+      if (id) {
+        const idx = drivers.findIndex(item => item.id === id);
+        if (idx !== -1) drivers[idx] = entry;
+      } else {
+        drivers.unshift(entry);
+      }
+      saveData(DRIVERS_KEY, drivers);
+      e.target.reset();
+      document.getElementById('driver-modal').classList.remove('open');
+      renderFleet();
+    });
+
+    // Add / Update Document Form
+    document.getElementById('document-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('doc-id').value;
+      const typeVal = document.getElementById('doc-type').value;
+      const remarksVal = document.getElementById('doc-remarks').value.trim();
+      const entry = {
+        id: id || ('DOC-' + Date.now()),
+        plate: document.getElementById('doc-plate').value.trim().toUpperCase(),
+        type: typeVal,
+        remarks: typeVal === 'Other' ? remarksVal : '',
+        number: document.getElementById('doc-number').value.trim().toUpperCase(),
+        expiry: document.getElementById('doc-expiry').value
+      };
+      if (id) {
+        const idx = documents.findIndex(item => item.id === id);
+        if (idx !== -1) documents[idx] = entry;
+      } else {
+        documents.unshift(entry);
+      }
+      saveData(DOCS_KEY, documents);
+      e.target.reset();
+      syncDocRemarksField();
+      document.getElementById('document-modal').classList.remove('open');
+      renderFleet();
+    });
+
+    // Profile Dropdown Logic
+    const profileBtn = document.getElementById('profile-btn');
+    const profileDropdown = document.getElementById('profile-dropdown');
+
+    function updateProfileMenu() {
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem('veltrix-user-session'));
+      } catch {}
+
+      const nameEl = document.getElementById('pm-name');
+      const emailEl = document.getElementById('pm-email');
+      const authBtn = document.getElementById('pm-auth-btn');
+      const authText = document.getElementById('pm-auth-text');
+
+      if (session && session.email) {
+        nameEl.textContent = session.email.split('@')[0].toUpperCase();
+        emailEl.textContent = session.email;
+        authText.textContent = 'Sign Out';
+        authBtn.classList.add('signed-in');
+        authBtn.href = '#';
+        authBtn.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('veltrix-user-session');
+          window.location.href = 'login.html';
+        };
+      } else {
+        nameEl.textContent = 'Guest User';
+        emailEl.textContent = 'Not signed in';
+        authText.textContent = 'Sign In';
+        authBtn.classList.remove('signed-in');
+        authBtn.href = 'login.html';
+        authBtn.onclick = null;
+      }
+    }
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      updateProfileMenu();
+      profileDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
+        profileDropdown.classList.remove('open');
+      }
+    });
+
+    renderFleet();
+    updateProfileMenu();
+  </script>
+</body>
+</html>

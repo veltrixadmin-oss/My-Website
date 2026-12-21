@@ -7,12 +7,12 @@
   "theme_color": "#0B193C",
   "icons": [
     {
-      "src": "Veltrix 192.png",
+      "src": "Veltrix192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "Veltrix 512.png",
+      "src": "Veltrix512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

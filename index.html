@@ -510,64 +510,16 @@
     menuBtn.addEventListener('click', () => { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); });
     drawerBackdrop.addEventListener('click', () => { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); });
 
-    // Storage Keys — connected directly to trips.html
+    // Storage Keys — connected directly to trips.html & fleet.html
     const TRIPS_KEY = 'veltrix-trip-logs';
     const FLEET_KEY = 'veltrix-fleet-registry';
 
-    const DEFAULT_TRIPS = [
-      {
-        id: 'VLT-101',
-        date: '2026-12-18',
-        plate: 'KA-01-JK-1234',
-        client: 'GLOBAL STEEL WORKS',
-        origin: 'BANGALORE',
-        destination: 'CHENNAI',
-        status: 'ongoing',
-        totalFare: 45000,
-        totalReceivedFare: 0,
-        receivedQty: 0,
-        advancePayment: 20000,
-        expenses: [
-          { category: 'Diesel Expense', amount: 8000 },
-          { category: 'Driver', amount: 2000 }
-        ],
-        days: 4
-      },
-      {
-        id: 'VLT-102',
-        date: '2026-12-10',
-        plate: 'MH-12-AQ-9876',
-        client: 'ABC CEMENT LTD',
-        origin: 'RAIPUR',
-        destination: 'NAGPUR',
-        status: 'completed',
-        totalFare: 25000,
-        totalReceivedFare: 24500,
-        receivedQty: 24.5,
-        advancePayment: 15000,
-        expenses: [
-          { category: 'Diesel Expense', amount: 6000 },
-          { category: 'Toll', amount: 2000 }
-        ],
-        days: 3
-      }
-    ];
-
-    const DEFAULT_FLEET = [
-      { id: 'F-1', plate: 'MH-12-AQ-9876', status: 'active' },
-      { id: 'F-2', plate: 'KA-01-JK-1234', status: 'on-trip' }
-    ];
-
-    function loadJson(key, fallback) {
+    function loadJson(key) {
       try {
         const raw = localStorage.getItem(key);
-        if (!raw) {
-          localStorage.setItem(key, JSON.stringify(fallback));
-          return [...fallback];
-        }
-        return JSON.parse(raw);
+        return raw ? JSON.parse(raw) : [];
       } catch {
-        return [...fallback];
+        return [];
       }
     }
 
@@ -582,27 +534,27 @@
         .filter(e => /diesel|fuel/i.test(e.category || ''))
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-      const ratePerTon = Number(t.ratePerTon) || 0;
-      const loadQty = Number(t.loadQty) || 0;
-      const receivedQty = Number(t.receivedQty) || 0;
+      const ratePerTon = Number(t.rate_per_ton ?? t.ratePerTon) || 0;
+      const loadQty = Number(t.load_qty ?? t.loadQty) || 0;
+      const receivedQty = Number(t.received_qty ?? t.receivedQty) || 0;
 
       const totalFare = (ratePerTon > 0 && loadQty > 0)
         ? ratePerTon * loadQty
-        : (Number(t.totalFare ?? t.fare) || 0);
+        : (Number(t.total_fare ?? t.totalFare ?? t.fare) || 0);
 
       const totalReceivedFare = (ratePerTon > 0 && receivedQty > 0)
         ? ratePerTon * receivedQty
-        : (Number(t.totalReceivedFare) || 0);
+        : (Number(t.total_received_fare ?? t.totalReceivedFare) || 0);
 
-      const advancePayment = t.advancePayment !== undefined
-        ? Number(t.advancePayment)
-        : (Number(t.paid ?? t.advance) || 0);
+      const advancePayment = (t.advance_payment !== undefined ? Number(t.advance_payment)
+        : (t.advancePayment !== undefined ? Number(t.advancePayment)
+        : (Number(t.paid ?? t.advance) || 0)));
 
       const activeFare = (receivedQty > 0) ? totalReceivedFare : totalFare;
       const netProfit = activeFare - totalExp;
       const pending = Math.max(0, totalFare - advancePayment);
 
-      const dateStr = t.date || t.startDate || '2026-12-01';
+      const dateStr = t.date || t.startDate || new Date().toISOString().slice(0, 10);
       const monthKey = dateStr.slice(0, 7);
 
       return {
@@ -622,12 +574,37 @@
       };
     }
 
-    let rawTrips = loadJson(TRIPS_KEY, DEFAULT_TRIPS);
-    let fleet = loadJson(FLEET_KEY, DEFAULT_FLEET);
-    let trips = rawTrips.map(normalizeTrip);
-
+    // Clean start: no sample seed data
+    let trips = [];
+    let fleet = [];
     let filterMode = 'all';
     let selectedMonth = '';
+
+    async function syncFromSupabase() {
+      trips = loadJson(TRIPS_KEY).map(normalizeTrip);
+      fleet = loadJson(FLEET_KEY);
+      populateMonthSelect();
+      renderDashboard();
+
+      if (typeof cloudLoad === 'function') {
+        const [cTrips, cFleet] = await Promise.all([
+          cloudLoad('trips'),
+          cloudLoad('fleet')
+        ]);
+
+        if (Array.isArray(cTrips)) {
+          localStorage.setItem(TRIPS_KEY, JSON.stringify(cTrips));
+          trips = cTrips.map(normalizeTrip);
+        }
+        if (Array.isArray(cFleet)) {
+          localStorage.setItem(FLEET_KEY, JSON.stringify(cFleet));
+          fleet = cFleet;
+        }
+
+        populateMonthSelect();
+        renderDashboard();
+      }
+    }
 
     function getMonthLabel(ym) {
       if (!ym || !ym.includes('-')) return ym;
@@ -641,7 +618,7 @@
       const months = [...new Set(trips.map(t => t.monthKey))].sort().reverse();
       sel.innerHTML = months.map(m => `<option value="${m}">${getMonthLabel(m)}</option>`).join('');
       if (!selectedMonth && months.length) selectedMonth = months[0];
-      sel.value = selectedMonth;
+      if (months.includes(selectedMonth)) sel.value = selectedMonth;
     }
 
     function getFilteredTrips() {
@@ -694,6 +671,10 @@
       yAxis.innerHTML = [1, 0.75, 0.5, 0.25, 0].map(f => `<span>₹${Math.round((ceilVal * f) / 1000)}k</span>`).join('');
 
       const barsEl = document.getElementById('chart-bars');
+      if (keys.length === 0) {
+        barsEl.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;margin:auto;">No trip data yet.</div>`;
+        return;
+      }
       barsEl.innerHTML = keys.map(k => {
         const inc = byMonth[k].income;
         const exp = byMonth[k].expense;
@@ -716,7 +697,7 @@
     function renderFeed(list) {
       const feed = document.getElementById('feed-list');
       if (list.length === 0) {
-        feed.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;padding:10px 0;">No trips found for this period.</div>`;
+        feed.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;padding:10px 0;">No trips found yet. Add trips in the Trips tab.</div>`;
         return;
       }
       feed.innerHTML = list.slice(0, 6).map(t => `
@@ -738,7 +719,7 @@
       const scopeLabel = filterMode === 'all' ? 'All-Time' : getMonthLabel(selectedMonth);
 
       if (list.length === 0) {
-        box.innerHTML = `<p class="ai-summary">No trips recorded for <strong>${scopeLabel}</strong> to generate the Veltrix Report.</p>`;
+        box.innerHTML = `<p class="ai-summary">No trips recorded for <strong>${scopeLabel}</strong> yet. Add your first trip to generate the Veltrix Report.</p>`;
         return;
       }
 
@@ -922,9 +903,10 @@
       }
     });
 
-    populateMonthSelect();
-    renderDashboard();
-    updateProfileMenu();
+    window.addEventListener('DOMContentLoaded', () => {
+      syncFromSupabase();
+      updateProfileMenu();
+    });
   </script>
 </body>
 </html>

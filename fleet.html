@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -750,7 +750,7 @@
     <a href="trips.html">Trips</a>
     <a href="expenses.html">Expenses</a>
     <a href="fleet.html" class="active">Fleet</a>
-<a href="tracking.html">Live GPS</a>
+    <a href="tracking.html">Live GPS</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
     <a href="login.html" style="color: #DC2626; margin-top: auto;">Sign Out</a>
@@ -811,21 +811,21 @@
       <div class="kpi-card">
         <div>
           <div class="kpi-label">Total Trucks</div>
-          <div class="kpi-value" id="kpi-total">2</div>
+          <div class="kpi-value" id="kpi-total">0</div>
         </div>
         <div class="kpi-icon-circle"><i data-lucide="truck"></i></div>
       </div>
       <div class="kpi-card">
         <div>
           <div class="kpi-label">Active</div>
-          <div class="kpi-value" id="kpi-active">1</div>
+          <div class="kpi-value" id="kpi-active">0</div>
         </div>
         <div class="kpi-icon-circle"><i data-lucide="activity"></i></div>
       </div>
       <div class="kpi-card">
         <div>
           <div class="kpi-label">On Trip</div>
-          <div class="kpi-value" id="kpi-ontrip">1</div>
+          <div class="kpi-value" id="kpi-ontrip">0</div>
         </div>
         <div class="kpi-icon-circle" style="color:var(--green);"><i data-lucide="navigation"></i></div>
       </div>
@@ -1020,55 +1020,23 @@
     const FLEET_KEY = 'veltrix-fleet-registry';
     const DRIVERS_KEY = 'veltrix-drivers-registry';
     const DOCS_KEY = 'veltrix-documents-registry';
-    const TRIPS_KEY = 'veltrix-trips-registry';
-    const EXPENSES_KEY = 'veltrix-expenses-registry';
+    const TRIPS_KEY = 'veltrix-trip-logs';
+    const EXPENSES_KEY = 'veltrix-ledger';
 
-    // Default Seed Data
-    const DEFAULT_FLEET = [
-      { id: 'F-1', plate: 'MH-12-AQ-9876', model: 'ASHOK LEYLAND 4220 | MULTI-AXLE', driver: 'Rajesh Verma', status: 'active' },
-      { id: 'F-2', plate: 'KA-01-JK-1234', model: 'TATA PRIMA 4028.S | TRAILER', driver: 'Amit Patel', status: 'on-trip' }
-    ];
+    // Clean start: no sample seed data
+    let fleet = [];
+    let drivers = [];
+    let documents = [];
+    let trips = [];
+    let expenses = [];
+    let activeTab = 'vehicles';
 
-    const DEFAULT_DRIVERS = [
-      { id: 'D-1', name: 'Rajesh Verma', phone: '+91 98200 11223', plate: 'MH-12-AQ-9876', status: 'available' },
-      { id: 'D-2', name: 'Amit Patel', phone: '+91 98450 55443', plate: 'KA-01-JK-1234', status: 'on-trip' }
-    ];
-
-    const DEFAULT_DOCS = [
-      { id: 'DOC-1', plate: 'MH-12-AQ-9876', type: 'RC (Registration)', remarks: '', number: 'RC-MH12-8842', expiry: '2028-04-15' },
-      { id: 'DOC-2', plate: 'MH-12-AQ-9876', type: 'Insurance', remarks: '', number: 'INS-2026-4410', expiry: '2027-02-10' },
-      { id: 'DOC-3', plate: 'KA-01-JK-1234', type: 'RC (Registration)', remarks: '', number: 'RC-KA01-9910', expiry: '2027-11-22' }
-    ];
-
-    const DEFAULT_TRIPS = [
-      { id: 'T-1', truckPlate: 'MH-12-AQ-9876', distance: 420, fuelLitres: 95, idleHours: 3.5, startDate: '2026-12-01', endDate: '2026-12-02' },
-      { id: 'T-2', truckPlate: 'MH-12-AQ-9876', distance: 510, fuelLitres: 112, idleHours: 2.0, startDate: '2026-12-05', endDate: '2026-12-06' },
-      { id: 'T-3', truckPlate: 'MH-12-AQ-9876', distance: 390, fuelLitres: 88, idleHours: 1.5, startDate: '2026-12-10', endDate: '2026-12-11' },
-      { id: 'T-4', truckPlate: 'KA-01-JK-1234', distance: 610, fuelLitres: 165, idleHours: 5.5, startDate: '2026-12-03', endDate: '2026-12-05' },
-      { id: 'T-5', truckPlate: 'KA-01-JK-1234', distance: 480, fuelLitres: 132, idleHours: 4.0, startDate: '2026-12-12', endDate: '2026-12-13' }
-    ];
-
-    const DEFAULT_EXPENSES = [
-      { id: 'E-1', truckPlate: 'MH-12-AQ-9876', category: 'fuel', amount: 26500 },
-      { id: 'E-2', truckPlate: 'MH-12-AQ-9876', category: 'maintenance', amount: 4200 },
-      { id: 'E-3', truckPlate: 'MH-12-AQ-9876', category: 'toll', amount: 1850 },
-      { id: 'E-4', truckPlate: 'MH-12-AQ-9876', category: 'food', amount: 1400 },
-      { id: 'E-5', truckPlate: 'KA-01-JK-1234', category: 'fuel', amount: 28200 },
-      { id: 'E-6', truckPlate: 'KA-01-JK-1234', category: 'maintenance', amount: 6800 },
-      { id: 'E-7', truckPlate: 'KA-01-JK-1234', category: 'toll', amount: 2200 },
-      { id: 'E-8', truckPlate: 'KA-01-JK-1234', category: 'food', amount: 1600 }
-    ];
-
-    function loadData(key, fallback) {
+    function loadLocal(key) {
       try {
         const raw = localStorage.getItem(key);
-        if (!raw) {
-          localStorage.setItem(key, JSON.stringify(fallback));
-          return [...fallback];
-        }
-        return JSON.parse(raw);
+        return raw ? JSON.parse(raw) : [];
       } catch {
-        return [...fallback];
+        return [];
       }
     }
 
@@ -1076,12 +1044,34 @@
       localStorage.setItem(key, JSON.stringify(list));
     }
 
-    let fleet = loadData(FLEET_KEY, DEFAULT_FLEET);
-    let drivers = loadData(DRIVERS_KEY, DEFAULT_DRIVERS);
-    let documents = loadData(DOCS_KEY, DEFAULT_DOCS);
-    let trips = loadData(TRIPS_KEY, DEFAULT_TRIPS);
-    let expenses = loadData(EXPENSES_KEY, DEFAULT_EXPENSES);
-    let activeTab = 'vehicles';
+    async function syncFromSupabase() {
+      // Load from localStorage first for instant paint
+      fleet = loadLocal(FLEET_KEY);
+      drivers = loadLocal(DRIVERS_KEY);
+      documents = loadLocal(DOCS_KEY);
+      trips = loadLocal(TRIPS_KEY);
+      expenses = loadLocal(EXPENSES_KEY);
+      renderFleet();
+
+      // Then sync live data from Supabase cloud
+      if (typeof cloudLoad === 'function') {
+        const [cFleet, cDrivers, cDocs, cTrips, cLedger] = await Promise.all([
+          cloudLoad('fleet'),
+          cloudLoad('drivers'),
+          cloudLoad('documents'),
+          cloudLoad('trips'),
+          cloudLoad('ledger')
+        ]);
+
+        if (Array.isArray(cFleet)) { fleet = cFleet; saveData(FLEET_KEY, fleet); }
+        if (Array.isArray(cDrivers)) { drivers = cDrivers; saveData(DRIVERS_KEY, drivers); }
+        if (Array.isArray(cDocs)) { documents = cDocs; saveData(DOCS_KEY, documents); }
+        if (Array.isArray(cTrips)) { trips = cTrips; saveData(TRIPS_KEY, trips); }
+        if (Array.isArray(cLedger)) { expenses = cLedger; saveData(EXPENSES_KEY, expenses); }
+
+        renderFleet();
+      }
+    }
 
     function formatINR(val) {
       return '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
@@ -1149,7 +1139,6 @@
       return new Date(expiryStr) >= today;
     }
 
-    // Show/hide custom Document Name / Remarks field when "Other" is selected
     function syncDocRemarksField() {
       const docType = document.getElementById('doc-type').value;
       const group = document.getElementById('doc-remarks-group');
@@ -1191,12 +1180,15 @@
       document.getElementById('driver-modal').classList.add('open');
     }
 
-    function toggleDriverLeave(id) {
+    async function toggleDriverLeave(id) {
       const d = drivers.find(item => item.id === id);
       if (!d) return;
       d.status = d.status === 'on-leave' ? 'available' : 'on-leave';
       saveData(DRIVERS_KEY, drivers);
       renderFleet();
+      if (typeof cloudSave === 'function') {
+        await cloudSave('drivers', d);
+      }
     }
 
     function openEditDoc(id) {
@@ -1310,7 +1302,7 @@
               </tr>
             </thead>
             <tbody>
-              ${sortedLeaderboard.map(d => `
+              ${sortedLeaderboard.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">No drivers added yet.</td></tr>` : sortedLeaderboard.map(d => `
                 <tr>
                   <td>${d.name}</td>
                   <td>${d.plate}</td>
@@ -1373,18 +1365,18 @@
       if (activeTab === 'vehicles') {
         const filtered = fleet.filter(t =>
           !query ||
-          t.plate.toLowerCase().includes(query) ||
-          t.model.toLowerCase().includes(query) ||
+          (t.plate || '').toLowerCase().includes(query) ||
+          (t.model || '').toLowerCase().includes(query) ||
           (t.driver || '').toLowerCase().includes(query) ||
-          t.status.toLowerCase().includes(query)
+          (t.status || '').toLowerCase().includes(query)
         );
         if (filtered.length === 0) {
-          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No matching vehicles found.</div>`;
+          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No vehicles added yet. Click "+ Add New Truck" to start.</div>`;
         } else {
           container.innerHTML = filtered.map(t => {
             const s = getVehicleStats(t.plate);
             const pillClass = t.status === 'on-trip' ? 'on-trip' : (t.status === 'maintenance' ? 'maintenance' : '');
-            const pillText = t.status === 'on-trip' ? 'ON TRIP' : t.status.toUpperCase();
+            const pillText = t.status === 'on-trip' ? 'ON TRIP' : (t.status || 'active').toUpperCase();
             return `
               <article class="vehicle-card">
                 <div class="truck-icon-box">
@@ -1414,13 +1406,13 @@
       } else if (activeTab === 'drivers') {
         const filtered = drivers.filter(d =>
           !query ||
-          d.name.toLowerCase().includes(query) ||
-          d.plate.toLowerCase().includes(query) ||
+          (d.name || '').toLowerCase().includes(query) ||
+          (d.plate || '').toLowerCase().includes(query) ||
           (d.phone || '').toLowerCase().includes(query) ||
-          d.status.toLowerCase().includes(query)
+          (d.status || '').toLowerCase().includes(query)
         );
         if (filtered.length === 0) {
-          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No matching drivers found.</div>`;
+          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No drivers added yet. Click "+ Add New Driver" to start.</div>`;
         } else {
           container.innerHTML = filtered.map(d => {
             const s = getVehicleStats(d.plate);
@@ -1451,13 +1443,13 @@
       } else if (activeTab === 'documents') {
         const filtered = documents.filter(doc =>
           !query ||
-          doc.plate.toLowerCase().includes(query) ||
-          doc.type.toLowerCase().includes(query) ||
+          (doc.plate || '').toLowerCase().includes(query) ||
+          (doc.type || '').toLowerCase().includes(query) ||
           (doc.remarks || '').toLowerCase().includes(query) ||
-          doc.number.toLowerCase().includes(query)
+          (doc.number || '').toLowerCase().includes(query)
         );
         if (filtered.length === 0) {
-          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No matching documents found.</div>`;
+          container.innerHTML = `<div class="info-card" style="justify-content:center;color:var(--text-muted);">No documents added yet. Click "+ Add New Document" to start.</div>`;
         } else {
           container.innerHTML = filtered.map(doc => {
             const valid = isDocValid(doc.expiry);
@@ -1502,7 +1494,7 @@
     // Search
     document.getElementById('search-input').addEventListener('input', renderFleet);
 
-    // Dynamic Modal Opening (for Adding new items)
+    // Dynamic Modal Opening
     document.getElementById('open-modal-btn').addEventListener('click', () => {
       if (activeTab === 'vehicles') {
         document.getElementById('truck-form').reset();
@@ -1540,8 +1532,8 @@
       });
     });
 
-    // Add / Update Truck Form
-    document.getElementById('truck-form').addEventListener('submit', (e) => {
+    // Add / Update Truck Form (Supabase synced)
+    document.getElementById('truck-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('t-id').value;
       const entry = {
@@ -1561,10 +1553,13 @@
       e.target.reset();
       document.getElementById('truck-modal').classList.remove('open');
       renderFleet();
+      if (typeof cloudSave === 'function') {
+        await cloudSave('fleet', entry);
+      }
     });
 
-    // Add / Update Driver Form
-    document.getElementById('driver-form').addEventListener('submit', (e) => {
+    // Add / Update Driver Form (Supabase synced)
+    document.getElementById('driver-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('d-id').value;
       const entry = {
@@ -1584,10 +1579,13 @@
       e.target.reset();
       document.getElementById('driver-modal').classList.remove('open');
       renderFleet();
+      if (typeof cloudSave === 'function') {
+        await cloudSave('drivers', entry);
+      }
     });
 
-    // Add / Update Document Form
-    document.getElementById('document-form').addEventListener('submit', (e) => {
+    // Add / Update Document Form (Supabase synced)
+    document.getElementById('document-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('doc-id').value;
       const typeVal = document.getElementById('doc-type').value;
@@ -1611,6 +1609,9 @@
       syncDocRemarksField();
       document.getElementById('document-modal').classList.remove('open');
       renderFleet();
+      if (typeof cloudSave === 'function') {
+        await cloudSave('documents', entry);
+      }
     });
 
     // Profile Dropdown Logic
@@ -1661,8 +1662,11 @@
       }
     });
 
-    renderFleet();
-    updateProfileMenu();
+    // Wait for deferred supabase.js to load before syncing
+    window.addEventListener('DOMContentLoaded', () => {
+      syncFromSupabase();
+      updateProfileMenu();
+    });
   </script>
 </body>
 </html>

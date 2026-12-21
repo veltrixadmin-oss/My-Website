@@ -173,3 +173,11 @@ async function cloudUploadDocument(file, folder = 'general') {
     return null;
   }
 }
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.error('Service Worker error:', err);
+    });
+  });
+}

@@ -8,12 +8,12 @@
   "icons": [
     {
       "src": "Veltrix192.png",
-      "sizes": "192x192",
+      "sizes": "1024x1024",
       "type": "image/png"
     },
     {
       "src": "Veltrix512.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png"
     }
   ]

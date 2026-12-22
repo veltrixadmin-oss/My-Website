@@ -107,6 +107,7 @@
 
     /* Bank Accounts Section */
     .bank-card {
+      position: relative;
       background: var(--surface);
       color: var(--navy);
       border: 1px solid var(--border);
@@ -118,12 +119,31 @@
       flex-direction: column;
       gap: 12px;
     }
+    .pin-corner-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pin-corner-btn:hover {
+      background: #E2E8F0;
+    }
     .bank-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      padding-right: 36px;
     }
     .bank-card-title {
       font-size: 0.72rem;
@@ -474,6 +494,9 @@
 
     <!-- Linked Bank Accounts & Balance Card -->
     <section class="bank-card">
+      <button class="pin-corner-btn" type="button" onclick="changeDeletePin()" title="Set / Change Delete PIN" aria-label="Set PIN">
+        <i data-lucide="lock" style="width:14px;height:14px;"></i>
+      </button>
       <div class="bank-card-top">
         <div>
           <div class="bank-card-title">Total Linked Bank Balance</div>
@@ -487,10 +510,6 @@
           <button class="btn-ghost" type="button" onclick="openBankModal()">
             <i data-lucide="landmark" style="width:14px;height:14px;"></i>
             Link Bank
-          </button>
-          <button class="btn-ghost" type="button" onclick="changeDeletePin()">
-            <i data-lucide="lock" style="width:14px;height:14px;"></i>
-            Set PIN
           </button>
         </div>
       </div>

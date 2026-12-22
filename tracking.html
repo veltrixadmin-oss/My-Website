@@ -1,19 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B193C">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js" defer></script>
   <meta charset="UTF-8">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B193C">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Group — Live GPS Tracking</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Leaflet Map CSS & JS (Free OpenStreetMap) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="theme.js" defer></script>
 
@@ -88,35 +85,55 @@
       padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
       text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
-    .btn-outline {
-      background: var(--surface); color: var(--navy); border: 1px solid var(--border); border-radius: 6px;
-      padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
-      text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-    }
     .btn-green {
       background: var(--green); color: #FFFFFF; border: none; border-radius: 6px;
       padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
       text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
 
-    /* Map Card */
+    /* Embedded Google Map Card (Half Height: 195px) */
     .map-card {
       background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--navy);
       border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);
     }
-    #map { width: 100%; height: 360px; z-index: 1; }
+    .map-topbar {
+      padding: 8px 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: #F8FAFC;
+    }
+    .map-active-label {
+      font-size: 0.74rem; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 6px;
+    }
+    #map-frame {
+      width: 100%; height: 195px; border: 0; display: block; background: #E2E8F0;
+    }
+    .map-empty {
+      height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 16px; color: var(--text-muted); gap: 6px; font-size: 0.78rem; font-weight: 600;
+    }
+    .map-footer-note {
+      padding: 6px 12px; font-size: 0.66rem; color: var(--text-muted); background: #F8FAFC;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
 
     /* Vehicle Status Cards */
     .vehicle-list { display: flex; flex-direction: column; gap: 10px; }
     .v-card {
       background: var(--surface); border: 1px solid #EEF2F6; border-radius: 10px;
       padding: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.15s ease;
     }
+    .v-card.selected { border: 2px solid var(--navy); }
     .v-top {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer;
     }
     .v-plate { font-size: 0.98rem; font-weight: 800; color: var(--navy); margin: 0; }
     .v-meta { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+    .v-coords {
+      display: inline-block; font-size: 0.66rem; font-weight: 700; color: var(--navy);
+      background: var(--surface-muted); padding: 2px 7px; border-radius: 4px; margin-top: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .v-gps-url {
       font-size: 0.68rem; color: var(--green); font-weight: 600; margin-top: 4px; word-break: break-all;
     }
@@ -152,13 +169,17 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0; }
-    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
     .form-group label { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .form-group input, .form-group select {
-      padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
-      font: inherit; font-size: 0.88rem; color: var(--navy);
+      padding: 10px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font: inherit; font-size: 0.88rem; color: var(--navy); width: 100%;
     }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-hint { font-size: 0.68rem; color: var(--text-light); line-height: 1.35; }
+    .detected-coords {
+      font-size: 0.72rem; font-weight: 700; color: var(--green);
+      background: var(--green-bg); padding: 6px 10px; border-radius: 6px; display: none;
+    }
 
     /* Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11,25,60,0.35); z-index: 600; }
@@ -227,7 +248,7 @@
   <main class="container">
     <div>
       <h1 class="page-title">LIVE GPS TRACKING</h1>
-      <p class="page-subtitle" id="status-text">Synced with Fleet Registry &bull; Google Maps Enabled</p>
+      <p class="page-subtitle" id="status-text">Auto Lat/Lng Extraction &bull; Direct Google Maps Viewer</p>
     </div>
 
     <div class="actions-row">
@@ -237,20 +258,33 @@
       </button>
       <button class="btn-green" id="my-gps-btn" type="button">
         <i data-lucide="locate" style="width:15px;height:15px;"></i>
-        Track My Device GPS
-      </button>
-      <button class="btn-outline" id="sim-btn" type="button">
-        <i data-lucide="play" style="width:15px;height:15px;"></i>
-        <span id="sim-label">Simulate</span>
-      </button>
-      <button class="btn-outline" id="fit-btn" type="button">
-        <i data-lucide="maximize-2" style="width:15px;height:15px;"></i>
-        View All
+        Show My Location on Map
       </button>
     </div>
 
+    <!-- Embedded Google Maps Viewer (Half-Size Box) -->
     <div class="map-card">
-      <div id="map"></div>
+      <div class="map-topbar">
+        <div class="map-active-label" id="map-active-label">
+          <i data-lucide="map-pin" style="width:15px;height:15px;color:var(--green);"></i>
+          Select a vehicle below to view on Google Maps
+        </div>
+        <a id="map-external-btn" href="#" target="_blank" rel="noopener" class="btn-sm maps" style="display:none;">
+          <i data-lucide="external-link" style="width:12px;height:12px;"></i> Open Full Map
+        </a>
+      </div>
+
+      <div id="map-container">
+        <div class="map-empty" id="map-empty">
+          <i data-lucide="map" style="width:28px;height:28px;color:var(--text-light);"></i>
+          <span>Tap "Add GPS Link" and paste any Google Maps or live GPS tracker link. Latitude &amp; longitude are captured automatically.</span>
+        </div>
+        <iframe id="map-frame" style="display:none;" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+
+      <div class="map-footer-note">
+        <span id="map-coords-note">Auto-captured coordinates will appear here when available.</span>
+      </div>
     </div>
 
     <section class="vehicle-list" id="vehicle-list"></section>
@@ -269,21 +303,13 @@
           <select id="g-plate" required></select>
         </div>
         <div class="form-group">
-          <label>Live GPS Tracking URL (Optional)</label>
-          <input type="url" id="g-url" placeholder="https://maps.google.com/... or tracker link">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Latitude</label>
-            <input type="number" step="any" id="g-lat" placeholder="21.2514" required>
-          </div>
-          <div class="form-group">
-            <label>Longitude</label>
-            <input type="number" step="any" id="g-lng" placeholder="81.6296" required>
-          </div>
+          <label>Google Maps or Live GPS Tracking Link</label>
+          <input type="url" id="g-url" placeholder="https://www.google.com/maps?q=21.2514,81.6296 or tracker link" required>
+          <span class="form-hint">Latitude &amp; longitude are extracted automatically from the link.</span>
+          <div class="detected-coords" id="detected-coords"></div>
         </div>
         <button class="btn-primary" type="submit" style="width:100%; justify-content:center; margin-top:6px;">
-          Save GPS Link
+          Save &amp; Show on Map
         </button>
       </form>
     </div>
@@ -319,7 +345,6 @@
     menuBtn.addEventListener('click', () => { drawer.classList.add('open'); backdrop.classList.add('open'); });
     backdrop.addEventListener('click', () => { drawer.classList.remove('open'); backdrop.classList.remove('open'); });
 
-    // Storage Keys — Linked directly to fleet.html
     const FLEET_KEY = 'veltrix-fleet-registry';
     const GPS_KEY = 'veltrix-gps-links';
 
@@ -337,93 +362,176 @@
       }
     }
 
-    const fleetData = loadJson(FLEET_KEY, DEFAULT_FLEET);
-    const gpsLinks = loadJson(GPS_KEY, {
-      'MH-12-AQ-9876': { lat: 21.2514, lng: 81.6296, url: '' },
-      'KA-01-JK-1234': { lat: 22.0797, lng: 82.1409, url: '' }
-    });
+    // Automatically extract latitude and longitude from any GPS / Google Maps link
+    function extractCoords(rawUrl) {
+      if (!rawUrl) return null;
+      const decoded = (() => { try { return decodeURIComponent(rawUrl); } catch { return rawUrl; } })();
 
-    // Build combined live vehicle list from Fleet + GPS Links
-    let vehicles = fleetData.map((f, idx) => {
+      const patterns = [
+        /[?&](?:q|query|ll|center)=(-?\d{1,2}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i,
+        /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,
+        /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+        /(?:lat|latitude)=(-?\d{1,2}\.\d+)&(?:lng|lon|longitude)=(-?\d{1,3}\.\d+)/i,
+        /(?:^|[^\d-])(-?\d{1,2}\.\d{4,})[,\s]+(-?\d{1,3}\.\d{4,})(?:[^\d]|$)/
+      ];
+
+      for (const regex of patterns) {
+        const m = decoded.match(regex);
+        if (m) {
+          const lat = parseFloat(m[1]);
+          const lng = parseFloat(m[2]);
+          if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            return { lat, lng };
+          }
+        }
+      }
+      return null;
+    }
+
+    // Convert any GPS / Google Maps URL into an embeddable Google Maps iframe URL
+    function toEmbedUrl(rawUrl, coords) {
+      if (coords) {
+        return `https://maps.google.com/maps?q=${coords.lat},${coords.lng}&z=15&output=embed`;
+      }
+      if (!rawUrl) return '';
+      try {
+        if (/google\.com\/maps\/embed/i.test(rawUrl) || /output=embed/i.test(rawUrl)) {
+          return rawUrl;
+        }
+        const parsed = new URL(rawUrl);
+        if (/google\./i.test(parsed.hostname)) {
+          const q = parsed.searchParams.get('q') || parsed.searchParams.get('query');
+          if (q) return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=14&output=embed`;
+          const placeMatch = rawUrl.match(/\/maps\/place\/([^/]+)/i);
+          if (placeMatch) return `https://maps.google.com/maps?q=${placeMatch[1]}&z=14&output=embed`;
+          return `https://maps.google.com/maps?q=${encodeURIComponent(rawUrl)}&output=embed`;
+        }
+        return rawUrl;
+      } catch {
+        return rawUrl;
+      }
+    }
+
+    const fleetData = loadJson(FLEET_KEY, DEFAULT_FLEET);
+    const gpsLinks = loadJson(GPS_KEY, {});
+
+    let vehicles = fleetData.map(f => {
       const saved = gpsLinks[f.plate] || {};
+      const url = typeof saved === 'string' ? saved : (saved.url || '');
+      const autoCoords = (saved.lat != null && saved.lng != null)
+        ? { lat: Number(saved.lat), lng: Number(saved.lng) }
+        : extractCoords(url);
       return {
         plate: f.plate,
         driver: f.driver || 'Unassigned',
         model: f.model || 'Fleet Vehicle',
         status: f.status || 'active',
-        lat: Number(saved.lat) || (21.2514 + idx * 0.45),
-        lng: Number(saved.lng) || (81.6296 + idx * 0.35),
-        gpsUrl: saved.url || '',
-        speed: f.status === 'on-trip' ? 54 : 0
+        gpsUrl: url,
+        lat: autoCoords ? autoCoords.lat : null,
+        lng: autoCoords ? autoCoords.lng : null
       };
     });
 
-    // Initialize Leaflet Map
-    const map = L.map('map').setView([22.3595, 82.7501], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    let activePlate = '';
 
-    const markers = {};
+    function showOnMap(plate) {
+      const v = vehicles.find(x => x.plate === plate);
+      if (!v) return;
+      activePlate = plate;
+
+      const labelEl = document.getElementById('map-active-label');
+      const extBtn = document.getElementById('map-external-btn');
+      const emptyEl = document.getElementById('map-empty');
+      const frame = document.getElementById('map-frame');
+      const noteEl = document.getElementById('map-coords-note');
+
+      labelEl.innerHTML = `<i data-lucide="map-pin" style="width:15px;height:15px;color:var(--green);"></i> ${v.plate} — ${v.driver}`;
+
+      if (v.gpsUrl || (v.lat != null && v.lng != null)) {
+        const coords = (v.lat != null && v.lng != null) ? { lat: v.lat, lng: v.lng } : extractCoords(v.gpsUrl);
+        frame.src = toEmbedUrl(v.gpsUrl, coords);
+        frame.style.display = 'block';
+        emptyEl.style.display = 'none';
+        extBtn.href = coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : v.gpsUrl;
+        extBtn.style.display = 'inline-flex';
+        noteEl.textContent = coords
+          ? `Captured GPS: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`
+          : 'If a third-party tracker blocks in-app display, tap Open Full Map.';
+      } else {
+        frame.style.display = 'none';
+        frame.src = '';
+        emptyEl.style.display = 'flex';
+        extBtn.style.display = 'none';
+        noteEl.textContent = 'Auto-captured coordinates will appear here when available.';
+      }
+
+      renderVehicleList();
+    }
 
     function populatePlateSelect() {
       const sel = document.getElementById('g-plate');
       sel.innerHTML = vehicles.map(v => `<option value="${v.plate}">${v.plate} (${v.driver})</option>`).join('');
     }
 
+    const urlInput = document.getElementById('g-url');
+    const detectedBox = document.getElementById('detected-coords');
+
+    function updateDetectedPreview() {
+      const coords = extractCoords(urlInput.value.trim());
+      if (coords) {
+        detectedBox.textContent = `Auto-captured: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
+        detectedBox.style.display = 'block';
+      } else {
+        detectedBox.style.display = 'none';
+      }
+    }
+    urlInput.addEventListener('input', updateDetectedPreview);
+
     function openGpsModal(plate = '') {
       populatePlateSelect();
       const targetPlate = plate || (vehicles[0] && vehicles[0].plate) || '';
       const v = vehicles.find(x => x.plate === targetPlate);
       document.getElementById('g-plate').value = targetPlate;
-      document.getElementById('g-url').value = v ? v.gpsUrl : '';
-      document.getElementById('g-lat').value = v ? v.lat : 21.2514;
-      document.getElementById('g-lng').value = v ? v.lng : 81.6296;
+      urlInput.value = v ? v.gpsUrl : '';
+      updateDetectedPreview();
       document.getElementById('gps-modal').classList.add('open');
     }
 
-    function renderMarkersAndList() {
+    function renderVehicleList() {
       const listEl = document.getElementById('vehicle-list');
       listEl.innerHTML = '';
 
       vehicles.forEach(v => {
-        const googleMapsUrl = `https://www.google.com/maps?q=${v.lat},${v.lng}`;
-        const popupHtml = `
-          <strong>${v.plate}</strong><br>
-          Driver: ${v.driver}<br>
-          Speed: ${v.speed} km/h<br>
-          <a href="${googleMapsUrl}" target="_blank" rel="noopener">Open in Google Maps</a>
-          ${v.gpsUrl ? `<br><a href="${v.gpsUrl}" target="_blank" rel="noopener">Open GPS Link</a>` : ''}
-        `;
-
-        if (!markers[v.plate]) {
-          markers[v.plate] = L.marker([v.lat, v.lng]).addTo(map).bindPopup(popupHtml);
-        } else {
-          markers[v.plate].setLatLng([v.lat, v.lng]).setPopupContent(popupHtml);
-        }
-
         const pillClass = v.status === 'on-trip' ? 'pill-live' : (v.status === 'maintenance' ? 'pill-idle' : 'pill-active');
         const pillText = v.status === 'on-trip' ? 'ON TRIP' : v.status.toUpperCase();
+        const isSelected = v.plate === activePlate;
+        const mapsLink = (v.lat != null && v.lng != null)
+          ? `https://www.google.com/maps?q=${v.lat},${v.lng}`
+          : v.gpsUrl;
 
         const card = document.createElement('div');
-        card.className = 'v-card';
+        card.className = `v-card${isSelected ? ' selected' : ''}`;
         card.innerHTML = `
           <div class="v-top" data-plate="${v.plate}">
             <div>
               <h3 class="v-plate">${v.plate}</h3>
-              <div class="v-meta">${v.driver} &bull; ${v.model} &bull; ${v.speed} km/h</div>
-              <div class="v-meta" style="color:var(--text-light);">GPS: ${v.lat.toFixed(5)}, ${v.lng.toFixed(5)}</div>
-              ${v.gpsUrl ? `<div class="v-gps-url">Linked GPS: ${v.gpsUrl}</div>` : ''}
+              <div class="v-meta">${v.driver} &bull; ${v.model}</div>
+              ${(v.lat != null && v.lng != null)
+                ? `<div class="v-coords">Lat ${v.lat.toFixed(5)}, Lng ${v.lng.toFixed(5)}</div>`
+                : ''}
+              ${v.gpsUrl
+                ? `<div class="v-gps-url">Linked GPS: ${v.gpsUrl}</div>`
+                : `<div class="v-meta" style="color:var(--text-light);">No GPS link added yet</div>`}
             </div>
             <span class="status-pill ${pillClass}">${pillText}</span>
           </div>
           <div class="v-actions">
-            <a href="${googleMapsUrl}" target="_blank" rel="noopener" class="btn-sm maps">
-              <i data-lucide="map" style="width:12px;height:12px;"></i> Google Maps
-            </a>
-            ${v.gpsUrl ? `
-              <a href="${v.gpsUrl}" target="_blank" rel="noopener" class="btn-sm live-link">
-                <i data-lucide="external-link" style="width:12px;height:12px;"></i> Track in GPS
+            ${(v.gpsUrl || (v.lat != null && v.lng != null)) ? `
+              <button type="button" class="btn-sm maps" onclick="showOnMap('${v.plate}')">
+                <i data-lucide="map" style="width:12px;height:12px;"></i> Show in App
+              </button>
+              <a href="${mapsLink}" target="_blank" rel="noopener" class="btn-sm live-link">
+                <i data-lucide="external-link" style="width:12px;height:12px;"></i> Open Map
               </a>
             ` : ''}
             <button type="button" class="btn-sm" onclick="openGpsModal('${v.plate}')">
@@ -432,10 +540,7 @@
           </div>
         `;
 
-        card.querySelector('.v-top').addEventListener('click', () => {
-          map.setView([v.lat, v.lng], 13);
-          markers[v.plate].openPopup();
-        });
+        card.querySelector('.v-top').addEventListener('click', () => showOnMap(v.plate));
         listEl.appendChild(card);
       });
 
@@ -454,81 +559,53 @@
     document.getElementById('gps-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const plate = document.getElementById('g-plate').value;
-      const url = document.getElementById('g-url').value.trim();
-      const lat = Number(document.getElementById('g-lat').value);
-      const lng = Number(document.getElementById('g-lng').value);
+      const url = urlInput.value.trim();
+      const coords = extractCoords(url);
 
-      gpsLinks[plate] = { lat, lng, url };
+      gpsLinks[plate] = {
+        url,
+        lat: coords ? coords.lat : null,
+        lng: coords ? coords.lng : null
+      };
       localStorage.setItem(GPS_KEY, JSON.stringify(gpsLinks));
 
       const v = vehicles.find(x => x.plate === plate);
       if (v) {
-        v.lat = lat;
-        v.lng = lng;
         v.gpsUrl = url;
+        v.lat = coords ? coords.lat : null;
+        v.lng = coords ? coords.lng : null;
       }
 
       document.getElementById('gps-modal').classList.remove('open');
-      renderMarkersAndList();
-      map.setView([lat, lng], 13);
-      if (markers[plate]) markers[plate].openPopup();
+      showOnMap(plate);
     });
 
-    // Fit all markers in view
-    document.getElementById('fit-btn').addEventListener('click', () => {
-      const markerValues = Object.values(markers);
-      if (markerValues.length === 0) return;
-      const group = L.featureGroup(markerValues);
-      map.fitBounds(group.getBounds().pad(0.25));
-    });
-
-    // Simulate live truck movement
-    let simTimer = null;
-    document.getElementById('sim-btn').addEventListener('click', () => {
-      const label = document.getElementById('sim-label');
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
-        label.textContent = 'Simulate';
-        document.getElementById('status-text').textContent = 'Simulation paused';
-      } else {
-        label.textContent = 'Stop';
-        document.getElementById('status-text').textContent = 'Simulating live GPS updates every 2s...';
-        simTimer = setInterval(() => {
-          vehicles.forEach(v => {
-            if (v.status === 'on-trip') {
-              v.lat += (Math.random() - 0.35) * 0.008;
-              v.lng += (Math.random() - 0.35) * 0.008;
-              v.speed = Math.floor(42 + Math.random() * 22);
-            }
-          });
-          renderMarkersAndList();
-        }, 2000);
-      }
-    });
-
-    // Real Browser Device GPS Tracking
-    let myMarker = null;
+    // Show user's current device location on embedded Google Map
     document.getElementById('my-gps-btn').addEventListener('click', () => {
       const status = document.getElementById('status-text');
       if (!navigator.geolocation) {
         status.textContent = 'Geolocation is not supported by this browser.';
         return;
       }
-      status.textContent = 'Requesting device GPS location...';
-      navigator.geolocation.watchPosition(
+      status.textContent = 'Fetching your current location...';
+      navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
-          status.textContent = `Device GPS Locked: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-          if (!myMarker) {
-            myMarker = L.circleMarker([lat, lng], {
-              radius: 9, fillColor: '#16A34A', color: '#FFFFFF', weight: 2, fillOpacity: 1
-            }).addTo(map).bindPopup('<strong>Your Device (Live GPS)</strong>').openPopup();
-          } else {
-            myMarker.setLatLng([lat, lng]);
-          }
-          map.setView([lat, lng], 14);
+          const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          const embedUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+
+          document.getElementById('map-frame').src = embedUrl;
+          document.getElementById('map-frame').style.display = 'block';
+          document.getElementById('map-empty').style.display = 'none';
+          document.getElementById('map-active-label').innerHTML =
+            `<i data-lucide="locate" style="width:15px;height:15px;color:var(--green);"></i> Your Device Location`;
+          const extBtn = document.getElementById('map-external-btn');
+          extBtn.href = gmapsUrl;
+          extBtn.style.display = 'inline-flex';
+          document.getElementById('map-coords-note').textContent = `Captured GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          status.textContent = 'Showing your current location on Google Maps';
+          lucide.createIcons();
         },
         (err) => {
           status.textContent = 'GPS Error: ' + err.message;
@@ -537,8 +614,13 @@
       );
     });
 
-    renderMarkersAndList();
-    if (vehicles.length > 0) document.getElementById('fit-btn').click();
+    // Auto-load first vehicle with a saved GPS link
+    const firstWithLink = vehicles.find(v => v.gpsUrl || (v.lat != null && v.lng != null));
+    if (firstWithLink) {
+      showOnMap(firstWithLink.plate);
+    } else {
+      renderVehicleList();
+    }
   </script>
 </body>
 </html>

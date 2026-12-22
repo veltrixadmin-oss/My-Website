@@ -413,6 +413,10 @@
             <i data-lucide="landmark" style="width:14px;height:14px;"></i>
             Link Bank
           </button>
+          <button class="btn-ghost" type="button" onclick="changeDeletePin()">
+            <i data-lucide="lock" style="width:14px;height:14px;"></i>
+            Set PIN
+          </button>
         </div>
       </div>
       <div class="bank-list" id="bank-list"></div>
@@ -688,6 +692,41 @@
     const STORAGE_KEY = 'veltrix-ledger';
     const BANKS_KEY = 'veltrix-bank-accounts';
 
+    // 4-Digit Security PIN for Deletions (Default: 9973)
+    const DELETE_PIN_KEY = 'veltrix-delete-pin';
+    const DEFAULT_DELETE_PIN = '9973';
+
+    function getDeletePin() {
+      return localStorage.getItem(DELETE_PIN_KEY) || DEFAULT_DELETE_PIN;
+    }
+
+    function verifyDeletePin(actionLabel) {
+      const entered = prompt(`Enter 4-digit PIN to ${actionLabel}:`);
+      if (entered === null) return false;
+      if (entered.trim() !== getDeletePin()) {
+        alert('Incorrect 4-digit PIN. Deletion cancelled.');
+        return false;
+      }
+      return true;
+    }
+
+    function changeDeletePin() {
+      const current = prompt('Enter current 4-digit PIN:');
+      if (current === null) return;
+      if (current.trim() !== getDeletePin()) {
+        alert('Current PIN is incorrect.');
+        return;
+      }
+      const next = prompt('Enter new 4-digit numeric PIN:');
+      if (next === null) return;
+      if (!/^\d{4}$/.test(next.trim())) {
+        alert('PIN must be exactly 4 digits.');
+        return;
+      }
+      localStorage.setItem(DELETE_PIN_KEY, next.trim());
+      alert('4-digit Delete PIN updated successfully.');
+    }
+
     // Convert Supabase snake_case row to UI camelCase object
     function fromCloudLedger(e) {
       return {
@@ -768,7 +807,6 @@
       }[m]));
     }
 
-    // Safe Supabase delete helper (uses cloudDelete if defined in supabase.js, otherwise direct client)
     async function removeFromCloud(table, id) {
       if (typeof cloudDelete === 'function') {
         await cloudDelete(table, id);
@@ -794,7 +832,6 @@
         ]);
 
         if (Array.isArray(cBanks)) {
-          // Preserve locally stored full accountNo when cloud table only has last4
           const localMap = new Map(banks.map(lb => [lb.id, lb.accountNo]));
           banks = cBanks.map(cb => {
             const nb = normalizeBank(cb);
@@ -855,6 +892,7 @@
     async function deleteBank(bankId) {
       const bank = banks.find(b => b.id === bankId);
       if (!bank) return;
+      if (!verifyDeletePin(`delete linked account "${bank.name}"`)) return;
       if (!confirm(`Delete linked account "${bank.name} (${bank.accountNo || bank.last4})"?`)) return;
 
       banks = banks.filter(b => b.id !== bankId);
@@ -962,22 +1000,16 @@
     const syncEntryRemarks = bindOtherToggle('e-category', 'e-remarks-group', 'e-remarks');
     const syncSmsRemarks = bindOtherToggle('s-category', 's-remarks-group', 's-remarks');
 
-    // Sync entry modal button styling when type changes
     const entryTypeSel = document.getElementById('e-type');
     const submitBtn = document.getElementById('modal-submit-btn');
     function syncEntrySubmitButton() {
       const isEditing = Boolean(document.getElementById('e-id').value);
       const isIncome = entryTypeSel.value === 'income';
       submitBtn.className = isIncome ? 'btn-action btn-income' : 'btn-action btn-expense';
-      if (isEditing) {
-        submitBtn.textContent = 'Update Entry';
-      } else {
-        submitBtn.textContent = isIncome ? 'Save Income' : 'Save Expense';
-      }
+      submitBtn.textContent = isEditing ? 'Update Entry' : (isIncome ? 'Save Income' : 'Save Expense');
     }
     entryTypeSel.addEventListener('change', syncEntrySubmitButton);
 
-    // Close modals helper
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
     });
@@ -1001,8 +1033,7 @@
       const balance = Number(document.getElementById('b-balance').value) || 0;
       const errEl = document.getElementById('b-error');
 
-      // Enforce unique account number
-      const duplicate = banks.find(b => (b.accountNo && b.accountNo === accountNo));
+      const duplicate = banks.find(b => b.accountNo && b.accountNo === accountNo);
       if (duplicate) {
         errEl.textContent = `Account number ${accountNo} is already linked under ${duplicate.name}.`;
         errEl.style.display = 'block';
@@ -1147,9 +1178,9 @@
     async function deleteEntry(entryId) {
       const entry = entries.find(item => item.id === entryId);
       if (!entry) return;
+      if (!verifyDeletePin(`delete "${entry.desc}" (${inr(entry.amount)})`)) return;
       if (!confirm(`Delete "${entry.desc}" (${inr(entry.amount)})?`)) return;
 
-      // Reverse bank balance impact
       if (entry.bankId) {
         const reverseType = entry.type === 'income' ? 'expense' : 'income';
         await adjustBankBalance(entry.bankId, reverseType, entry.amount);
@@ -1176,7 +1207,6 @@
         if (idx === -1) return;
         const oldEntry = entries[idx];
 
-        // Reverse old bank balance effect, then apply new one
         if (oldEntry.bankId) {
           const reverseType = oldEntry.type === 'income' ? 'expense' : 'income';
           await adjustBankBalance(oldEntry.bankId, reverseType, oldEntry.amount);

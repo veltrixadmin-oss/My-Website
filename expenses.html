@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B193C">
+  <meta charset="UTF-8">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B193C">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
-  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Group — Financial Ledger</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,6 +59,7 @@
       background: transparent; border: none; padding: 6px; cursor: pointer;
       color: var(--navy); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     }
+    .icon-btn:hover { background: var(--surface-muted); }
     .brand-lockup { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; }
     .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
     .brand-sub { font-size: 0.65rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 2px; }
@@ -104,7 +105,7 @@
       letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 0 0;
     }
 
-    /* Bank Accounts Section (White Theme) */
+    /* Bank Accounts Section */
     .bank-card {
       background: var(--surface);
       color: var(--navy);
@@ -138,11 +139,7 @@
       margin-top: 2px;
       color: var(--navy);
     }
-    .bank-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .bank-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-ghost {
       background: var(--surface-muted);
       color: var(--navy);
@@ -158,17 +155,9 @@
       gap: 6px;
       cursor: pointer;
     }
-    .btn-ghost:hover {
-      background: #E2E8F0;
-    }
-    .bank-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    @media (min-width: 560px) {
-      .bank-list { grid-template-columns: repeat(2, 1fr); }
-    }
+    .btn-ghost:hover { background: #E2E8F0; }
+    .bank-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 560px) { .bank-list { grid-template-columns: repeat(2, 1fr); } }
     .bank-item {
       background: #F8FAFC;
       border: 1px solid var(--border);
@@ -177,22 +166,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
-    .bank-item-name {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--navy);
-    }
+    .bank-item-info { min-width: 0; }
+    .bank-item-name { font-size: 0.82rem; font-weight: 700; color: var(--navy); }
     .bank-item-ac {
-      font-size: 0.68rem;
+      font-size: 0.69rem;
       color: var(--text-muted);
       margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
     }
-    .bank-item-bal {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--green);
+    .bank-item-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .bank-item-bal { font-size: 0.92rem; font-weight: 800; color: var(--green); white-space: nowrap; }
+    .row-icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
+    .row-icon-btn:hover { background: #E2E8F0; color: var(--navy); }
+    .row-icon-btn.del:hover { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
 
     /* Action Buttons Row */
     .actions-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
@@ -251,13 +250,14 @@
       box-shadow: var(--shadow-sm); overflow: hidden;
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
     thead th {
       background: #F8FAFC; color: var(--text-muted); font-size: 0.65rem; font-weight: 700;
       letter-spacing: 0.05em; text-transform: uppercase; text-align: left;
       padding: 12px 10px; border-bottom: 1px solid var(--border);
     }
     thead th.right, tbody td.right { text-align: right; }
+    thead th.center, tbody td.center { text-align: center; }
     tbody td { padding: 14px 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; font-size: 0.78rem; }
     tbody tr:last-child td { border-bottom: none; }
     .cell-date { font-weight: 700; color: var(--navy); font-size: 0.72rem; line-height: 1.3; white-space: nowrap; }
@@ -282,6 +282,7 @@
     .cell-desc { color: var(--text-muted); font-weight: 500; font-size: 0.75rem; line-height: 1.35; max-width: 170px; }
     .amt-income { color: var(--green); font-weight: 800; white-space: nowrap; }
     .amt-expense { color: var(--red); font-weight: 800; white-space: nowrap; }
+    .row-actions { display: inline-flex; align-items: center; gap: 2px; }
 
     /* Modal */
     .modal-backdrop {
@@ -298,6 +299,7 @@
     .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .form-group label { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .form-hint { font-size: 0.66rem; color: var(--text-light); margin-top: 2px; }
+    .form-error { font-size: 0.72rem; color: var(--red); font-weight: 600; margin-top: 4px; display: none; }
     .form-group input, .form-group select, .form-group textarea {
       padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
       font: inherit; font-size: 0.86rem; color: var(--navy); width: 100%;
@@ -395,7 +397,7 @@
       <p class="page-subtitle">Global Operational Cash Flow &amp; Bank Registry</p>
     </div>
 
-    <!-- Linked Bank Accounts & Balance Card (White Theme) -->
+    <!-- Linked Bank Accounts & Balance Card -->
     <section class="bank-card">
       <div class="bank-card-top">
         <div>
@@ -480,6 +482,7 @@
               <th>Category</th>
               <th>Description</th>
               <th class="right">Amount (₹)</th>
+              <th class="center">Actions</th>
             </tr>
           </thead>
           <tbody id="ledger-body"></tbody>
@@ -498,11 +501,13 @@
       <form id="bank-form">
         <div class="form-group">
           <label>Bank Name</label>
-          <input type="text" id="b-name" placeholder="HDFC Bank / SBI / ICICI" required>
+          <input type="text" id="b-name" placeholder="Bandhan Bank / HDFC / SBI / ICICI" required>
         </div>
         <div class="form-group">
-          <label>Last 4 Digits of Account No.</label>
-          <input type="text" id="b-last4" maxlength="4" pattern="\d{4}" placeholder="1234" required>
+          <label>Complete Account Number</label>
+          <input type="text" id="b-account-no" inputmode="numeric" minlength="6" maxlength="20" pattern="\d{6,20}" placeholder="e.g. 50100123455795" required>
+          <span class="form-hint">Must be unique. Each account number can only be linked once.</span>
+          <span class="form-error" id="b-error"></span>
         </div>
         <div class="form-group">
           <label>Current / Opening Balance (₹)</label>
@@ -594,7 +599,7 @@
     </div>
   </div>
 
-  <!-- Add Income / Expense Modal -->
+  <!-- Add / Edit Income or Expense Modal -->
   <div class="modal-backdrop" id="entry-modal">
     <div class="modal">
       <div class="modal-header">
@@ -602,16 +607,23 @@
         <button class="icon-btn" data-close="entry-modal" type="button"><i data-lucide="x"></i></button>
       </div>
       <form id="entry-form">
-        <input type="hidden" id="e-type" value="expense">
+        <input type="hidden" id="e-id" value="">
         <div class="form-row">
+          <div class="form-group">
+            <label>Type</label>
+            <select id="e-type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>Date</label>
             <input type="date" id="e-date" required>
           </div>
-          <div class="form-group">
-            <label>Bank Account</label>
-            <select id="e-bank"></select>
-          </div>
+        </div>
+        <div class="form-group">
+          <label>Bank Account</label>
+          <select id="e-bank"></select>
         </div>
         <div class="form-group">
           <label>Vehicle Plate</label>
@@ -645,7 +657,7 @@
         </div>
         <div class="form-group">
           <label>Amount (₹)</label>
-          <input type="number" id="e-amount" min="1" placeholder="500" required>
+          <input type="number" id="e-amount" step="0.01" min="1" placeholder="500" required>
         </div>
         <button class="btn-action" id="modal-submit-btn" type="submit" style="width:100%; margin-top:6px;">
           Save Entry
@@ -674,7 +686,6 @@
 
     // Storage Keys
     const STORAGE_KEY = 'veltrix-ledger';
-    const TRIP_EXPENSES_KEY = 'veltrix-expenses-registry';
     const BANKS_KEY = 'veltrix-bank-accounts';
 
     // Convert Supabase snake_case row to UI camelCase object
@@ -694,7 +705,6 @@
       };
     }
 
-    // Convert UI camelCase object to Supabase snake_case row
     function toCloudLedger(e) {
       return {
         id: e.id,
@@ -711,6 +721,26 @@
       };
     }
 
+    function normalizeBank(b) {
+      const fullNo = String(b.account_no ?? b.accountNo ?? b.last4 ?? '').replace(/\D/g, '');
+      return {
+        id: b.id,
+        name: b.name,
+        accountNo: fullNo,
+        last4: fullNo.slice(-4),
+        balance: Number(b.balance) || 0
+      };
+    }
+
+    function toCloudBank(b) {
+      return {
+        id: b.id,
+        name: b.name,
+        last4: b.last4 || String(b.accountNo || '').slice(-4),
+        balance: Number(b.balance) || 0
+      };
+    }
+
     function loadJson(key) {
       try {
         const raw = localStorage.getItem(key);
@@ -724,10 +754,6 @@
       localStorage.setItem(key, JSON.stringify(data));
     }
 
-    function loadLinkedTripExpenses() {
-      return [];
-    }
-
     function inr(num) {
       return '₹' + Number(num || 0).toLocaleString('en-IN');
     }
@@ -736,12 +762,27 @@
       return String(raw || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     }
 
-    // Clean start: no sample seed data
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Safe Supabase delete helper (uses cloudDelete if defined in supabase.js, otherwise direct client)
+    async function removeFromCloud(table, id) {
+      if (typeof cloudDelete === 'function') {
+        await cloudDelete(table, id);
+      } else if (typeof veltrixSupabase !== 'undefined') {
+        const { error } = await veltrixSupabase.from(table).delete().eq('id', id);
+        if (error) console.error('Cloud delete error:', error.message);
+      }
+    }
+
     let banks = [];
     let entries = [];
 
     async function syncFromSupabase() {
-      banks = loadJson(BANKS_KEY);
+      banks = loadJson(BANKS_KEY).map(normalizeBank);
       entries = loadJson(STORAGE_KEY).map(fromCloudLedger);
       renderBanks();
       renderLedger();
@@ -753,12 +794,17 @@
         ]);
 
         if (Array.isArray(cBanks)) {
-          banks = cBanks.map(b => ({
-            id: b.id,
-            name: b.name,
-            last4: b.last4,
-            balance: Number(b.balance) || 0
-          }));
+          // Preserve locally stored full accountNo when cloud table only has last4
+          const localMap = new Map(banks.map(lb => [lb.id, lb.accountNo]));
+          banks = cBanks.map(cb => {
+            const nb = normalizeBank(cb);
+            const savedFull = localMap.get(nb.id);
+            if (savedFull && savedFull.length > nb.accountNo.length) {
+              nb.accountNo = savedFull;
+              nb.last4 = savedFull.slice(-4);
+            }
+            return nb;
+          });
           saveJson(BANKS_KEY, banks);
         }
 
@@ -787,17 +833,34 @@
 
       listEl.innerHTML = banks.map(b => `
         <div class="bank-item">
-          <div>
-            <div class="bank-item-name">${b.name}</div>
-            <div class="bank-item-ac">A/c •••• ${b.last4}</div>
+          <div class="bank-item-info">
+            <div class="bank-item-name">${escapeHtml(b.name)}</div>
+            <div class="bank-item-ac">A/c ${escapeHtml(b.accountNo || b.last4)}</div>
           </div>
-          <div class="bank-item-bal">${inr(b.balance)}</div>
+          <div class="bank-item-right">
+            <div class="bank-item-bal">${inr(b.balance)}</div>
+            <button class="row-icon-btn del" type="button" title="Delete Linked Account" onclick="deleteBank('${b.id}')">
+              <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+            </button>
+          </div>
         </div>
       `).join('');
 
-      const optionsHtml = banks.map(b => `<option value="${b.id}">${b.name} (•••• ${b.last4})</option>`).join('');
+      const optionsHtml = banks.map(b => `<option value="${b.id}">${escapeHtml(b.name)} (${escapeHtml(b.accountNo || b.last4)})</option>`).join('');
       document.getElementById('e-bank').innerHTML = optionsHtml;
       document.getElementById('s-bank').innerHTML = optionsHtml;
+      lucide.createIcons();
+    }
+
+    async function deleteBank(bankId) {
+      const bank = banks.find(b => b.id === bankId);
+      if (!bank) return;
+      if (!confirm(`Delete linked account "${bank.name} (${bank.accountNo || bank.last4})"?`)) return;
+
+      banks = banks.filter(b => b.id !== bankId);
+      saveJson(BANKS_KEY, banks);
+      renderBanks();
+      await removeFromCloud('bank_accounts', bankId);
     }
 
     async function adjustBankBalance(bankId, type, amount) {
@@ -808,21 +871,14 @@
       saveJson(BANKS_KEY, banks);
       renderBanks();
       if (typeof cloudSave === 'function') {
-        await cloudSave('bank_accounts', {
-          id: b.id,
-          name: b.name,
-          last4: b.last4,
-          balance: Number(b.balance) || 0
-        });
+        await cloudSave('bank_accounts', toCloudBank(b));
       }
     }
 
     function getAllCombinedEntries() {
-      const manual = entries.map(e => ({ ...e, source: e.source || 'Manual' }));
-      const linked = loadLinkedTripExpenses();
-      const manualIds = new Set(manual.map(m => m.id));
-      const uniqueLinked = linked.filter(l => !manualIds.has(l.id));
-      return [...manual, ...uniqueLinked].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      return entries
+        .map(e => ({ ...e, source: e.source || 'Manual' }))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
     function renderLedger() {
@@ -848,7 +904,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No ledger entries yet. Click "Add Income" or "Add Expense" to start.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No ledger entries yet. Click "Add Income" or "Add Expense" to start.</td></tr>`;
         return;
       }
 
@@ -865,19 +921,30 @@
 
         return `
           <tr>
-            <td class="cell-date">${e.date}</td>
+            <td class="cell-date">${escapeHtml(e.date)}</td>
             <td>
-              <div class="cell-vehicle">${e.vehicle}${sourceBadge}</div>
+              <div class="cell-vehicle">${escapeHtml(e.vehicle)}${sourceBadge}</div>
               <div class="trip-badges">
-                ${tripList.map(id => `<span class="cell-tripid">${id}</span>`).join('')}
+                ${tripList.map(id => `<span class="cell-tripid">${escapeHtml(id)}</span>`).join('')}
               </div>
             </td>
-            <td><span class="cat-pill ${pillClass}">${catLabel}</span></td>
-            <td class="cell-desc">${e.desc}</td>
+            <td><span class="cat-pill ${pillClass}">${escapeHtml(catLabel)}</span></td>
+            <td class="cell-desc">${escapeHtml(e.desc)}</td>
             <td class="right ${amtClass}">${sign}${inr(e.amount)}</td>
+            <td class="center">
+              <div class="row-actions">
+                <button class="row-icon-btn" type="button" title="Edit Entry" onclick="editEntry('${e.id}')">
+                  <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                </button>
+                <button class="row-icon-btn del" type="button" title="Delete Entry" onclick="deleteEntry('${e.id}')">
+                  <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
+      lucide.createIcons();
     }
 
     // Category "Other" remarks toggles
@@ -895,6 +962,21 @@
     const syncEntryRemarks = bindOtherToggle('e-category', 'e-remarks-group', 'e-remarks');
     const syncSmsRemarks = bindOtherToggle('s-category', 's-remarks-group', 's-remarks');
 
+    // Sync entry modal button styling when type changes
+    const entryTypeSel = document.getElementById('e-type');
+    const submitBtn = document.getElementById('modal-submit-btn');
+    function syncEntrySubmitButton() {
+      const isEditing = Boolean(document.getElementById('e-id').value);
+      const isIncome = entryTypeSel.value === 'income';
+      submitBtn.className = isIncome ? 'btn-action btn-income' : 'btn-action btn-expense';
+      if (isEditing) {
+        submitBtn.textContent = 'Update Entry';
+      } else {
+        submitBtn.textContent = isIncome ? 'Save Income' : 'Save Expense';
+      }
+    }
+    entryTypeSel.addEventListener('change', syncEntrySubmitButton);
+
     // Close modals helper
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
@@ -903,25 +985,44 @@
       b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
     });
 
-    // Bank Modal (Supabase synced)
+    // Bank Modal (Full Unique Account No.)
     function openBankModal() {
       document.getElementById('bank-form').reset();
+      const errEl = document.getElementById('b-error');
+      errEl.style.display = 'none';
+      errEl.textContent = '';
       document.getElementById('bank-modal').classList.add('open');
     }
+
     document.getElementById('bank-form').addEventListener('submit', async e => {
       e.preventDefault();
+      const name = document.getElementById('b-name').value.trim();
+      const accountNo = document.getElementById('b-account-no').value.replace(/\D/g, '');
+      const balance = Number(document.getElementById('b-balance').value) || 0;
+      const errEl = document.getElementById('b-error');
+
+      // Enforce unique account number
+      const duplicate = banks.find(b => (b.accountNo && b.accountNo === accountNo));
+      if (duplicate) {
+        errEl.textContent = `Account number ${accountNo} is already linked under ${duplicate.name}.`;
+        errEl.style.display = 'block';
+        return;
+      }
+
+      errEl.style.display = 'none';
       const newBank = {
         id: 'B-' + Date.now(),
-        name: document.getElementById('b-name').value.trim(),
-        last4: document.getElementById('b-last4').value.trim(),
-        balance: Number(document.getElementById('b-balance').value) || 0
+        name,
+        accountNo,
+        last4: accountNo.slice(-4),
+        balance
       };
       banks.push(newBank);
       saveJson(BANKS_KEY, banks);
       renderBanks();
       document.getElementById('bank-modal').classList.remove('open');
       if (typeof cloudSave === 'function') {
-        await cloudSave('bank_accounts', newBank);
+        await cloudSave('bank_accounts', toCloudBank(newBank));
       }
     });
 
@@ -948,9 +1049,10 @@
       const btn = document.getElementById('sms-submit-btn');
       btn.className = isCredit ? 'btn-action btn-income' : 'btn-action btn-expense';
 
-      const acMatch = text.match(/(?:a\/c|acct|account)\s*(?:no\.?|ending|x+|\*+)*\s*(\d{4})/i);
+      const acMatch = text.match(/(?:a\/c|acct|account)\s*(?:no\.?|ending|x+|\*+)*\s*(\d{4,20})/i);
       if (acMatch) {
-        const found = banks.find(b => b.last4 === acMatch[1]);
+        const digits = acMatch[1];
+        const found = banks.find(b => b.accountNo === digits || b.last4 === digits.slice(-4));
         if (found) document.getElementById('s-bank').value = found.id;
       }
 
@@ -1003,37 +1105,110 @@
       }
     });
 
-    // Manual Income / Expense Modal (Supabase synced)
+    // Manual Add / Edit Income or Expense Modal
     const modal = document.getElementById('entry-modal');
-    const submitBtn = document.getElementById('modal-submit-btn');
 
     function openEntryModal(type) {
       document.getElementById('entry-form').reset();
+      document.getElementById('e-id').value = '';
       document.getElementById('e-type').value = type;
       document.getElementById('e-date').valueAsDate = new Date();
       if (type === 'income') {
         document.getElementById('modal-title').textContent = 'Add Income Entry';
         document.getElementById('e-category').value = 'TRIP FARE';
-        submitBtn.className = 'btn-action btn-income';
-        submitBtn.textContent = 'Save Income';
       } else {
         document.getElementById('modal-title').textContent = 'Add Expense Entry';
         document.getElementById('e-category').value = 'TOLL TAX';
-        submitBtn.className = 'btn-action btn-expense';
-        submitBtn.textContent = 'Save Expense';
       }
       syncEntryRemarks();
+      syncEntrySubmitButton();
       modal.classList.add('open');
+    }
+
+    function editEntry(entryId) {
+      const entry = entries.find(item => item.id === entryId);
+      if (!entry) return;
+      document.getElementById('e-id').value = entry.id;
+      document.getElementById('e-type').value = entry.type || 'expense';
+      document.getElementById('e-date').value = entry.date || '';
+      document.getElementById('e-bank').value = entry.bankId || '';
+      document.getElementById('e-vehicle').value = entry.vehicle || '';
+      document.getElementById('e-trip').value = entry.tripId || '';
+      document.getElementById('e-category').value = entry.category || 'OTHER';
+      document.getElementById('e-remarks').value = entry.remarks || '';
+      document.getElementById('e-desc').value = entry.desc || '';
+      document.getElementById('e-amount').value = entry.amount || '';
+      document.getElementById('modal-title').textContent = 'Edit Transaction';
+      syncEntryRemarks();
+      syncEntrySubmitButton();
+      modal.classList.add('open');
+    }
+
+    async function deleteEntry(entryId) {
+      const entry = entries.find(item => item.id === entryId);
+      if (!entry) return;
+      if (!confirm(`Delete "${entry.desc}" (${inr(entry.amount)})?`)) return;
+
+      // Reverse bank balance impact
+      if (entry.bankId) {
+        const reverseType = entry.type === 'income' ? 'expense' : 'income';
+        await adjustBankBalance(entry.bankId, reverseType, entry.amount);
+      }
+
+      entries = entries.filter(item => item.id !== entryId);
+      saveJson(STORAGE_KEY, entries);
+      renderLedger();
+      await removeFromCloud('ledger', entryId);
     }
 
     document.getElementById('entry-form').addEventListener('submit', async e => {
       e.preventDefault();
+      const existingId = document.getElementById('e-id').value;
       const type = document.getElementById('e-type').value;
       const bankId = document.getElementById('e-bank').value;
       const amount = Number(document.getElementById('e-amount').value) || 0;
       const category = document.getElementById('e-category').value;
       const remarks = category === 'OTHER' ? document.getElementById('e-remarks').value.trim().toUpperCase() : '';
       const tripIds = parseTripIds(document.getElementById('e-trip').value).join(', ');
+
+      if (existingId) {
+        const idx = entries.findIndex(item => item.id === existingId);
+        if (idx === -1) return;
+        const oldEntry = entries[idx];
+
+        // Reverse old bank balance effect, then apply new one
+        if (oldEntry.bankId) {
+          const reverseType = oldEntry.type === 'income' ? 'expense' : 'income';
+          await adjustBankBalance(oldEntry.bankId, reverseType, oldEntry.amount);
+        }
+
+        const updatedEntry = {
+          ...oldEntry,
+          date: document.getElementById('e-date').value,
+          vehicle: document.getElementById('e-vehicle').value.trim().toUpperCase(),
+          tripId: tripIds,
+          type,
+          category,
+          remarks,
+          desc: document.getElementById('e-desc').value.trim(),
+          amount,
+          bankId
+        };
+
+        entries[idx] = updatedEntry;
+        saveJson(STORAGE_KEY, entries);
+        await adjustBankBalance(bankId, type, amount);
+        e.target.reset();
+        document.getElementById('e-id').value = '';
+        syncEntryRemarks();
+        modal.classList.remove('open');
+        renderLedger();
+
+        if (typeof cloudSave === 'function') {
+          await cloudSave('ledger', toCloudLedger(updatedEntry));
+        }
+        return;
+      }
 
       const newEntry = {
         id: 'L-' + Date.now(),

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B193C">
+  <meta name="theme-color" content="#0B193C">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
-  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Group — Command Center &amp; Veltrix Report</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,10 @@
       --orange-bg: #FFF7ED;
       --orange-border: #FED7AA;
       --red: #EF4444;
+      --red-bg: #FEF2F2;
+      --red-border: #FEE2E2;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
       --text-main: #0F172A;
       --text-muted: #64748B;
       --text-light: #94A3B8;
@@ -146,7 +150,7 @@
     .val-navy { color: var(--navy); }
     .kpi-trend { font-size: 0.66rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; }
 
-    /* Outstanding Collection Banner (Clickable) */
+    /* Outstanding Collection Banner */
     .pending-banner {
       width: 100%; border: 1px solid #F1F5F9; background: var(--surface);
       border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow-sm);
@@ -164,7 +168,7 @@
     .pending-sub { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; }
     .pending-amount { font-size: 1.45rem; font-weight: 800; color: var(--orange); white-space: nowrap; }
 
-    /* Veltrix Report Card (Deep Analytics) */
+    /* Upgraded AI Veltrix Report Card */
     .ai-card {
       background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--navy);
       border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm);
@@ -173,30 +177,92 @@
     .ai-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .ai-title-wrap { display: flex; align-items: center; gap: 10px; }
     .ai-icon {
-      width: 34px; height: 34px; border-radius: 8px; background: #EEF2FF; color: var(--navy);
+      width: 36px; height: 36px; border-radius: 9px; background: #EEF2FF; color: var(--navy);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .ai-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .ai-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin: 0; display: flex; align-items: center; gap: 8px; }
+    .ai-badge {
+      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--navy); color: #fff; padding: 2px 7px; border-radius: 999px;
+    }
     .ai-sub { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin: 2px 0 0; }
     .btn-analyze {
       background: var(--navy); color: #FFFFFF; border: none; border-radius: 8px;
-      padding: 10px 16px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      padding: 10px 14px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.04em;
     }
     .btn-analyze:hover { background: var(--navy-dark); }
-    .ai-insight-box {
+
+    .ai-score-bar-wrap {
       background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
-    .ai-summary { font-size: 0.82rem; line-height: 1.5; color: var(--navy); margin: 0; }
+    .ai-score-left { display: flex; align-items: center; gap: 12px; }
+    .ai-score-circle {
+      width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 800; border: 4px solid var(--green); color: var(--navy); background: #fff; flex-shrink: 0;
+    }
+    .ai-score-circle.mid { border-color: var(--orange); }
+    .ai-score-circle.low { border-color: var(--red); }
+    .ai-score-meta { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+    .ai-score-meta strong { color: var(--navy); font-size: 0.84rem; display: block; }
+    .ai-status-pill {
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--green-border);
+      background: var(--green-bg); color: var(--green);
+    }
+    .ai-status-pill.mid { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-border); }
+    .ai-status-pill.low { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
     .ai-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (min-width: 600px) { .ai-metrics-grid { grid-template-columns: repeat(4, 1fr); } }
     .ai-mini {
-      background: var(--surface); border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 10px;
+      background: var(--surface); border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px;
     }
     .ai-mini-label { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .ai-mini-val { font-size: 0.92rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
-    .ai-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--text-main); line-height: 1.45; }
+    .ai-mini-val { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .ai-mini-sub { font-size: 0.62rem; color: var(--text-light); margin-top: 2px; font-weight: 600; }
+
+    .ai-split-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .ai-split-grid { grid-template-columns: 1fr 1fr; } }
+    .ai-panel {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .ai-panel-title {
+      font-size: 0.68rem; font-weight: 800; color: var(--navy); letter-spacing: 0.05em;
+      text-transform: uppercase; margin: 0 0 8px; display: flex; align-items: center; gap: 6px;
+    }
+    .cat-bar-row { margin-bottom: 7px; }
+    .cat-bar-row:last-child { margin-bottom: 0; }
+    .cat-bar-head { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
+    .cat-bar-track { height: 7px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; background: var(--navy); border-radius: 999px; }
+    .cat-bar-fill.orange { background: var(--orange); }
+    .cat-bar-fill.red { background: var(--red); }
+
+    .ai-alert-list { display: flex; flex-direction: column; gap: 7px; }
+    .ai-alert-item {
+      padding: 9px 11px; border-radius: 8px; font-size: 0.76rem; line-height: 1.4;
+      border-left: 3px solid var(--navy); background: #FFFFFF; border-top: 1px solid #EEF2F6; border-right: 1px solid #EEF2F6; border-bottom: 1px solid #EEF2F6;
+    }
+    .ai-alert-item.crit { border-left-color: var(--red); background: var(--red-bg); }
+    .ai-alert-item.warn { border-left-color: var(--orange); background: var(--orange-bg); }
+    .ai-alert-item.good { border-left-color: var(--green); background: var(--green-bg); }
+
+    .ai-quick-ask {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+      padding-top: 8px; border-top: 1px dashed var(--border);
+    }
+    .ai-chip {
+      background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .ai-chip:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .ai-answer-box {
+      display: none; background: var(--blue-bg); border: 1px solid #BFDBFE; color: var(--navy);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; line-height: 1.45; margin-top: 6px;
+    }
+    .ai-answer-box.show { display: block; }
 
     /* Monthly Performance Bar Chart */
     .chart-card {
@@ -211,9 +277,7 @@
     .legend-dot.income { background: var(--green); }
     .legend-dot.expense { background: var(--orange); }
 
-    .chart-body {
-      display: flex; align-items: flex-end; gap: 12px; height: 220px; padding-top: 10px;
-    }
+    .chart-body { display: flex; align-items: flex-end; gap: 12px; height: 220px; padding-top: 10px; }
     .y-axis {
       display: flex; flex-direction: column; justify-content: space-between; height: 190px;
       font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-align: right; padding-right: 4px;
@@ -222,12 +286,8 @@
       flex: 1; display: flex; align-items: flex-end; justify-content: space-around;
       height: 190px; border-bottom: 1px solid var(--border); padding-bottom: 0; gap: 8px;
     }
-    .month-group {
-      display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; flex: 1;
-    }
-    .bar-pair {
-      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 100%; width: 100%;
-    }
+    .month-group { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; flex: 1; }
+    .bar-pair { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 100%; width: 100%; }
     .bar {
       width: 24px; max-width: 38%; border-radius: 5px 5px 0 0; min-height: 4px;
       transition: height 0.35s ease, opacity 0.2s ease; cursor: pointer;
@@ -235,9 +295,7 @@
     .bar:hover { opacity: 0.85; }
     .bar.income { background: var(--green); }
     .bar.expense { background: var(--orange); }
-    .x-label {
-      font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 8px;
-    }
+    .x-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 8px; }
 
     /* Live Operational Feed */
     .feed-card {
@@ -306,7 +364,7 @@
     .nav-tab.active { color: var(--navy); }
 
     @media print {
-      .topbar, .bottom-nav, .period-controls, .btn-report, .btn-analyze, .drawer, .drawer-backdrop { display: none !important; }
+      .topbar, .bottom-nav, .period-controls, .btn-report, .btn-analyze, .ai-quick-ask, .drawer, .drawer-backdrop { display: none !important; }
       body { padding-bottom: 0; background: #FFFFFF; }
     }
   </style>
@@ -441,27 +499,27 @@
       <div class="pending-amount" id="pending-total">₹0</div>
     </button>
 
-    <!-- Veltrix Report (Deep Executive Analysis) -->
+    <!-- Upgraded AI Veltrix Report -->
     <section class="ai-card">
       <div class="ai-header">
         <div class="ai-title-wrap">
           <div class="ai-icon">
-            <i data-lucide="file-bar-chart-2" style="width:18px;height:18px;"></i>
+            <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
           </div>
           <div>
-            <h2 class="ai-title">Veltrix Report</h2>
-            <p class="ai-sub">Executive audit of margins, fuel risk, asset ranking &amp; pending collections</p>
+            <h2 class="ai-title">Veltrix AI Advisor <span class="ai-badge">Pro Engine</span></h2>
+            <p class="ai-sub">Health score, anomaly detection, route/client rankings &amp; bank liquidity</p>
           </div>
         </div>
         <button class="btn-analyze" type="button" onclick="runVeltrixReport(true)">
           <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
-          Refresh Report
+          Run Deep Audit
         </button>
       </div>
-      <div class="ai-insight-box" id="report-output"></div>
+      <div id="report-output" style="display:flex;flex-direction:column;gap:12px;"></div>
     </section>
 
-    <!-- Monthly Performance Bar Chart (Income = Green, Expense = Orange) -->
+    <!-- Monthly Performance Bar Chart -->
     <section class="chart-card">
       <div class="chart-header">
         <h2 class="chart-title">Monthly Performance</h2>
@@ -512,9 +570,10 @@
     menuBtn.addEventListener('click', () => { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); });
     drawerBackdrop.addEventListener('click', () => { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); });
 
-    // Storage Keys — connected directly to trips.html & fleet.html
+    // Storage Keys
     const TRIPS_KEY = 'veltrix-trip-logs';
     const FLEET_KEY = 'veltrix-fleet-registry';
+    const BANKS_KEY = 'veltrix-bank-accounts';
 
     function loadJson(key) {
       try {
@@ -527,6 +586,12 @@
 
     function inr(val) {
       return '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
     function normalizeTrip(t, idx) {
@@ -555,9 +620,7 @@
       const activeFare = (receivedQty > 0) ? totalReceivedFare : totalFare;
       const netProfit = activeFare - totalExp;
       const pending = Math.max(0, totalFare - advancePayment);
-
       const dateStr = t.date || t.startDate || new Date().toISOString().slice(0, 10);
-      const monthKey = dateStr.slice(0, 7);
 
       return {
         id: t.id || t.tripId || ('VLT-' + (idx + 1)),
@@ -565,33 +628,36 @@
         party: t.client || t.party || 'Client Dispatch',
         route: (t.origin && t.destination) ? `${t.origin} → ${t.destination}` : (t.route || 'Assigned Route'),
         date: dateStr,
-        monthKey,
+        monthKey: dateStr.slice(0, 7),
         fare: totalFare,
         paid: advancePayment,
         pending,
         expense: totalExp,
         fuelCost,
+        expensesArr,
         netProfit,
         status: (t.status || 'ongoing').toLowerCase()
       };
     }
 
-    // Clean start: no sample seed data
     let trips = [];
     let fleet = [];
+    let banks = [];
     let filterMode = 'all';
     let selectedMonth = '';
 
     async function syncFromSupabase() {
       trips = loadJson(TRIPS_KEY).map(normalizeTrip);
       fleet = loadJson(FLEET_KEY);
+      banks = loadJson(BANKS_KEY);
       populateMonthSelect();
       renderDashboard();
 
       if (typeof cloudLoad === 'function') {
-        const [cTrips, cFleet] = await Promise.all([
+        const [cTrips, cFleet, cBanks] = await Promise.all([
           cloudLoad('trips'),
-          cloudLoad('fleet')
+          cloudLoad('fleet'),
+          cloudLoad('bank_accounts')
         ]);
 
         if (Array.isArray(cTrips)) {
@@ -601,6 +667,10 @@
         if (Array.isArray(cFleet)) {
           localStorage.setItem(FLEET_KEY, JSON.stringify(cFleet));
           fleet = cFleet;
+        }
+        if (Array.isArray(cBanks)) {
+          localStorage.setItem(BANKS_KEY, JSON.stringify(cBanks));
+          banks = cBanks;
         }
 
         populateMonthSelect();
@@ -669,8 +739,8 @@
       const maxVal = Math.max(10000, ...keys.flatMap(k => [byMonth[k].income, byMonth[k].expense]));
       const ceilVal = Math.ceil(maxVal / 50000) * 50000;
 
-      const yAxis = document.getElementById('chart-y-axis');
-      yAxis.innerHTML = [1, 0.75, 0.5, 0.25, 0].map(f => `<span>₹${Math.round((ceilVal * f) / 1000)}k</span>`).join('');
+      document.getElementById('chart-y-axis').innerHTML = [1, 0.75, 0.5, 0.25, 0]
+        .map(f => `<span>₹${Math.round((ceilVal * f) / 1000)}k</span>`).join('');
 
       const barsEl = document.getElementById('chart-bars');
       if (keys.length === 0) {
@@ -705,8 +775,8 @@
       feed.innerHTML = list.slice(0, 6).map(t => `
         <div class="feed-item">
           <div>
-            <div class="feed-title">${t.truckPlate} • ${t.id}</div>
-            <div class="feed-sub">${t.party} • ${t.route} • Fare ${inr(t.fare)} • Profit ${inr(t.netProfit)}</div>
+            <div class="feed-title">${escapeHtml(t.truckPlate)} • ${escapeHtml(t.id)}</div>
+            <div class="feed-sub">${escapeHtml(t.party)} • ${escapeHtml(t.route)} • Fare ${inr(t.fare)} • Profit ${inr(t.netProfit)}</div>
           </div>
           <span class="status-pill ${t.pending > 0 ? 'pending' : 'paid'}">
             ${t.pending > 0 ? 'DUE ' + inr(t.pending) : 'PAID'}
@@ -715,13 +785,17 @@
       `).join('');
     }
 
+    // ---- UPGRADED AI ANALYTICS ENGINE ----
+    let lastAiSnapshot = null;
+
     function runVeltrixReport(clicked) {
       const box = document.getElementById('report-output');
       const list = getFilteredTrips();
       const scopeLabel = filterMode === 'all' ? 'All-Time' : getMonthLabel(selectedMonth);
+      const totalBankCash = banks.reduce((s, b) => s + (Number(b.balance) || 0), 0);
 
       if (list.length === 0) {
-        box.innerHTML = `<p class="ai-summary">No trips recorded for <strong>${scopeLabel}</strong> yet. Add your first trip to generate the Veltrix Report.</p>`;
+        box.innerHTML = `<div class="ai-alert-item">No trips recorded for <strong>${scopeLabel}</strong> yet. Add trips in the <strong>Trips</strong> tab to unlock the Veltrix AI Advisor.</div>`;
         return;
       }
 
@@ -733,67 +807,218 @@
 
       const margin = rev > 0 ? (profit / rev) * 100 : 0;
       const fuelRatio = rev > 0 ? (fuel / rev) * 100 : 0;
-      const expRatio = rev > 0 ? (exp / rev) * 100 : 0;
       const collectionRisk = rev > 0 ? (pending / rev) * 100 : 0;
+      const avgProfitPerTrip = profit / list.length;
 
-      const byTruck = {};
+      // Expense category breakdown
+      const catTotals = {};
       list.forEach(t => {
-        if (!byTruck[t.truckPlate]) byTruck[t.truckPlate] = { profit: 0, rev: 0, trips: 0 };
+        t.expensesArr.forEach(e => {
+          const k = (e.category || 'OTHER').toUpperCase();
+          catTotals[k] = (catTotals[k] || 0) + (Number(e.amount) || 0);
+        });
+      });
+      const catRanked = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      // Truck, Client & Route Rankings
+      const byTruck = {}, byClient = {}, byRoute = {};
+      const activePlates = new Set();
+      list.forEach(t => {
+        activePlates.add(t.truckPlate);
+        byTruck[t.truckPlate] = byTruck[t.truckPlate] || { profit: 0, rev: 0, trips: 0 };
         byTruck[t.truckPlate].profit += t.netProfit;
         byTruck[t.truckPlate].rev += t.fare;
         byTruck[t.truckPlate].trips += 1;
+
+        byClient[t.party] = byClient[t.party] || { profit: 0, rev: 0, pending: 0, trips: 0 };
+        byClient[t.party].profit += t.netProfit;
+        byClient[t.party].rev += t.fare;
+        byClient[t.party].pending += t.pending;
+        byClient[t.party].trips += 1;
+
+        byRoute[t.route] = byRoute[t.route] || { profit: 0, rev: 0, trips: 0 };
+        byRoute[t.route].profit += t.netProfit;
+        byRoute[t.route].rev += t.fare;
+        byRoute[t.route].trips += 1;
       });
-      const truckRank = Object.entries(byTruck).sort((a, b) => b[1].profit - a[1].profit);
-      const topTruck = truckRank[0];
-      const lowTruck = truckRank[truckRank.length - 1];
 
-      const potentialSavings = fuelRatio > 32 ? Math.round(((fuelRatio - 32) / 100) * rev) : 0;
-      const projectedProfit = profit + potentialSavings;
+      const topTruck = Object.entries(byTruck).sort((a, b) => b[1].profit - a[1].profit)[0];
+      const topClient = Object.entries(byClient).sort((a, b) => b[1].profit - a[1].profit)[0];
+      const topRoute = Object.entries(byRoute).sort((a, b) => b[1].profit - a[1].profit)[0];
+      const biggestDebtor = Object.entries(byClient).sort((a, b) => b[1].pending - a[1].pending)[0];
 
-      const actions = [];
-      if (pending > 0) {
-        actions.push(`<strong>Collection Priority:</strong> ${inr(pending)} (${collectionRisk.toFixed(1)}% of freight) is unpaid. Follow up on pending dispatches to stabilize working capital.`);
+      // Anomalies
+      const lossTrips = list.filter(t => t.netProfit < 0);
+      const highExpTrips = list.filter(t => t.fare > 0 && (t.expense / t.fare) > 0.75);
+      const idleTrucks = fleet
+        .map(f => (f.plate || f.truckPlate || '').toUpperCase())
+        .filter(p => p && !activePlates.has(p));
+
+      // Fleet Utilization
+      const utilizationPct = fleet.length > 0 ? Math.min(100, Math.round((activePlates.size / fleet.length) * 100)) : 0;
+
+      // Composite Fleet Health Score (0-100)
+      const marginScore = Math.max(0, Math.min(40, (margin / 45) * 40));
+      const fuelScore = fuelRatio <= 32 ? 25 : Math.max(0, 25 - (fuelRatio - 32) * 1.2);
+      const collectionScore = Math.max(0, 25 - (collectionRisk * 0.4));
+      const utilScore = fleet.length > 0 ? (utilizationPct / 100) * 10 : 5;
+      const healthScore = Math.round(marginScore + fuelScore + collectionScore + utilScore);
+      const gradeClass = healthScore >= 75 ? '' : (healthScore >= 50 ? 'mid' : 'low');
+      const gradeLabel = healthScore >= 75 ? 'HEALTHY' : (healthScore >= 50 ? 'MODERATE' : 'ATTENTION');
+
+      // Savings Projection
+      const fuelSavings = fuelRatio > 32 ? Math.round(((fuelRatio - 32) / 100) * rev) : 0;
+
+      // Save snapshot for quick Q&A chips
+      lastAiSnapshot = {
+        scopeLabel, rev, profit, exp, fuel, pending, totalBankCash,
+        margin, fuelRatio, collectionRisk, avgProfitPerTrip,
+        topTruck, topClient, topRoute, biggestDebtor, lossTrips, idleTrucks, fuelSavings
+      };
+
+      // Build prioritized insights
+      const alerts = [];
+      if (lossTrips.length > 0) {
+        alerts.push({
+          cls: 'crit',
+          text: `<strong>Loss Alert (${lossTrips.length} Trip${lossTrips.length > 1 ? 's' : ''}):</strong> ${lossTrips.map(t => `${escapeHtml(t.id)} (${inr(t.netProfit)})`).join(', ')} operated at a loss. Audit freight rate or unexpected repair/fuel bills.`
+        });
+      }
+      if (pending > 0 && biggestDebtor) {
+        alerts.push({
+          cls: collectionRisk > 25 ? 'crit' : 'warn',
+          text: `<strong>Collection Priority:</strong> ${inr(pending)} (${collectionRisk.toFixed(1)}% of revenue) is unpaid. Highest due: <strong>${escapeHtml(biggestDebtor[0])}</strong> (${inr(biggestDebtor[1].pending)}).`
+        });
       } else {
-        actions.push(`<strong>Cash Flow Healthy:</strong> All ${list.length} trips in this period are settled with no outstanding receivables.`);
+        alerts.push({ cls: 'good', text: `<strong>Collections Clean:</strong> All ${list.length} trip(s) in ${scopeLabel} are settled.` });
       }
       if (fuelRatio > 35) {
-        actions.push(`<strong>Fuel Alert (${fuelRatio.toFixed(1)}%):</strong> Fuel exceeds the 35% benchmark. Optimizing route speeds and idle time could save roughly <strong>${inr(potentialSavings)}</strong>.`);
-      } else {
-        actions.push(`<strong>Fuel Efficiency (${fuelRatio.toFixed(1)}%):</strong> Fuel spend is within the target range under 35% of freight revenue.`);
+        alerts.push({
+          cls: 'warn',
+          text: `<strong>Fuel Cost Warning (${fuelRatio.toFixed(1)}%):</strong> Exceeds the 35% benchmark. Bringing fuel down to 32% adds ~<strong>${inr(fuelSavings)}</strong> to profit.`
+        });
+      }
+      if (highExpTrips.length > 0 && lossTrips.length === 0) {
+        alerts.push({
+          cls: 'warn',
+          text: `<strong>Thin Margin Watch:</strong> ${highExpTrips.length} trip(s) spent over 75% of freight fare on expenses.`
+        });
+      }
+      if (idleTrucks.length > 0) {
+        alerts.push({
+          cls: 'warn',
+          text: `<strong>Idle Asset Alert:</strong> ${idleTrucks.length} registered truck(s) had 0 trips in this period: ${idleTrucks.slice(0, 4).map(escapeHtml).join(', ')}.`
+        });
       }
       if (topTruck) {
-        actions.push(`<strong>Top Asset:</strong> <strong>${topTruck[0]}</strong> generated ${inr(topTruck[1].profit)} net profit across ${topTruck[1].trips} trip(s).` +
-          (lowTruck && lowTruck[0] !== topTruck[0] ? ` Review <strong>${lowTruck[0]}</strong> (${inr(lowTruck[1].profit)}) for cost leakage or idle time.` : ''));
+        alerts.push({
+          cls: 'good',
+          text: `<strong>Top Performer:</strong> <strong>${escapeHtml(topTruck[0])}</strong> earned <strong>${inr(topTruck[1].profit)}</strong> across ${topTruck[1].trips} trip(s).`
+        });
       }
 
-      const healthBadge = margin >= 45 ? 'STRONG' : (margin >= 25 ? 'MODERATE' : 'AT RISK');
+      // Expense bar rows
+      const maxCat = catRanked.length > 0 ? catRanked[0][1] : 1;
+      const catHtml = catRanked.length === 0
+        ? `<div style="font-size:0.74rem;color:var(--text-muted);">No itemized trip expenses logged yet.</div>`
+        : catRanked.slice(0, 5).map(([cat, amt]) => {
+            const pct = exp > 0 ? (amt / exp) * 100 : 0;
+            const barW = Math.max(4, Math.round((amt / maxCat) * 100));
+            const colorCls = /diesel|fuel/i.test(cat) ? 'orange' : (/repair/i.test(cat) ? 'red' : '');
+            return `
+              <div class="cat-bar-row">
+                <div class="cat-bar-head"><span>${escapeHtml(cat)}</span><span>${inr(amt)} (${pct.toFixed(0)}%)</span></div>
+                <div class="cat-bar-track"><div class="cat-bar-fill ${colorCls}" style="width:${barW}%;"></div></div>
+              </div>
+            `;
+          }).join('');
 
       box.innerHTML = `
-        <p class="ai-summary">
-          <strong>${scopeLabel} Veltrix Report (${healthBadge} • ${margin.toFixed(1)}% Margin):</strong>
-          Total net profit is <strong>${inr(profit)}</strong> on <strong>${inr(rev)}</strong> revenue (${expRatio.toFixed(1)}% expense ratio).
-          ${clicked ? ' Updated just now.' : ''}
-        </p>
+        <div class="ai-score-bar-wrap">
+          <div class="ai-score-left">
+            <div class="ai-score-circle ${gradeClass}">${healthScore}</div>
+            <div class="ai-score-meta">
+              <strong>Fleet Health Score • ${scopeLabel}</strong>
+              Avg profit ${inr(avgProfitPerTrip)}/trip • Bank cash ${inr(totalBankCash)}${clicked ? ' • Refreshed' : ''}
+            </div>
+          </div>
+          <span class="ai-status-pill ${gradeClass}">${gradeLabel}</span>
+        </div>
+
         <div class="ai-metrics-grid">
           <div class="ai-mini">
             <div class="ai-mini-label">Profit Margin</div>
-            <div class="ai-mini-val" style="color:var(--green);">${margin.toFixed(1)}%</div>
+            <div class="ai-mini-val" style="color:${margin >= 25 ? 'var(--green)' : 'var(--red)'};">${margin.toFixed(1)}%</div>
+            <div class="ai-mini-sub">Net ${inr(profit)}</div>
           </div>
           <div class="ai-mini">
             <div class="ai-mini-label">Fuel / Freight</div>
             <div class="ai-mini-val" style="color:${fuelRatio > 35 ? 'var(--orange)' : 'var(--navy)'};">${fuelRatio.toFixed(1)}%</div>
+            <div class="ai-mini-sub">${inr(fuel)} spent</div>
           </div>
           <div class="ai-mini">
-            <div class="ai-mini-label">Pending Risk</div>
-            <div class="ai-mini-val" style="color:${collectionRisk > 20 ? 'var(--red)' : 'var(--navy)'};">${collectionRisk.toFixed(1)}%</div>
+            <div class="ai-mini-label">Top Client</div>
+            <div class="ai-mini-val" style="font-size:0.8rem;">${topClient ? escapeHtml(topClient[0].slice(0, 14)) : '—'}</div>
+            <div class="ai-mini-sub">${topClient ? inr(topClient[1].profit) + ' profit' : 'No data'}</div>
           </div>
           <div class="ai-mini">
-            <div class="ai-mini-label">Profit Potential</div>
-            <div class="ai-mini-val" style="color:var(--green);">${inr(projectedProfit)}</div>
+            <div class="ai-mini-label">Bank Coverage</div>
+            <div class="ai-mini-val" style="color:${totalBankCash >= pending ? 'var(--green)' : 'var(--orange)'};">${pending > 0 ? Math.round((totalBankCash / pending) * 100) + '%' : '100%'}</div>
+            <div class="ai-mini-sub">Cash vs Due</div>
           </div>
         </div>
-        <ul class="ai-list">${actions.map(a => `<li>${a}</li>`).join('')}</ul>
+
+        <div class="ai-split-grid">
+          <div class="ai-panel">
+            <h3 class="ai-panel-title"><i data-lucide="pie-chart" style="width:13px;height:13px;"></i> Expense Breakdown</h3>
+            ${catHtml}
+          </div>
+          <div class="ai-panel">
+            <h3 class="ai-panel-title"><i data-lucide="radar" style="width:13px;height:13px;"></i> AI Action Alerts</h3>
+            <div class="ai-alert-list">
+              ${alerts.slice(0, 4).map(a => `<div class="ai-alert-item ${a.cls}">${a.text}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-quick-ask">
+          <span style="font-size:0.65rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Ask AI:</span>
+          <button class="ai-chip" type="button" onclick="askAi('route')">Best Route?</button>
+          <button class="ai-chip" type="button" onclick="askAi('collect')">Who Owes Most?</button>
+          <button class="ai-chip" type="button" onclick="askAi('save')">How to Increase Profit?</button>
+          <button class="ai-chip" type="button" onclick="askAi('cash')">Cash Health?</button>
+        </div>
+        <div class="ai-answer-box" id="ai-answer-box"></div>
       `;
+      lucide.createIcons();
+    }
+
+    function askAi(topic) {
+      const box = document.getElementById('ai-answer-box');
+      if (!box || !lastAiSnapshot) return;
+      const d = lastAiSnapshot;
+      let msg = '';
+      if (topic === 'route') {
+        msg = d.topRoute
+          ? `<strong>Best Route:</strong> <strong>${escapeHtml(d.topRoute[0])}</strong> generated <strong>${inr(d.topRoute[1].profit)}</strong> profit over ${d.topRoute[1].trips} trip(s) (Revenue: ${inr(d.topRoute[1].rev)}).`
+          : 'No route data available yet.';
+      } else if (topic === 'collect') {
+        msg = (d.pending > 0 && d.biggestDebtor)
+          ? `<strong>Top Pending Client:</strong> Follow up with <strong>${escapeHtml(d.biggestDebtor[0])}</strong> for <strong>${inr(d.biggestDebtor[1].pending)}</strong> out of ${inr(d.pending)} total pending receivables.`
+          : 'No pending collections right now—all freight bills in this view are paid.';
+      } else if (topic === 'save') {
+        const tips = [];
+        if (d.fuelSavings > 0) tips.push(`cut fuel ratio from ${d.fuelRatio.toFixed(1)}% to 32% (+<strong>${inr(d.fuelSavings)}</strong>)`);
+        if (d.lossTrips.length > 0) tips.push(`re-price ${d.lossTrips.length} loss-making trip(s)`);
+        if (d.idleTrucks.length > 0) tips.push(`dispatch ${d.idleTrucks.length} idle truck(s)`);
+        msg = tips.length > 0
+          ? `<strong>Profit Growth Plan:</strong> Focus on these actions — ${tips.join(', ')}.`
+          : `Your fleet margin (${d.margin.toFixed(1)}%) and fuel efficiency (${d.fuelRatio.toFixed(1)}%) look solid. Scale trip volume on your top route <strong>${d.topRoute ? escapeHtml(d.topRoute[0]) : ''}</strong>.`;
+      } else if (topic === 'cash') {
+        msg = `<strong>Liquidity Check:</strong> Linked bank balance is <strong>${inr(d.totalBankCash)}</strong> against <strong>${inr(d.pending)}</strong> pending freight receivables. ${d.totalBankCash >= d.pending ? 'Short-term cash reserves comfortably cover your pending receivables.' : 'Collect pending dues soon to strengthen working capital.'}`;
+      }
+      box.innerHTML = msg;
+      box.classList.add('show');
     }
 
     function exportVeltrixReportCsv() {
@@ -823,8 +1048,8 @@
         container.innerHTML = list.map(t => `
           <div class="pending-trip-item">
             <div>
-              <div class="pt-plate">${t.truckPlate} • ${t.id}</div>
-              <div class="pt-meta">${t.party} • ${t.route}<br>Date: ${t.date} • Paid: ${inr(t.paid)}</div>
+              <div class="pt-plate">${escapeHtml(t.truckPlate)} • ${escapeHtml(t.id)}</div>
+              <div class="pt-meta">${escapeHtml(t.party)} • ${escapeHtml(t.route)}<br>Date: ${escapeHtml(t.date)} • Paid: ${inr(t.paid)}</div>
             </div>
             <div>
               <div class="pt-due">${inr(t.pending)}</div>

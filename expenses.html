@@ -307,6 +307,81 @@
     .form-group textarea { resize: vertical; min-height: 76px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+    /* Stylish 4-Digit PIN Modal */
+    .pin-modal {
+      max-width: 340px;
+      text-align: center;
+      padding: 26px 22px 22px;
+      border-top: 4px solid var(--navy);
+    }
+    .pin-shield {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #EEF2FF;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 4px;
+    }
+    .pin-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+      line-height: 1.4;
+    }
+    .pin-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .pin-digit {
+      width: 50px;
+      height: 56px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .pin-digit:focus {
+      border-color: var(--navy);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(11, 25, 60, 0.1);
+    }
+    .pin-error {
+      min-height: 18px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 14px;
+    }
+    .pin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .pin-boxes.shake {
+      animation: pinShake 0.32s ease;
+    }
+
     /* Slide-out Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.35); z-index: 200; }
     .drawer-backdrop.open { display: block; }
@@ -670,6 +745,31 @@
     </div>
   </div>
 
+  <!-- Stylish 4-Digit PIN Modal -->
+  <div class="modal-backdrop" id="pin-modal">
+    <div class="modal pin-modal">
+      <div class="pin-shield">
+        <i data-lucide="shield-lock" style="width:26px;height:26px;"></i>
+      </div>
+      <h2 class="pin-title" id="pin-modal-title">Security Verification</h2>
+      <p class="pin-sub" id="pin-modal-sub">Enter your 4-digit PIN to continue.</p>
+
+      <div class="pin-boxes" id="pin-boxes">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 1">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 2">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 3">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 4">
+      </div>
+
+      <div class="pin-error" id="pin-error"></div>
+
+      <div class="pin-actions">
+        <button type="button" class="btn-action btn-export" id="pin-cancel-btn">Cancel</button>
+        <button type="button" class="btn-action btn-navy" id="pin-confirm-btn">Verify PIN</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Fixed Bottom Navigation -->
   <nav class="bottom-nav">
     <a href="index.html" class="nav-tab"><i data-lucide="bar-chart-2"></i><span>Dashboard</span></a>
@@ -700,30 +800,97 @@
       return localStorage.getItem(DELETE_PIN_KEY) || DEFAULT_DELETE_PIN;
     }
 
-    function verifyDeletePin(actionLabel) {
-      const entered = prompt(`Enter 4-digit PIN to ${actionLabel}:`);
+    // Stylish PIN Modal Controls
+    const pinModal = document.getElementById('pin-modal');
+    const pinBoxesWrap = document.getElementById('pin-boxes');
+    const pinInputs = [...document.querySelectorAll('.pin-digit')];
+    const pinErrorEl = document.getElementById('pin-error');
+    const pinTitleEl = document.getElementById('pin-modal-title');
+    const pinSubEl = document.getElementById('pin-modal-sub');
+    const pinConfirmBtn = document.getElementById('pin-confirm-btn');
+    const pinCancelBtn = document.getElementById('pin-cancel-btn');
+
+    pinInputs.forEach((input, idx) => {
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        pinErrorEl.textContent = '';
+        if (input.value && idx < pinInputs.length - 1) {
+          pinInputs[idx + 1].focus();
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && idx > 0) {
+          pinInputs[idx - 1].focus();
+        } else if (e.key === 'Enter') {
+          pinConfirmBtn.click();
+        }
+      });
+    });
+
+    function openPinDialog({ title, subtitle, confirmText = 'Verify PIN' }) {
+      return new Promise((resolve) => {
+        pinTitleEl.textContent = title;
+        pinSubEl.textContent = subtitle;
+        pinConfirmBtn.textContent = confirmText;
+        pinErrorEl.textContent = '';
+        pinInputs.forEach(inp => (inp.value = ''));
+        pinModal.classList.add('open');
+        setTimeout(() => pinInputs[0].focus(), 80);
+
+        const cleanup = (result) => {
+          pinModal.classList.remove('open');
+          pinConfirmBtn.onclick = null;
+          pinCancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        pinCancelBtn.onclick = () => cleanup(null);
+        pinConfirmBtn.onclick = () => {
+          const code = pinInputs.map(i => i.value).join('');
+          if (code.length < 4) {
+            pinErrorEl.textContent = 'Please enter all 4 digits.';
+            pinBoxesWrap.classList.remove('shake');
+            void pinBoxesWrap.offsetWidth;
+            pinBoxesWrap.classList.add('shake');
+            return;
+          }
+          cleanup(code);
+        };
+      });
+    }
+
+    async function verifyDeletePin(actionLabel) {
+      const entered = await openPinDialog({
+        title: 'Confirm Deletion',
+        subtitle: `Enter 4-digit PIN to ${actionLabel}.`,
+        confirmText: 'Unlock & Delete'
+      });
       if (entered === null) return false;
-      if (entered.trim() !== getDeletePin()) {
+      if (entered !== getDeletePin()) {
         alert('Incorrect 4-digit PIN. Deletion cancelled.');
         return false;
       }
       return true;
     }
 
-    function changeDeletePin() {
-      const current = prompt('Enter current 4-digit PIN:');
+    async function changeDeletePin() {
+      const current = await openPinDialog({
+        title: 'Change Delete PIN',
+        subtitle: 'Enter your current 4-digit PIN.',
+        confirmText: 'Next'
+      });
       if (current === null) return;
-      if (current.trim() !== getDeletePin()) {
+      if (current !== getDeletePin()) {
         alert('Current PIN is incorrect.');
         return;
       }
-      const next = prompt('Enter new 4-digit numeric PIN:');
+      const next = await openPinDialog({
+        title: 'Set New PIN',
+        subtitle: 'Enter a new 4-digit numeric PIN.',
+        confirmText: 'Save PIN'
+      });
       if (next === null) return;
-      if (!/^\d{4}$/.test(next.trim())) {
-        alert('PIN must be exactly 4 digits.');
-        return;
-      }
-      localStorage.setItem(DELETE_PIN_KEY, next.trim());
+      localStorage.setItem(DELETE_PIN_KEY, next);
       alert('4-digit Delete PIN updated successfully.');
     }
 
@@ -892,7 +1059,7 @@
     async function deleteBank(bankId) {
       const bank = banks.find(b => b.id === bankId);
       if (!bank) return;
-      if (!verifyDeletePin(`delete linked account "${bank.name}"`)) return;
+      if (!(await verifyDeletePin(`delete linked account "${bank.name}"`))) return;
       if (!confirm(`Delete linked account "${bank.name} (${bank.accountNo || bank.last4})"?`)) return;
 
       banks = banks.filter(b => b.id !== bankId);
@@ -1014,7 +1181,9 @@
       btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
     });
     document.querySelectorAll('.modal-backdrop').forEach(b => {
-      b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+      b.addEventListener('click', e => {
+        if (e.target === b && b.id !== 'pin-modal') b.classList.remove('open');
+      });
     });
 
     // Bank Modal (Full Unique Account No.)
@@ -1178,7 +1347,7 @@
     async function deleteEntry(entryId) {
       const entry = entries.find(item => item.id === entryId);
       if (!entry) return;
-      if (!verifyDeletePin(`delete "${entry.desc}" (${inr(entry.amount)})`)) return;
+      if (!(await verifyDeletePin(`delete "${entry.desc}" (${inr(entry.amount)})`))) return;
       if (!confirm(`Delete "${entry.desc}" (${inr(entry.amount)})?`)) return;
 
       if (entry.bankId) {

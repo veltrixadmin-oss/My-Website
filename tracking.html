@@ -90,6 +90,11 @@
       padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
       text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
+    .btn-stop {
+      background: var(--red); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 10px 14px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
 
     /* Embedded Google Map Card (Half Height: 195px) */
     .map-card {
@@ -138,6 +143,46 @@
       font-size: 0.68rem; color: var(--green); font-weight: 600; margin-top: 4px; word-break: break-all;
     }
 
+    /* Movement & Idle Time Strip */
+    .time-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .time-box { display: flex; flex-direction: column; gap: 2px; }
+    .time-label {
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .time-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .time-dot.moving { background: var(--green); }
+    .time-dot.idle { background: var(--orange); }
+    .time-val {
+      font-size: 0.92rem; font-weight: 800; color: var(--navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .time-sub { font-size: 0.62rem; color: var(--text-light); font-weight: 600; }
+
+    /* Activity Log */
+    .activity-log {
+      display: none; flex-direction: column; gap: 5px;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; max-height: 150px; overflow-y: auto;
+    }
+    .activity-log.open { display: flex; }
+    .log-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.68rem; padding: 4px 0; border-bottom: 1px solid #E2E8F0;
+    }
+    .log-row:last-child { border-bottom: none; }
+    .log-badge {
+      font-size: 0.58rem; font-weight: 800; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+    }
+    .log-badge.moving { background: var(--green-bg); color: var(--green); }
+    .log-badge.idle { background: var(--orange-bg); color: var(--orange); }
+
     .v-actions { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid #F1F5F9; padding-top: 10px; }
     .btn-sm {
       border: 1px solid var(--border); background: var(--surface-muted); color: var(--navy);
@@ -148,6 +193,7 @@
     .btn-sm:hover { background: #E2E8F0; }
     .btn-sm.maps { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
     .btn-sm.live-link { background: var(--green-bg); color: var(--green); border-color: #BBF7D0; }
+    .btn-sm.reset { color: var(--red); }
 
     .status-pill {
       font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
@@ -248,7 +294,7 @@
   <main class="container">
     <div>
       <h1 class="page-title">LIVE GPS TRACKING</h1>
-      <p class="page-subtitle" id="status-text">Auto Lat/Lng Extraction &bull; Direct Google Maps Viewer</p>
+      <p class="page-subtitle" id="status-text">Auto Movement &amp; Idle Time Tracking &bull; Google Maps Viewer</p>
     </div>
 
     <div class="actions-row">
@@ -258,7 +304,7 @@
       </button>
       <button class="btn-green" id="my-gps-btn" type="button">
         <i data-lucide="locate" style="width:15px;height:15px;"></i>
-        Show My Location on Map
+        <span id="my-gps-label">Start Live GPS Watch</span>
       </button>
     </div>
 
@@ -277,7 +323,7 @@
       <div id="map-container">
         <div class="map-empty" id="map-empty">
           <i data-lucide="map" style="width:28px;height:28px;color:var(--text-light);"></i>
-          <span>Tap "Add GPS Link" and paste any Google Maps or live GPS tracker link. Latitude &amp; longitude are captured automatically.</span>
+          <span>Tap "Add GPS Link" and paste any Google Maps or live GPS tracker link. Coordinates, movement time, and idle time are captured automatically.</span>
         </div>
         <iframe id="map-frame" style="display:none;" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
@@ -305,7 +351,7 @@
         <div class="form-group">
           <label>Google Maps or Live GPS Tracking Link</label>
           <input type="url" id="g-url" placeholder="https://www.google.com/maps?q=21.2514,81.6296 or tracker link" required>
-          <span class="form-hint">Latitude &amp; longitude are extracted automatically from the link.</span>
+          <span class="form-hint">Latitude, longitude, movement time, and idle time are tracked automatically whenever the location updates.</span>
           <div class="detected-coords" id="detected-coords"></div>
         </div>
         <button class="btn-primary" type="submit" style="width:100%; justify-content:center; margin-top:6px;">
@@ -347,6 +393,8 @@
 
     const FLEET_KEY = 'veltrix-fleet-registry';
     const GPS_KEY = 'veltrix-gps-links';
+    const ACTIVITY_KEY = 'veltrix-gps-activity';
+    const MOVE_THRESHOLD_METERS = 25; // Movements > 25m switch status to MOVING
 
     const DEFAULT_FLEET = [
       { id: 'F-1', plate: 'MH-12-AQ-9876', model: 'ASHOK LEYLAND 4220', driver: 'Rajesh Verma', status: 'active' },
@@ -360,6 +408,35 @@
       } catch {
         return fallback;
       }
+    }
+
+    function saveJson(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    // Distance between two GPS coordinates in meters (Haversine formula)
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}h ${m}m ${s}s`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
     // Automatically extract latitude and longitude from any GPS / Google Maps link
@@ -388,7 +465,6 @@
       return null;
     }
 
-    // Convert any GPS / Google Maps URL into an embeddable Google Maps iframe URL
     function toEmbedUrl(rawUrl, coords) {
       if (coords) {
         return `https://maps.google.com/maps?q=${coords.lat},${coords.lng}&z=15&output=embed`;
@@ -412,6 +488,105 @@
       }
     }
 
+    // Activity tracker state stored per vehicle plate
+    // Structure: { [plate]: { state: 'moving'|'idle', stateStart: ts, totalMoveMs, totalIdleMs, lastLat, lastLng, lastTs, logs: [{type, start, end, durationMs}] } }
+    let activity = loadJson(ACTIVITY_KEY, {});
+    const openLogs = new Set();
+
+    function ensureActivity(plate) {
+      if (!activity[plate]) {
+        activity[plate] = {
+          state: 'idle',
+          stateStart: Date.now(),
+          totalMoveMs: 0,
+          totalIdleMs: 0,
+          lastLat: null,
+          lastLng: null,
+          lastTs: Date.now(),
+          logs: []
+        };
+      }
+      return activity[plate];
+    }
+
+    // Record a new GPS reading and automatically update moving/idle state & log sessions
+    function recordMovementState(plate, newLat, newLng) {
+      const now = Date.now();
+      const rec = ensureActivity(plate);
+
+      if (rec.lastLat == null || rec.lastLng == null) {
+        rec.lastLat = newLat;
+        rec.lastLng = newLng;
+        rec.lastTs = now;
+        rec.stateStart = now;
+        saveJson(ACTIVITY_KEY, activity);
+        return;
+      }
+
+      const dist = distanceMeters(rec.lastLat, rec.lastLng, newLat, newLng);
+      const nextState = dist > MOVE_THRESHOLD_METERS ? 'moving' : 'idle';
+      const elapsed = Math.max(0, now - rec.stateStart);
+
+      if (nextState !== rec.state) {
+        if (elapsed >= 1000) {
+          if (rec.state === 'moving') rec.totalMoveMs += elapsed;
+          else rec.totalIdleMs += elapsed;
+
+          rec.logs.unshift({
+            type: rec.state,
+            start: rec.stateStart,
+            end: now,
+            durationMs: elapsed
+          });
+          if (rec.logs.length > 30) rec.logs.length = 30;
+        }
+        rec.state = nextState;
+        rec.stateStart = now;
+      }
+
+      rec.lastLat = newLat;
+      rec.lastLng = newLng;
+      rec.lastTs = now;
+      saveJson(ACTIVITY_KEY, activity);
+    }
+
+    function getLiveTotals(plate) {
+      const rec = activity[plate];
+      if (!rec) return { state: 'idle', moveMs: 0, idleMs: 0, logs: [] };
+      const now = Date.now();
+      const currentElapsed = Math.max(0, now - (rec.stateStart || now));
+      return {
+        state: rec.state || 'idle',
+        moveMs: (rec.totalMoveMs || 0) + (rec.state === 'moving' ? currentElapsed : 0),
+        idleMs: (rec.totalIdleMs || 0) + (rec.state === 'idle' ? currentElapsed : 0),
+        logs: rec.logs || []
+      };
+    }
+
+    function toggleActivityLog(plate) {
+      if (openLogs.has(plate)) openLogs.delete(plate);
+      else openLogs.add(plate);
+      renderVehicleList();
+    }
+
+    function resetVehicleTimers(plate) {
+      if (!confirm(`Reset movement and idle time logs for ${plate}?`)) return;
+      const now = Date.now();
+      const existing = activity[plate] || {};
+      activity[plate] = {
+        state: 'idle',
+        stateStart: now,
+        totalMoveMs: 0,
+        totalIdleMs: 0,
+        lastLat: existing.lastLat ?? null,
+        lastLng: existing.lastLng ?? null,
+        lastTs: now,
+        logs: []
+      };
+      saveJson(ACTIVITY_KEY, activity);
+      renderVehicleList();
+    }
+
     const fleetData = loadJson(FLEET_KEY, DEFAULT_FLEET);
     const gpsLinks = loadJson(GPS_KEY, {});
 
@@ -421,6 +596,14 @@
       const autoCoords = (saved.lat != null && saved.lng != null)
         ? { lat: Number(saved.lat), lng: Number(saved.lng) }
         : extractCoords(url);
+      if (autoCoords) {
+        ensureActivity(f.plate);
+        if (activity[f.plate].lastLat == null) {
+          activity[f.plate].lastLat = autoCoords.lat;
+          activity[f.plate].lastLng = autoCoords.lng;
+          saveJson(ACTIVITY_KEY, activity);
+        }
+      }
       return {
         plate: f.plate,
         driver: f.driver || 'Unassigned',
@@ -502,12 +685,25 @@
       listEl.innerHTML = '';
 
       vehicles.forEach(v => {
-        const pillClass = v.status === 'on-trip' ? 'pill-live' : (v.status === 'maintenance' ? 'pill-idle' : 'pill-active');
-        const pillText = v.status === 'on-trip' ? 'ON TRIP' : v.status.toUpperCase();
+        const totals = getLiveTotals(v.plate);
+        const isMoving = totals.state === 'moving';
+        const pillClass = isMoving ? 'pill-live' : 'pill-idle';
+        const pillText = isMoving ? 'MOVING' : 'IDLE';
         const isSelected = v.plate === activePlate;
+        const logOpen = openLogs.has(v.plate);
         const mapsLink = (v.lat != null && v.lng != null)
           ? `https://www.google.com/maps?q=${v.lat},${v.lng}`
           : v.gpsUrl;
+
+        const logsHtml = totals.logs.length === 0
+          ? `<div style="font-size:0.68rem;color:var(--text-muted);text-align:center;padding:4px 0;">No completed state transitions recorded yet.</div>`
+          : totals.logs.map(l => `
+              <div class="log-row">
+                <span class="log-badge ${l.type}">${l.type}</span>
+                <span>${formatTime(l.start)} – ${formatTime(l.end)}</span>
+                <strong>${formatDuration(l.durationMs)}</strong>
+              </div>
+            `).join('');
 
         const card = document.createElement('div');
         card.className = `v-card${isSelected ? ' selected' : ''}`;
@@ -525,6 +721,22 @@
             </div>
             <span class="status-pill ${pillClass}">${pillText}</span>
           </div>
+
+          <div class="time-strip">
+            <div class="time-box">
+              <span class="time-label"><span class="time-dot moving"></span> Movement Time</span>
+              <span class="time-val" data-move="${v.plate}">${formatDuration(totals.moveMs)}</span>
+            </div>
+            <div class="time-box">
+              <span class="time-label"><span class="time-dot idle"></span> Idle Time</span>
+              <span class="time-val" data-idle="${v.plate}">${formatDuration(totals.idleMs)}</span>
+            </div>
+          </div>
+
+          <div class="activity-log${logOpen ? ' open' : ''}" id="log-${v.plate}">
+            ${logsHtml}
+          </div>
+
           <div class="v-actions">
             ${(v.gpsUrl || (v.lat != null && v.lng != null)) ? `
               <button type="button" class="btn-sm maps" onclick="showOnMap('${v.plate}')">
@@ -535,7 +747,13 @@
               </a>
             ` : ''}
             <button type="button" class="btn-sm" onclick="openGpsModal('${v.plate}')">
-              <i data-lucide="link" style="width:12px;height:12px;"></i> ${v.gpsUrl ? 'Edit GPS Link' : 'Add GPS Link'}
+              <i data-lucide="link" style="width:12px;height:12px;"></i> ${v.gpsUrl ? 'Edit GPS' : 'Add GPS'}
+            </button>
+            <button type="button" class="btn-sm" onclick="toggleActivityLog('${v.plate}')">
+              <i data-lucide="clock" style="width:12px;height:12px;"></i> ${logOpen ? 'Hide Log' : 'Time Log'}
+            </button>
+            <button type="button" class="btn-sm reset" onclick="resetVehicleTimers('${v.plate}')">
+              <i data-lucide="rotate-ccw" style="width:12px;height:12px;"></i> Reset
             </button>
           </div>
         `;
@@ -546,6 +764,17 @@
 
       lucide.createIcons();
     }
+
+    // Smoothly tick live movement/idle counters every second without full DOM rebuild
+    setInterval(() => {
+      vehicles.forEach(v => {
+        const totals = getLiveTotals(v.plate);
+        const moveEl = document.querySelector(`[data-move="${v.plate}"]`);
+        const idleEl = document.querySelector(`[data-idle="${v.plate}"]`);
+        if (moveEl) moveEl.textContent = formatDuration(totals.moveMs);
+        if (idleEl) idleEl.textContent = formatDuration(totals.idleMs);
+      });
+    }, 1000);
 
     // Modal handlers
     document.getElementById('open-gps-modal-btn').addEventListener('click', () => openGpsModal());
@@ -567,7 +796,7 @@
         lat: coords ? coords.lat : null,
         lng: coords ? coords.lng : null
       };
-      localStorage.setItem(GPS_KEY, JSON.stringify(gpsLinks));
+      saveJson(GPS_KEY, gpsLinks);
 
       const v = vehicles.find(x => x.plate === plate);
       if (v) {
@@ -576,19 +805,43 @@
         v.lng = coords ? coords.lng : null;
       }
 
+      if (coords) {
+        recordMovementState(plate, coords.lat, coords.lng);
+      }
+
       document.getElementById('gps-modal').classList.remove('open');
       showOnMap(plate);
     });
 
-    // Show user's current device location on embedded Google Map
-    document.getElementById('my-gps-btn').addEventListener('click', () => {
+    // Live Device GPS Watch (updates active vehicle automatically)
+    let watchId = null;
+    const myGpsBtn = document.getElementById('my-gps-btn');
+    const myGpsLabel = document.getElementById('my-gps-label');
+
+    myGpsBtn.addEventListener('click', () => {
       const status = document.getElementById('status-text');
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        myGpsBtn.className = 'btn-green';
+        myGpsLabel.textContent = 'Start Live GPS Watch';
+        status.textContent = 'Live GPS watch paused';
+        return;
+      }
+
       if (!navigator.geolocation) {
         status.textContent = 'Geolocation is not supported by this browser.';
         return;
       }
-      status.textContent = 'Fetching your current location...';
-      navigator.geolocation.getCurrentPosition(
+
+      const targetPlate = activePlate || (vehicles[0] && vehicles[0].plate) || null;
+      myGpsBtn.className = 'btn-stop';
+      myGpsLabel.textContent = 'Stop Live GPS Watch';
+      status.textContent = targetPlate
+        ? `Live tracking ${targetPlate} — auto-capturing movement & idle time...`
+        : 'Fetching your current location...';
+
+      watchId = navigator.geolocation.watchPosition(
         (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
@@ -598,19 +851,34 @@
           document.getElementById('map-frame').src = embedUrl;
           document.getElementById('map-frame').style.display = 'block';
           document.getElementById('map-empty').style.display = 'none';
-          document.getElementById('map-active-label').innerHTML =
-            `<i data-lucide="locate" style="width:15px;height:15px;color:var(--green);"></i> Your Device Location`;
           const extBtn = document.getElementById('map-external-btn');
           extBtn.href = gmapsUrl;
           extBtn.style.display = 'inline-flex';
-          document.getElementById('map-coords-note').textContent = `Captured GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-          status.textContent = 'Showing your current location on Google Maps';
+          document.getElementById('map-coords-note').textContent = `Live GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+          if (targetPlate) {
+            const v = vehicles.find(x => x.plate === targetPlate);
+            if (v) {
+              v.lat = lat;
+              v.lng = lng;
+              v.gpsUrl = gmapsUrl;
+            }
+            gpsLinks[targetPlate] = { url: gmapsUrl, lat, lng };
+            saveJson(GPS_KEY, gpsLinks);
+            recordMovementState(targetPlate, lat, lng);
+            document.getElementById('map-active-label').innerHTML =
+              `<i data-lucide="locate" style="width:15px;height:15px;color:var(--green);"></i> ${targetPlate} (Live)`;
+            renderVehicleList();
+          } else {
+            document.getElementById('map-active-label').innerHTML =
+              `<i data-lucide="locate" style="width:15px;height:15px;color:var(--green);"></i> Your Device Location`;
+          }
           lucide.createIcons();
         },
         (err) => {
           status.textContent = 'GPS Error: ' + err.message;
         },
-        { enableHighAccuracy: true }
+        { enableHighAccuracy: true, maximumAge: 5000 }
       );
     });
 

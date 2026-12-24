@@ -135,27 +135,6 @@
       cursor: pointer;
     }
     .pin-corner-btn:hover { background: #E2E8F0; }
-    .prev-closing-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.66rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      align-self: flex-start;
-      margin-top: 2px;
-    }
-    .prev-closing-val {
-      color: var(--navy);
-      font-weight: 800;
-      font-size: 0.72rem;
-    }
     .bank-card-top {
       display: flex;
       justify-content: space-between;
@@ -519,10 +498,6 @@
         </div>
       </div>
       <div class="bank-list" id="bank-list"></div>
-      <div class="prev-closing-row">
-        <span id="prev-closing-label">Prev Month Closing:</span>
-        <span class="prev-closing-val" id="prev-closing-balance">₹0</span>
-      </div>
     </section>
 
     <!-- Action Buttons -->
@@ -957,12 +932,6 @@
       return dateStr.slice(0, 7);
     }
 
-    function getPreviousMonthKey(monthKey) {
-      const [y, m] = monthKey.split('-').map(Number);
-      const prevDate = new Date(y, m - 2, 1);
-      return `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-    }
-
     function formatMonthLabel(monthKey) {
       const [y, m] = monthKey.split('-').map(Number);
       return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' }).toUpperCase();
@@ -1081,25 +1050,6 @@
       }
     }
 
-    // Calculate Previous Month Closing Balance based on current total bank balance
-    // Only entries paid by "Company" affect the linked bank balance
-    function updatePrevMonthClosing() {
-      const totalCurrent = banks.reduce((sum, b) => sum + (Number(b.balance) || 0), 0);
-      const now = new Date();
-      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const referenceMonth = selectedMonth === 'all' ? currentMonthKey : selectedMonth;
-      const prevMonthKey = getPreviousMonthKey(referenceMonth);
-
-      const netSinceRefMonth = entries
-        .filter(e => (e.paidBy || 'Company') === 'Company' && e.bankId && getMonthKey(e.date) >= referenceMonth)
-        .reduce((sum, e) => sum + (e.type === 'income' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0);
-
-      const prevClosing = totalCurrent - netSinceRefMonth;
-
-      document.getElementById('prev-closing-label').textContent = `${formatMonthLabel(prevMonthKey)} Closing:`;
-      document.getElementById('prev-closing-balance').textContent = inr(prevClosing);
-    }
-
     async function syncFromSupabase() {
       banks = loadJson(BANKS_KEY).map(normalizeBank);
       entries = loadJson(STORAGE_KEY).map(fromCloudLedger);
@@ -1127,13 +1077,13 @@
           saveJson(BANKS_KEY, banks);
         }
 
-       if (Array.isArray(cLedger)) {
-       const cloudRows = cLedger.map(fromCloudLedger);
-       const cloudIds = new Set(cloudRows.map(r => r.id));
-       const unsyncedLocal = entries.filter(le => !cloudIds.has(le.id));
-       entries = [...unsyncedLocal, ...cloudRows];
-       saveJson(STORAGE_KEY, entries);
-     }
+        if (Array.isArray(cLedger)) {
+          const cloudRows = cLedger.map(fromCloudLedger);
+          const cloudIds = new Set(cloudRows.map(r => r.id));
+          const unsyncedLocal = entries.filter(le => !cloudIds.has(le.id));
+          entries = [...unsyncedLocal, ...cloudRows];
+          saveJson(STORAGE_KEY, entries);
+        }
 
         populateMonthFilter();
         renderBanks();
@@ -1145,7 +1095,6 @@
       const listEl = document.getElementById('bank-list');
       const total = banks.reduce((sum, b) => sum + (Number(b.balance) || 0), 0);
       document.getElementById('total-bank-balance').textContent = inr(total);
-      updatePrevMonthClosing();
 
       if (banks.length === 0) {
         listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:4px 0;">No bank accounts linked yet. Click "Link Bank" to add one.</div>`;
@@ -1200,6 +1149,7 @@
       }
     }
 
+    // Sorted in ascending order by date (oldest first)
     function getAllCombinedEntries() {
       return entries
         .map(e => ({ ...e, paidBy: e.paidBy || 'Company', source: e.source || 'Manual' }))
@@ -1214,8 +1164,6 @@
       const monthEntries = selectedMonth === 'all'
         ? allEntries
         : allEntries.filter(e => getMonthKey(e.date) === selectedMonth);
-
-      updatePrevMonthClosing();
 
       const totalIncome = monthEntries.filter(e => e.type === 'income').reduce((sum, e) => sum + Number(e.amount || 0), 0);
       const totalExpense = monthEntries.filter(e => e.type === 'expense').reduce((sum, e) => sum + Number(e.amount || 0), 0);
@@ -1442,7 +1390,7 @@
         source: 'SMS'
       };
 
-      entries.unshift(newEntry);
+      entries.push(newEntry);
       saveJson(STORAGE_KEY, entries);
       populateMonthFilter();
       if (paidBy === 'Company' && bankId) {
@@ -1586,7 +1534,7 @@
         source: 'Manual'
       };
 
-      entries.unshift(newEntry);
+      entries.push(newEntry);
       saveJson(STORAGE_KEY, entries);
       populateMonthFilter();
       if (paidBy === 'Company' && bankId) {

@@ -135,13 +135,14 @@
     const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
     const links = [
-      { href: 'index.html',    label: 'Dashboard', icon: 'layout-dashboard' },
-      { href: 'trips.html',    label: 'Trips',     icon: 'map-pin' },
-      { href: 'expenses.html', label: 'Expenses',  icon: 'receipt' },
-      { href: 'fleet.html',    label: 'Fleet',     icon: 'truck' },
-      { href: 'tracking.html', label: 'Live GPS',  icon: 'navigation' },
-      { href: 'about.html',    label: 'About',     icon: 'info' },
-      { href: 'contact.html',  label: 'Contact',   icon: 'phone-call' }
+      { href: 'index.html',    label: 'Dashboard',   icon: 'layout-dashboard' },
+      { href: 'trips.html',    label: 'Trips',       icon: 'map-pin' },
+      { href: 'expenses.html', label: 'Expenses',    icon: 'receipt' },
+      { href: 'ledger.html',   label: 'Ledger Book', icon: 'book-open' },
+      { href: 'fleet.html',    label: 'Fleet',       icon: 'truck' },
+      { href: 'tracking.html', label: 'Live GPS',    icon: 'navigation' },
+      { href: 'about.html',    label: 'About',       icon: 'info' },
+      { href: 'contact.html',  label: 'Contact',     icon: 'phone-call' }
     ];
 
     drawer.innerHTML = `
@@ -186,6 +187,102 @@
     }
   }
 
+  // ---- Stylish Notification Panel (Replaces browser alert on Bell icon) ----
+  function injectNotificationPanel() {
+    if (document.getElementById('vt-notif-style')) return;
+    const style = document.createElement('style');
+    style.id = 'vt-notif-style';
+    style.textContent = `
+      .vt-notif-backdrop {
+        display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.25);
+        backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 800;
+      }
+      .vt-notif-backdrop.open { display: block; }
+      .vt-notif-panel {
+        position: fixed; top: 62px; right: 12px; width: calc(100% - 24px); max-width: 330px;
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3px solid #0B193C;
+        border-radius: 14px; box-shadow: 0 14px 36px rgba(11, 25, 60, 0.18);
+        padding: 12px; z-index: 810; font-family: 'Inter', system-ui, sans-serif;
+        transform: translateY(-10px) scale(0.97); opacity: 0; pointer-events: none;
+        transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .vt-notif-panel.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+      .vt-notif-head {
+        display: flex; justify-content: space-between; align-items: center;
+        padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #F1F5F9;
+      }
+      .vt-notif-title { font-size: 0.8rem; font-weight: 800; color: #0B193C; letter-spacing: 0.04em; text-transform: uppercase; }
+      .vt-notif-badge {
+        font-size: 0.62rem; font-weight: 700; background: #FEF2F2; color: #DC2626;
+        padding: 2px 7px; border-radius: 999px;
+      }
+      .vt-notif-item {
+        display: flex; gap: 10px; align-items: flex-start; padding: 9px;
+        border-radius: 10px; background: #F8FAFC; border: 1px solid #EEF2F6; margin-bottom: 6px;
+      }
+      .vt-notif-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; margin-top: 5px; flex-shrink: 0;
+      }
+      .vt-notif-dot.green { background: #16A34A; }
+      .vt-notif-msg { font-size: 0.78rem; font-weight: 700; color: #0F172A; line-height: 1.3; }
+      .vt-notif-sub { font-size: 0.66rem; color: #64748B; margin-top: 2px; }
+      .vt-notif-close {
+        width: 100%; border: none; background: #0B193C; color: #FFFFFF;
+        border-radius: 8px; padding: 8px; font-size: 0.7rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; margin-top: 4px;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'vt-notif-backdrop';
+    const panel = document.createElement('div');
+    panel.className = 'vt-notif-panel';
+    panel.innerHTML = `
+      <div class="vt-notif-head">
+        <span class="vt-notif-title">Notifications</span>
+        <span class="vt-notif-badge">1 New</span>
+      </div>
+      <div class="vt-notif-item">
+        <span class="vt-notif-dot"></span>
+        <div>
+          <div class="vt-notif-msg">Pending dispatch logs ready for audit.</div>
+          <div class="vt-notif-sub">Veltrix Operations &bull; Just now</div>
+        </div>
+      </div>
+      <div class="vt-notif-item">
+        <span class="vt-notif-dot green"></span>
+        <div>
+          <div class="vt-notif-msg">All fleet &amp; ledger entries synced.</div>
+          <div class="vt-notif-sub">Cloud Sync Active</div>
+        </div>
+      </div>
+      <button type="button" class="vt-notif-close" id="vt-notif-ok">Got it</button>
+    `;
+    document.body.appendChild(backdrop);
+    document.body.appendChild(panel);
+
+    const closeNotif = () => {
+      panel.classList.remove('open');
+      backdrop.classList.remove('open');
+    };
+    backdrop.addEventListener('click', closeNotif);
+    document.getElementById('vt-notif-ok').addEventListener('click', closeNotif);
+
+    // Override bell button click across all pages
+    document.querySelectorAll('button[aria-label="Notifications"]').forEach(btn => {
+      btn.removeAttribute('onclick');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        panel.classList.toggle('open');
+        backdrop.classList.toggle('open');
+      });
+    });
+  }
+
   injectDrawerStyles();
-  window.addEventListener('DOMContentLoaded', enhanceDrawer);
+  window.addEventListener('DOMContentLoaded', () => {
+    enhanceDrawer();
+    injectNotificationPanel();
+  });
 })();

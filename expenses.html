@@ -134,8 +134,26 @@
       justify-content: center;
       cursor: pointer;
     }
-    .pin-corner-btn:hover {
-      background: #E2E8F0;
+    .pin-corner-btn:hover { background: #E2E8F0; }
+    .prev-closing-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      margin-bottom: 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .prev-closing-val {
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.72rem;
     }
     .bank-card-top {
       display: flex;
@@ -248,20 +266,68 @@
     .val-red { color: var(--red); }
     .val-navy { color: var(--navy); }
 
-    /* Consolidated Ledger Header + Search */
+    /* Paid By Summary Strip inside Ledger Section */
+    .paidby-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .paidby-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+    .paidby-card.anand { border-left-color: #2563EB; }
+    .paidby-card.gautam { border-left-color: #7C3AED; }
+    .paidby-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .paidby-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    /* Consolidated Ledger Header + Month Filter + Search */
     .ledger-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
     .ledger-heading {
       display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800;
       color: var(--navy); letter-spacing: 0.06em; text-transform: uppercase;
     }
+    .ledger-controls {
+      display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 240px; flex-wrap: wrap;
+    }
+    .month-select-wrap {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; height: 34px;
+      box-shadow: var(--shadow-sm);
+    }
+    .month-select-wrap i { width: 13px; height: 13px; color: var(--navy); flex-shrink: 0; }
+    select#month-filter {
+      border: none; outline: none; background: transparent; font: inherit;
+      font-size: 0.7rem; font-weight: 700; color: var(--navy);
+      text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
+      min-width: 106px; max-width: 145px; height: 30px;
+    }
     .search-box {
       display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 6px; padding: 0 10px; flex: 1; min-width: 190px; max-width: 280px;
+      border-radius: 6px; padding: 0 10px; flex: 1; min-width: 165px; max-width: 240px; height: 34px;
     }
-    .search-box i { color: var(--text-light); width: 16px; height: 16px; flex-shrink: 0; }
+    .search-box i { color: var(--text-light); width: 15px; height: 15px; flex-shrink: 0; }
     .search-box input {
-      border: none; outline: none; width: 100%; padding: 8px;
-      font: inherit; font-size: 0.8rem; color: var(--navy); background: transparent;
+      border: none; outline: none; width: 100%; padding: 6px 8px;
+      font: inherit; font-size: 0.78rem; color: var(--navy); background: transparent;
     }
 
     /* Ledger Table Card */
@@ -270,7 +336,7 @@
       box-shadow: var(--shadow-sm); overflow: hidden;
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
     thead th {
       background: #F8FAFC; color: var(--text-muted); font-size: 0.65rem; font-weight: 700;
       letter-spacing: 0.05em; text-transform: uppercase; text-align: left;
@@ -293,6 +359,13 @@
       text-transform: uppercase; vertical-align: middle;
     }
     .source-tag.sms { background: #DBEAFE; color: #1D4ED8; }
+    .paidby-tag {
+      display: inline-block; font-size: 0.58rem; font-weight: 800; padding: 2px 6px;
+      border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 3px;
+    }
+    .paidby-tag.company { background: #F1F5F9; color: #334155; }
+    .paidby-tag.anand { background: #DBEAFE; color: #1D4ED8; }
+    .paidby-tag.gautam { background: #EDE9FE; color: #6D28D9; }
     .cat-pill {
       display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.62rem;
       font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; line-height: 1.25;
@@ -345,62 +418,26 @@
       align-items: center;
       justify-content: center;
     }
-    .pin-title {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--navy);
-      margin: 0 0 4px;
-    }
-    .pin-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin: 0 0 18px;
-      line-height: 1.4;
-    }
-    .pin-boxes {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .pin-title { font-size: 1.08rem; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
+    .pin-sub { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 18px; line-height: 1.4; }
+    .pin-boxes { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
     .pin-digit {
-      width: 50px;
-      height: 56px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      background: #F8FAFC;
-      color: var(--navy);
-      font-size: 1.5rem;
-      font-weight: 800;
-      text-align: center;
-      outline: none;
+      width: 50px; height: 56px; border: 2px solid var(--border); border-radius: 10px;
+      background: #F8FAFC; color: var(--navy); font-size: 1.5rem; font-weight: 800;
+      text-align: center; outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
     .pin-digit:focus {
-      border-color: var(--navy);
-      background: #FFFFFF;
-      box-shadow: 0 0 0 4px rgba(11, 25, 60, 0.1);
+      border-color: var(--navy); background: #FFFFFF; box-shadow: 0 0 0 4px rgba(11, 25, 60, 0.1);
     }
-    .pin-error {
-      min-height: 18px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--red);
-      margin-bottom: 14px;
-    }
-    .pin-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .pin-error { min-height: 18px; font-size: 0.74rem; font-weight: 700; color: var(--red); margin-bottom: 14px; }
+    .pin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @keyframes pinShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-7px); }
       40%, 80% { transform: translateX(7px); }
     }
-    .pin-boxes.shake {
-      animation: pinShake 0.32s ease;
-    }
+    .pin-boxes.shake { animation: pinShake 0.32s ease; }
 
     /* Slide-out Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.35); z-index: 200; }
@@ -499,6 +536,10 @@
       </button>
       <div class="bank-card-top">
         <div>
+          <div class="prev-closing-row">
+            <span id="prev-closing-label">Prev Month Closing:</span>
+            <span class="prev-closing-val" id="prev-closing-balance">₹0</span>
+          </div>
           <div class="bank-card-title">Total Linked Bank Balance</div>
           <div class="bank-total" id="total-bank-balance">₹0</div>
         </div>
@@ -557,17 +598,37 @@
       </div>
     </section>
 
-    <!-- Consolidated Ledger Header & Search -->
+    <!-- Consolidated Ledger Header, Month Filter & Search -->
     <div class="ledger-toolbar">
       <div class="ledger-heading">
         <i data-lucide="bar-chart-2" style="width:16px;height:16px;"></i>
         Consolidated Ledger
       </div>
-      <div class="search-box">
-        <i data-lucide="search"></i>
-        <input type="text" id="search-input" placeholder="Search by Trip, Truck, Category...">
+      <div class="ledger-controls">
+        <div class="month-select-wrap">
+          <i data-lucide="calendar"></i>
+          <select id="month-filter" aria-label="Filter by month">
+            <option value="all">All Months</option>
+          </select>
+        </div>
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="search-input" placeholder="Search by Trip, Truck, Paid By...">
+        </div>
       </div>
     </div>
+
+    <!-- Paid By Summary Totals (Anand & Gautam) -->
+    <section class="paidby-strip">
+      <div class="paidby-card anand">
+        <span class="paidby-label">Paid by Anand</span>
+        <span class="paidby-val" id="total-paid-anand">₹0</span>
+      </div>
+      <div class="paidby-card gautam">
+        <span class="paidby-label">Paid by Gautam</span>
+        <span class="paidby-val" id="total-paid-gautam">₹0</span>
+      </div>
+    </section>
 
     <!-- Ledger Table -->
     <section class="table-card">
@@ -655,9 +716,17 @@
             <input type="date" id="s-date" required>
           </div>
           <div class="form-group">
-            <label>Bank Account</label>
-            <select id="s-bank"></select>
+            <label>Paid By</label>
+            <select id="s-paidby">
+              <option value="Company" selected>Company</option>
+              <option value="Anand">Anand</option>
+              <option value="Gautam">Gautam</option>
+            </select>
           </div>
+        </div>
+        <div class="form-group" id="s-bank-group">
+          <label>Bank Account</label>
+          <select id="s-bank"></select>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -719,9 +788,19 @@
             <input type="date" id="e-date" required>
           </div>
         </div>
-        <div class="form-group">
-          <label>Bank Account</label>
-          <select id="e-bank"></select>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Paid By</label>
+            <select id="e-paidby">
+              <option value="Company" selected>Company</option>
+              <option value="Anand">Anand</option>
+              <option value="Gautam">Gautam</option>
+            </select>
+          </div>
+          <div class="form-group" id="e-bank-group">
+            <label>Bank Account</label>
+            <select id="e-bank"></select>
+          </div>
         </div>
         <div class="form-group">
           <label>Vehicle Plate</label>
@@ -913,6 +992,26 @@
       alert('4-digit Delete PIN updated successfully.');
     }
 
+    // Month Helpers
+    function getMonthKey(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string' || dateStr.length < 7) {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      return dateStr.slice(0, 7);
+    }
+
+    function getPreviousMonthKey(monthKey) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const prevDate = new Date(y, m - 2, 1);
+      return `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [y, m] = monthKey.split('-').map(Number);
+      return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' }).toUpperCase();
+    }
+
     // Convert Supabase snake_case row to UI camelCase object
     function fromCloudLedger(e) {
       return {
@@ -926,6 +1025,7 @@
         desc: e.description ?? e.desc ?? '',
         amount: Number(e.amount) || 0,
         bankId: e.bank_id ?? e.bankId ?? '',
+        paidBy: e.paid_by ?? e.paidBy ?? 'Company',
         source: e.source || 'Manual'
       };
     }
@@ -942,6 +1042,7 @@
         description: e.desc || '',
         amount: Number(e.amount) || 0,
         bank_id: e.bankId || '',
+        paid_by: e.paidBy || 'Company',
         source: e.source || 'Manual'
       };
     }
@@ -1004,10 +1105,49 @@
 
     let banks = [];
     let entries = [];
+    let selectedMonth = 'all';
+
+    function populateMonthFilter() {
+      const sel = document.getElementById('month-filter');
+      const monthsSet = new Set(entries.map(e => getMonthKey(e.date)));
+      const now = new Date();
+      monthsSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+
+      const sorted = Array.from(monthsSet).sort().reverse();
+      sel.innerHTML = `<option value="all">All Months</option>` +
+        sorted.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+
+      if (selectedMonth !== 'all' && sorted.includes(selectedMonth)) {
+        sel.value = selectedMonth;
+      } else {
+        sel.value = 'all';
+        selectedMonth = 'all';
+      }
+    }
+
+    // Calculate Previous Month Closing Balance based on current total bank balance
+    // Only entries paid by "Company" affect the linked bank balance
+    function updatePrevMonthClosing() {
+      const totalCurrent = banks.reduce((sum, b) => sum + (Number(b.balance) || 0), 0);
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const referenceMonth = selectedMonth === 'all' ? currentMonthKey : selectedMonth;
+      const prevMonthKey = getPreviousMonthKey(referenceMonth);
+
+      const netSinceRefMonth = entries
+        .filter(e => (e.paidBy || 'Company') === 'Company' && e.bankId && getMonthKey(e.date) >= referenceMonth)
+        .reduce((sum, e) => sum + (e.type === 'income' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0);
+
+      const prevClosing = totalCurrent - netSinceRefMonth;
+
+      document.getElementById('prev-closing-label').textContent = `${formatMonthLabel(prevMonthKey)} Closing:`;
+      document.getElementById('prev-closing-balance').textContent = inr(prevClosing);
+    }
 
     async function syncFromSupabase() {
       banks = loadJson(BANKS_KEY).map(normalizeBank);
       entries = loadJson(STORAGE_KEY).map(fromCloudLedger);
+      populateMonthFilter();
       renderBanks();
       renderLedger();
 
@@ -1036,6 +1176,7 @@
           saveJson(STORAGE_KEY, entries);
         }
 
+        populateMonthFilter();
         renderBanks();
         renderLedger();
       }
@@ -1045,6 +1186,7 @@
       const listEl = document.getElementById('bank-list');
       const total = banks.reduce((sum, b) => sum + (Number(b.balance) || 0), 0);
       document.getElementById('total-bank-balance').textContent = inr(total);
+      updatePrevMonthClosing();
 
       if (banks.length === 0) {
         listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:4px 0;">No bank accounts linked yet. Click "Link Bank" to add one.</div>`;
@@ -1101,7 +1243,7 @@
 
     function getAllCombinedEntries() {
       return entries
-        .map(e => ({ ...e, source: e.source || 'Manual' }))
+        .map(e => ({ ...e, paidBy: e.paidBy || 'Company', source: e.source || 'Manual' }))
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
@@ -1110,25 +1252,42 @@
       const tbody = document.getElementById('ledger-body');
       const allEntries = getAllCombinedEntries();
 
-      const totalIncome = allEntries.filter(e => e.type === 'income').reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      const totalExpense = allEntries.filter(e => e.type === 'expense').reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const monthEntries = selectedMonth === 'all'
+        ? allEntries
+        : allEntries.filter(e => getMonthKey(e.date) === selectedMonth);
+
+      updatePrevMonthClosing();
+
+      const totalIncome = monthEntries.filter(e => e.type === 'income').reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const totalExpense = monthEntries.filter(e => e.type === 'expense').reduce((sum, e) => sum + Number(e.amount || 0), 0);
       document.getElementById('kpi-income').textContent = inr(totalIncome);
       document.getElementById('kpi-expense').textContent = inr(totalExpense);
       document.getElementById('kpi-profit').textContent = inr(totalIncome - totalExpense);
 
-      const filtered = allEntries.filter(e => {
+      // Totals paid by Anand and Gautam (shown in Ledger Book section)
+      const totalAnand = monthEntries
+        .filter(e => e.type === 'expense' && e.paidBy === 'Anand')
+        .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const totalGautam = monthEntries
+        .filter(e => e.type === 'expense' && e.paidBy === 'Gautam')
+        .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      document.getElementById('total-paid-anand').textContent = inr(totalAnand);
+      document.getElementById('total-paid-gautam').textContent = inr(totalGautam);
+
+      const filtered = monthEntries.filter(e => {
         if (!query) return true;
         const catDisplay = (e.category === 'OTHER' && e.remarks ? e.remarks : e.category) || '';
         return (
           (e.vehicle || '').toLowerCase().includes(query) ||
           (e.tripId || '').toLowerCase().includes(query) ||
           catDisplay.toLowerCase().includes(query) ||
-          (e.desc || '').toLowerCase().includes(query)
+          (e.desc || '').toLowerCase().includes(query) ||
+          (e.paidBy || '').toLowerCase().includes(query)
         );
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No ledger entries yet. Click "Add Income" or "Add Expense" to start.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No ledger entries found for this filter.</td></tr>`;
         return;
       }
 
@@ -1142,6 +1301,8 @@
         const sourceBadge = e.source === 'Trip'
           ? `<span class="source-tag">Trip</span>`
           : (e.source === 'SMS' ? `<span class="source-tag sms">SMS</span>` : '');
+        const paidBy = e.paidBy || 'Company';
+        const paidByClass = paidBy.toLowerCase();
 
         return `
           <tr>
@@ -1151,6 +1312,7 @@
               <div class="trip-badges">
                 ${tripList.map(id => `<span class="cell-tripid">${escapeHtml(id)}</span>`).join('')}
               </div>
+              <span class="paidby-tag ${paidByClass}">Paid by: ${escapeHtml(paidBy)}</span>
             </td>
             <td><span class="cat-pill ${pillClass}">${escapeHtml(catLabel)}</span></td>
             <td class="cell-desc">${escapeHtml(e.desc)}</td>
@@ -1170,6 +1332,20 @@
       }).join('');
       lucide.createIcons();
     }
+
+    // Paid By -> Show/Hide Bank Account dropdown (only needed when Company pays)
+    function bindPaidByToggle(paidById, bankGroupId) {
+      const sel = document.getElementById(paidById);
+      const grp = document.getElementById(bankGroupId);
+      const sync = () => {
+        grp.style.opacity = sel.value === 'Company' ? '1' : '0.45';
+        grp.querySelector('select').disabled = sel.value !== 'Company';
+      };
+      sel.addEventListener('change', sync);
+      return sync;
+    }
+    const syncEntryBank = bindPaidByToggle('e-paidby', 'e-bank-group');
+    const syncSmsBank = bindPaidByToggle('s-paidby', 's-bank-group');
 
     // Category "Other" remarks toggles
     function bindOtherToggle(selectId, groupId, inputId) {
@@ -1250,6 +1426,8 @@
       document.getElementById('sms-form').reset();
       document.getElementById('sms-raw').value = '';
       document.getElementById('s-date').valueAsDate = new Date();
+      document.getElementById('s-paidby').value = 'Company';
+      syncSmsBank();
       syncSmsRemarks();
       document.getElementById('sms-modal').classList.add('open');
     }
@@ -1292,7 +1470,8 @@
     document.getElementById('sms-form').addEventListener('submit', async e => {
       e.preventDefault();
       const type = document.getElementById('s-type').value;
-      const bankId = document.getElementById('s-bank').value;
+      const paidBy = document.getElementById('s-paidby').value || 'Company';
+      const bankId = paidBy === 'Company' ? document.getElementById('s-bank').value : '';
       const amount = Number(document.getElementById('s-amount').value) || 0;
       const category = document.getElementById('s-category').value;
       const remarks = category === 'OTHER' ? document.getElementById('s-remarks').value.trim().toUpperCase() : '';
@@ -1310,12 +1489,16 @@
         desc: document.getElementById('s-desc').value.trim(),
         amount,
         bankId,
+        paidBy,
         source: 'SMS'
       };
 
       entries.unshift(newEntry);
       saveJson(STORAGE_KEY, entries);
-      await adjustBankBalance(bankId, type, amount);
+      populateMonthFilter();
+      if (paidBy === 'Company' && bankId) {
+        await adjustBankBalance(bankId, type, amount);
+      }
       document.getElementById('sms-modal').classList.remove('open');
       renderLedger();
 
@@ -1332,6 +1515,7 @@
       document.getElementById('e-id').value = '';
       document.getElementById('e-type').value = type;
       document.getElementById('e-date').valueAsDate = new Date();
+      document.getElementById('e-paidby').value = 'Company';
       if (type === 'income') {
         document.getElementById('modal-title').textContent = 'Add Income Entry';
         document.getElementById('e-category').value = 'TRIP FARE';
@@ -1339,6 +1523,7 @@
         document.getElementById('modal-title').textContent = 'Add Expense Entry';
         document.getElementById('e-category').value = 'TOLL TAX';
       }
+      syncEntryBank();
       syncEntryRemarks();
       syncEntrySubmitButton();
       modal.classList.add('open');
@@ -1350,6 +1535,7 @@
       document.getElementById('e-id').value = entry.id;
       document.getElementById('e-type').value = entry.type || 'expense';
       document.getElementById('e-date').value = entry.date || '';
+      document.getElementById('e-paidby').value = entry.paidBy || 'Company';
       document.getElementById('e-bank').value = entry.bankId || '';
       document.getElementById('e-vehicle').value = entry.vehicle || '';
       document.getElementById('e-trip').value = entry.tripId || '';
@@ -1358,6 +1544,7 @@
       document.getElementById('e-desc').value = entry.desc || '';
       document.getElementById('e-amount').value = entry.amount || '';
       document.getElementById('modal-title').textContent = 'Edit Transaction';
+      syncEntryBank();
       syncEntryRemarks();
       syncEntrySubmitButton();
       modal.classList.add('open');
@@ -1369,13 +1556,14 @@
       if (!(await verifyDeletePin(`delete "${entry.desc}" (${inr(entry.amount)})`))) return;
       if (!confirm(`Delete "${entry.desc}" (${inr(entry.amount)})?`)) return;
 
-      if (entry.bankId) {
+      if ((entry.paidBy || 'Company') === 'Company' && entry.bankId) {
         const reverseType = entry.type === 'income' ? 'expense' : 'income';
         await adjustBankBalance(entry.bankId, reverseType, entry.amount);
       }
 
       entries = entries.filter(item => item.id !== entryId);
       saveJson(STORAGE_KEY, entries);
+      populateMonthFilter();
       renderLedger();
       await removeFromCloud('ledger', entryId);
     }
@@ -1384,7 +1572,8 @@
       e.preventDefault();
       const existingId = document.getElementById('e-id').value;
       const type = document.getElementById('e-type').value;
-      const bankId = document.getElementById('e-bank').value;
+      const paidBy = document.getElementById('e-paidby').value || 'Company';
+      const bankId = paidBy === 'Company' ? document.getElementById('e-bank').value : '';
       const amount = Number(document.getElementById('e-amount').value) || 0;
       const category = document.getElementById('e-category').value;
       const remarks = category === 'OTHER' ? document.getElementById('e-remarks').value.trim().toUpperCase() : '';
@@ -1395,7 +1584,7 @@
         if (idx === -1) return;
         const oldEntry = entries[idx];
 
-        if (oldEntry.bankId) {
+        if ((oldEntry.paidBy || 'Company') === 'Company' && oldEntry.bankId) {
           const reverseType = oldEntry.type === 'income' ? 'expense' : 'income';
           await adjustBankBalance(oldEntry.bankId, reverseType, oldEntry.amount);
         }
@@ -1410,14 +1599,19 @@
           remarks,
           desc: document.getElementById('e-desc').value.trim(),
           amount,
-          bankId
+          bankId,
+          paidBy
         };
 
         entries[idx] = updatedEntry;
         saveJson(STORAGE_KEY, entries);
-        await adjustBankBalance(bankId, type, amount);
+        populateMonthFilter();
+        if (paidBy === 'Company' && bankId) {
+          await adjustBankBalance(bankId, type, amount);
+        }
         e.target.reset();
         document.getElementById('e-id').value = '';
+        syncEntryBank();
         syncEntryRemarks();
         modal.classList.remove('open');
         renderLedger();
@@ -1439,13 +1633,18 @@
         desc: document.getElementById('e-desc').value.trim(),
         amount,
         bankId,
+        paidBy,
         source: 'Manual'
       };
 
       entries.unshift(newEntry);
       saveJson(STORAGE_KEY, entries);
-      await adjustBankBalance(bankId, type, amount);
+      populateMonthFilter();
+      if (paidBy === 'Company' && bankId) {
+        await adjustBankBalance(bankId, type, amount);
+      }
       e.target.reset();
+      syncEntryBank();
       syncEntryRemarks();
       modal.classList.remove('open');
       renderLedger();
@@ -1455,17 +1654,24 @@
       }
     });
 
-    // Search
+    // Month Filter & Search
+    document.getElementById('month-filter').addEventListener('change', (e) => {
+      selectedMonth = e.target.value;
+      renderLedger();
+    });
     document.getElementById('search-input').addEventListener('input', renderLedger);
 
     // Export CSV
     document.getElementById('export-btn').addEventListener('click', () => {
       const allEntries = getAllCombinedEntries();
-      const headers = ['Date,Source,Vehicle,TripIDs,Type,Category,Description,Amount'];
-      const rows = allEntries.map(e => {
+      const exportList = selectedMonth === 'all'
+        ? allEntries
+        : allEntries.filter(e => getMonthKey(e.date) === selectedMonth);
+      const headers = ['Date,Source,PaidBy,Vehicle,TripIDs,Type,Category,Description,Amount'];
+      const rows = exportList.map(e => {
         const catLabel = e.category === 'OTHER' && e.remarks ? e.remarks : e.category;
         return [
-          e.date, e.source, e.vehicle, `"${e.tripId}"`, e.type,
+          e.date, e.source, e.paidBy || 'Company', e.vehicle, `"${e.tripId}"`, e.type,
           `"${catLabel}"`, `"${e.desc}"`, e.type === 'income' ? e.amount : -e.amount
         ].join(',');
       });
@@ -1473,7 +1679,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'veltrix-financial-ledger.csv';
+      a.download = `veltrix-financial-ledger-${selectedMonth}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });

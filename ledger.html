@@ -22,6 +22,7 @@
       --navy: #0B193C;
       --navy-dark: #071029;
       --green: #16A34A;
+      --green-bg: #ECFDF5;
       --red: #EF4444;
       --red-bg: #FEF2F2;
       --red-border: #FEE2E2;
@@ -93,12 +94,15 @@
     }
     .sum-card.anand { border-top-color: var(--anand); }
     .sum-card.gautam { border-top-color: var(--gautam); }
-    .sum-card.combined { grid-column: 1 / -1; border-top-color: var(--navy); flex-direction: row; align-items: center; justify-content: space-between; }
+    .sum-card.combined {
+      grid-column: 1 / -1; border-top-color: var(--navy);
+      flex-direction: row; align-items: center; justify-content: space-between;
+    }
     .sum-label { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .sum-val { font-size: 1.35rem; font-weight: 800; color: var(--navy); }
     .sum-card.anand .sum-val { color: var(--anand); }
     .sum-card.gautam .sum-val { color: var(--gautam); }
-    .sum-count { font-size: 0.66rem; color: var(--text-light); font-weight: 600; }
+    .sum-count { font-size: 0.65rem; color: var(--text-light); font-weight: 600; }
 
     /* Toolbar */
     .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
@@ -141,7 +145,7 @@
       box-shadow: var(--shadow-sm); overflow: hidden;
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
     thead th {
       background: #F8FAFC; color: var(--text-muted); font-size: 0.64rem; font-weight: 700;
       letter-spacing: 0.05em; text-transform: uppercase; text-align: left;
@@ -156,7 +160,14 @@
     }
     .paid-pill.anand { background: var(--anand-bg); color: var(--anand); }
     .paid-pill.gautam { background: var(--gautam-bg); color: var(--gautam); }
+    .type-pill {
+      display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem;
+      font-weight: 800; text-transform: uppercase; margin-left: 4px;
+    }
+    .type-pill.income { background: var(--green-bg); color: var(--green); }
+    .type-pill.expense { background: var(--red-bg); color: var(--red); }
     .amt-red { color: var(--red); font-weight: 800; white-space: nowrap; }
+    .amt-green { color: var(--green); font-weight: 800; white-space: nowrap; }
 
     /* Modal */
     .modal-backdrop {
@@ -232,25 +243,25 @@
   <main class="container">
     <div>
       <h1 class="page-title">LEDGER BOOK</h1>
-      <p class="page-subtitle">Personal Paid Expenses (Anand &amp; Gautam) &bull; Synced with Expenses</p>
+      <p class="page-subtitle">Personal Transactions (Anand &amp; Gautam) &bull; 2-Way Sync with Expenses</p>
     </div>
 
     <!-- Individual & Combined Summary -->
     <section class="summary-grid">
       <div class="sum-card anand">
-        <span class="sum-label">Paid by Anand</span>
+        <span class="sum-label">Anand (Net)</span>
         <span class="sum-val" id="sum-anand">₹0</span>
-        <span class="sum-count" id="count-anand">0 entries</span>
+        <span class="sum-count" id="detail-anand">Exp ₹0 &bull; Inc ₹0</span>
       </div>
       <div class="sum-card gautam">
-        <span class="sum-label">Paid by Gautam</span>
+        <span class="sum-label">Gautam (Net)</span>
         <span class="sum-val" id="sum-gautam">₹0</span>
-        <span class="sum-count" id="count-gautam">0 entries</span>
+        <span class="sum-count" id="detail-gautam">Exp ₹0 &bull; Inc ₹0</span>
       </div>
       <div class="sum-card combined">
         <div>
-          <span class="sum-label">Total Payable (Anand + Gautam)</span>
-          <div class="sum-count">Auto-captured from Expenses</div>
+          <span class="sum-label">Combined Total (Anand + Gautam)</span>
+          <div class="sum-count">Synced automatically with Expenses &bull; Bank balance unchanged</div>
         </div>
         <span class="sum-val" id="sum-total">₹0</span>
       </div>
@@ -260,7 +271,7 @@
     <div class="actions-row">
       <button class="btn-primary" type="button" onclick="openAddModal()">
         <i data-lucide="plus-circle" style="width:15px;height:15px;"></i>
-        Add Paid By Expense
+        Add Transaction
       </button>
       <button class="btn-export" type="button" id="export-btn">
         <i data-lucide="download" style="width:15px;height:15px;"></i>
@@ -290,7 +301,7 @@
           <thead>
             <tr>
               <th>Date</th>
-              <th>Paid By</th>
+              <th>Paid By &amp; Type</th>
               <th>Vehicle / Trip</th>
               <th>Category</th>
               <th>Description</th>
@@ -303,57 +314,68 @@
     </section>
   </main>
 
-  <!-- Add Paid By Expense Modal (syncs straight into expenses.html) -->
+  <!-- Add Transaction Modal (syncs straight into expenses.html) -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal">
       <div class="modal-header">
-        <h2 class="modal-title">Add Paid By Expense</h2>
+        <h2 class="modal-title">Add Transaction</h2>
         <button class="icon-btn" id="close-modal-btn" type="button"><i data-lucide="x"></i></button>
       </div>
       <form id="add-form">
         <div class="form-row">
           <div class="form-group">
+            <label>Type</label>
+            <select id="f-type" required>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label>Paid By</label>
             <select id="f-paidby" required>
               <option value="Anand">Anand</option>
               <option value="Gautam">Gautam</option>
-              <option value="Company">Company (Deducts Bank)</option>
+              <option value="Company">Company (Updates Bank)</option>
             </select>
-          </div>
-          <div class="form-group">
-            <label>Date</label>
-            <input type="date" id="f-date" required>
           </div>
         </div>
         <div class="form-group" id="f-bank-group" style="display:none;">
           <label>Bank Account</label>
           <select id="f-bank"></select>
-          <span class="form-hint">Company payments reduce the selected bank balance.</span>
+          <span class="form-hint">Only Company transactions update the linked bank balance.</span>
         </div>
         <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="f-date" required>
+          </div>
           <div class="form-group">
             <label>Vehicle Plate</label>
             <input type="text" id="f-vehicle" placeholder="KA-01-JK-1234" required>
           </div>
+        </div>
+        <div class="form-row">
           <div class="form-group">
             <label>Trip ID(s)</label>
             <input type="text" id="f-trip" placeholder="TRP001">
           </div>
-        </div>
-        <div class="form-group">
-          <label>Category</label>
-          <select id="f-category" required>
-            <option value="DIESEL">Diesel</option>
-            <option value="TOLL TAX">Toll Tax</option>
-            <option value="DRIVER">Driver</option>
-            <option value="FOOD">Food</option>
-            <option value="REPAIR">Repair</option>
-            <option value="OTHER">Other</option>
-          </select>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="f-category" required>
+              <option value="DIESEL">Diesel</option>
+              <option value="TOLL TAX">Toll Tax</option>
+              <option value="DRIVER">Driver</option>
+              <option value="FOOD">Food</option>
+              <option value="REPAIR">Repair</option>
+              <option value="TRIP FARE">Trip Fare</option>
+              <option value="ADVANCE">Advance</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label>Description</label>
-          <input type="text" id="f-desc" placeholder="e.g. Highway Diesel" required>
+          <input type="text" id="f-desc" placeholder="e.g. Highway Diesel or Advance" required>
         </div>
         <div class="form-group">
           <label>Amount (₹)</label>
@@ -377,7 +399,6 @@
   <script>
     lucide.createIcons();
 
-    // Drawer toggle
     const menuBtn = document.getElementById('menu-btn');
     const drawer = document.getElementById('drawer');
     const drawerBackdrop = document.getElementById('drawer-backdrop');
@@ -483,25 +504,30 @@
     }
 
     function render() {
+      // Include BOTH Expense and Income entries where Paid By is Anand or Gautam
       const personalEntries = entries
-        .filter(e => e.type === 'expense' && (e.paidBy === 'Anand' || e.paidBy === 'Gautam'))
+        .filter(e => e.paidBy === 'Anand' || e.paidBy === 'Gautam')
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       const monthFiltered = selectedMonth === 'all'
         ? personalEntries
         : personalEntries.filter(e => getMonthKey(e.date) === selectedMonth);
 
-      const anandList = monthFiltered.filter(e => e.paidBy === 'Anand');
-      const gautamList = monthFiltered.filter(e => e.paidBy === 'Gautam');
+      const calcPerson = (person) => {
+        const list = monthFiltered.filter(e => e.paidBy === person);
+        const exp = list.filter(e => e.type === 'expense').reduce((s, e) => s + Number(e.amount || 0), 0);
+        const inc = list.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
+        return { exp, inc, net: exp - inc };
+      };
 
-      const sumAnand = anandList.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const sumGautam = gautamList.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const anand = calcPerson('Anand');
+      const gautam = calcPerson('Gautam');
 
-      document.getElementById('sum-anand').textContent = inr(sumAnand);
-      document.getElementById('count-anand').textContent = `${anandList.length} ${anandList.length === 1 ? 'entry' : 'entries'}`;
-      document.getElementById('sum-gautam').textContent = inr(sumGautam);
-      document.getElementById('count-gautam').textContent = `${gautamList.length} ${gautamList.length === 1 ? 'entry' : 'entries'}`;
-      document.getElementById('sum-total').textContent = inr(sumAnand + sumGautam);
+      document.getElementById('sum-anand').textContent = inr(anand.net);
+      document.getElementById('detail-anand').textContent = `Exp ${inr(anand.exp)} • Inc ${inr(anand.inc)}`;
+      document.getElementById('sum-gautam').textContent = inr(gautam.net);
+      document.getElementById('detail-gautam').textContent = `Exp ${inr(gautam.exp)} • Inc ${inr(gautam.inc)}`;
+      document.getElementById('sum-total').textContent = inr(anand.net + gautam.net);
 
       const rows = activePerson === 'all'
         ? monthFiltered
@@ -509,23 +535,29 @@
 
       const tbody = document.getElementById('ledger-body');
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No expenses paid by Anand or Gautam found for this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No transactions paid by Anand or Gautam found for this filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(e => `
-        <tr>
-          <td style="font-weight:700;white-space:nowrap;">${escapeHtml(e.date)}</td>
-          <td><span class="paid-pill ${e.paidBy.toLowerCase()}">${escapeHtml(e.paidBy)}</span></td>
-          <td>
-            <div style="font-weight:800;color:var(--navy);">${escapeHtml(e.vehicle)}</div>
-            ${e.tripId ? `<div style="font-size:0.65rem;color:var(--text-muted);">${escapeHtml(e.tripId)}</div>` : ''}
-          </td>
-          <td style="font-weight:700;font-size:0.7rem;">${escapeHtml(e.category)}</td>
-          <td style="color:var(--text-muted);">${escapeHtml(e.desc)}</td>
-          <td class="right amt-red">-${inr(e.amount)}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = rows.map(e => {
+        const isInc = e.type === 'income';
+        return `
+          <tr>
+            <td style="font-weight:700;white-space:nowrap;">${escapeHtml(e.date)}</td>
+            <td>
+              <span class="paid-pill ${e.paidBy.toLowerCase()}">${escapeHtml(e.paidBy)}</span>
+              <span class="type-pill ${isInc ? 'income' : 'expense'}">${isInc ? 'Inc' : 'Exp'}</span>
+            </td>
+            <td>
+              <div style="font-weight:800;color:var(--navy);">${escapeHtml(e.vehicle)}</div>
+              ${e.tripId ? `<div style="font-size:0.65rem;color:var(--text-muted);">${escapeHtml(e.tripId)}</div>` : ''}
+            </td>
+            <td style="font-weight:700;font-size:0.7rem;">${escapeHtml(e.category)}</td>
+            <td style="color:var(--text-muted);">${escapeHtml(e.desc)}</td>
+            <td class="right ${isInc ? 'amt-green' : 'amt-red'}">${isInc ? '+' : '-'}${inr(e.amount)}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function syncData() {
@@ -554,7 +586,6 @@
       }
     }
 
-    // Tabs & Month Filter
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -569,7 +600,6 @@
       render();
     });
 
-    // Modal controls
     const modal = document.getElementById('add-modal');
     const paidBySel = document.getElementById('f-paidby');
     const bankGroup = document.getElementById('f-bank-group');
@@ -581,6 +611,7 @@
     function openAddModal() {
       document.getElementById('add-form').reset();
       document.getElementById('f-date').valueAsDate = new Date();
+      document.getElementById('f-type').value = 'expense';
       document.getElementById('f-paidby').value = activePerson === 'Gautam' ? 'Gautam' : 'Anand';
       bankGroup.style.display = 'none';
       modal.classList.add('open');
@@ -591,6 +622,7 @@
 
     document.getElementById('add-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const type = document.getElementById('f-type').value;
       const paidBy = paidBySel.value;
       const bankId = paidBy === 'Company' ? document.getElementById('f-bank').value : '';
       const amount = Number(document.getElementById('f-amount').value) || 0;
@@ -600,7 +632,7 @@
         date: document.getElementById('f-date').value,
         vehicle: document.getElementById('f-vehicle').value.trim().toUpperCase(),
         tripId: document.getElementById('f-trip').value.trim().toUpperCase(),
-        type: 'expense',
+        type,
         category: document.getElementById('f-category').value,
         remarks: '',
         desc: document.getElementById('f-desc').value.trim(),
@@ -613,11 +645,11 @@
       entries.unshift(newEntry);
       saveJson(STORAGE_KEY, entries);
 
-      // If paid by Company, also reduce linked bank balance
+      // Only Company entries update the linked bank account balance
       if (paidBy === 'Company' && bankId) {
         const b = banks.find(acc => acc.id === bankId);
         if (b) {
-          b.balance = Number(b.balance) - amount;
+          b.balance = Number(b.balance) + (type === 'income' ? amount : -amount);
           saveJson(BANKS_KEY, banks);
           if (typeof cloudSave === 'function') {
             await cloudSave('bank_accounts', {
@@ -636,12 +668,11 @@
       render();
     });
 
-    // Export CSV
     document.getElementById('export-btn').addEventListener('click', () => {
-      const rowsData = entries.filter(e => e.type === 'expense' && (e.paidBy === 'Anand' || e.paidBy === 'Gautam'));
-      const headers = ['Date,PaidBy,Vehicle,TripID,Category,Description,Amount'];
+      const rowsData = entries.filter(e => e.paidBy === 'Anand' || e.paidBy === 'Gautam');
+      const headers = ['Date,Type,PaidBy,Vehicle,TripID,Category,Description,Amount'];
       const rows = rowsData.map(e => [
-        e.date, e.paidBy, e.vehicle, `"${e.tripId}"`, e.category, `"${e.desc}"`, e.amount
+        e.date, e.type, e.paidBy, e.vehicle, `"${e.tripId}"`, e.category, `"${e.desc}"`, e.type === 'income' ? e.amount : -e.amount
       ].join(','));
       const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);

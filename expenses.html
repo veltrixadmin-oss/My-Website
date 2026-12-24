@@ -1127,10 +1127,13 @@
           saveJson(BANKS_KEY, banks);
         }
 
-        if (Array.isArray(cLedger)) {
-          entries = cLedger.map(fromCloudLedger);
-          saveJson(STORAGE_KEY, entries);
-        }
+       if (Array.isArray(cLedger)) {
+       const cloudRows = cLedger.map(fromCloudLedger);
+       const cloudIds = new Set(cloudRows.map(r => r.id));
+       const unsyncedLocal = entries.filter(le => !cloudIds.has(le.id));
+       entries = [...unsyncedLocal, ...cloudRows];
+       saveJson(STORAGE_KEY, entries);
+     }
 
         populateMonthFilter();
         renderBanks();

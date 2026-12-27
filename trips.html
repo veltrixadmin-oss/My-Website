@@ -199,6 +199,14 @@
     }
     .btn-paid-card:hover { background: var(--navy-dark); }
 
+    .btn-delete-card {
+      background: var(--red-bg); color: var(--red); border: 1px solid #FECACA;
+      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
+      align-items: center; gap: 4px; cursor: pointer;
+    }
+    .btn-delete-card:hover { background: #FEE2E2; }
+
     .badge-locked {
       background: #F1F5F9; color: var(--text-muted); border: 1px solid var(--border);
       border-radius: 6px; padding: 5px 10px; font-size: 0.62rem; font-weight: 700;
@@ -910,19 +918,25 @@
       return (trip.expenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     }
 
-    // Auto-generate sequential monthly Trip ID (e.g., NOV01, NOV02, DEC01)
+    // Auto-generate sequential Trip ID in "NOV26 01" (Month + Year + Trip No) format
     function generateTripId(dateStr) {
       const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      let monthIdx = new Date().getMonth();
+      const now = new Date();
+      let year = now.getFullYear();
+      let monthIdx = now.getMonth();
 
       if (dateStr && typeof dateStr === 'string' && dateStr.includes('-')) {
         const parts = dateStr.split('-');
-        const parsed = parseInt(parts[1], 10) - 1;
-        if (parsed >= 0 && parsed <= 11) monthIdx = parsed;
+        const parsedYear = parseInt(parts[0], 10);
+        const parsedMonth = parseInt(parts[1], 10) - 1;
+        if (!isNaN(parsedYear)) year = parsedYear;
+        if (parsedMonth >= 0 && parsedMonth <= 11) monthIdx = parsedMonth;
       }
 
-      const prefix = months[monthIdx];
-      const regex = new RegExp(`^${prefix}(\\d+)$`, 'i');
+      const prefix = `${months[monthIdx]}${String(year).slice(-2)}`; // e.g., NOV26
+      const regex = new RegExp(`^${prefix}\\s+(\\d+)$`, 'i');
+      const targetMonthKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+      const sameMonthCount = trips.filter(t => getMonthKey(t.date) === targetMonthKey).length;
 
       let maxNum = 0;
       trips.forEach(t => {
@@ -933,7 +947,20 @@
         }
       });
 
-      return `${prefix}${String(maxNum + 1).padStart(2, '0')}`;
+      const nextNum = Math.max(maxNum, sameMonthCount) + 1;
+      return `${prefix} ${String(nextNum).padStart(2, '0')}`;
+    }
+
+    // Format older VLT-... IDs into "NOV26 01" for display, search & CSV
+    function getDisplayTripId(trip, mInfo) {
+      if (/^[A-Z]{3}\d{2}\s+\d{2,}$/.test(String(trip.id || '').trim())) {
+        return trip.id.trim();
+      }
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const [y, m] = (mInfo?.monthKey || getMonthKey(trip.date)).split('-');
+      const prefix = `${months[Number(m) - 1] || 'TRP'}${String(y || '').slice(-2)}`;
+      const num = String(mInfo?.num || 1).padStart(2, '0');
+      return `${prefix} ${num}`;
     }
 
     function getMonthKey(dateStr) {
@@ -1064,6 +1091,7 @@
         const matchesSearch =
           !query ||
           (t.id || '').toLowerCase().includes(query) ||
+          getDisplayTripId(t, mInfo).toLowerCase().includes(query) ||
           (t.plate || '').toLowerCase().includes(query) ||
           (t.client || '').toLowerCase().includes(query) ||
           (t.challanNo || '').toLowerCase().includes(query) ||
@@ -1107,7 +1135,8 @@
           const completeBtn = t.status === 'ongoing'
             ? `<button type="button" class="btn-complete-card" onclick="quickCompleteTrip('${t.id}')"><i data-lucide="check-circle-2" style="width:12px;height:12px;"></i> Mark Complete</button>`
             : '';
-          actionControls = `${paidBtn}${completeBtn}<button type="button" class="btn-edit-card" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>`;
+          const deleteBtn = `<button type="button" class="btn-delete-card" onclick="deleteTrip('${t.id}')"><i data-lucide="trash-2" style="width:12px;height:12px;"></i> Delete</button>`;
+          actionControls = `${paidBtn}${completeBtn}<button type="button" class="btn-edit-card" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>${deleteBtn}`;
         }
 
         const expChips = (t.expenses && t.expenses.length)
@@ -1121,7 +1150,7 @@
                 <div class="badge-row">
                   <span class="status-pill ${pillClass}">${pillText}</span>
                   ${isPaid ? `<span class="status-pill pill-paid">PAID</span>` : ''}
-                  <span class="pill-month-no">${t.id}</span>
+                  <span class="pill-month-no">${getDisplayTripId(t, monthlyNumbers[t.id])}</span>
                 </div>
                 <h2 class="trip-plate">${t.plate}</h2>
                 <div class="trip-client">
@@ -1188,6 +1217,36 @@
 
       lucide.createIcons();
     }
+
+    // Delete Trip from localStorage & Supabase
+    window.deleteTrip = async function (tripId) {
+      const t = trips.find(x => x.id === tripId);
+      if (!t) return;
+      if (isEditLocked(t)) {
+        alert('Deleting is closed automatically 1.3 months after a trip is completed.');
+        return;
+      }
+
+      if (!confirm(`Delete trip ${t.id} (${t.plate} — ${t.client}) permanently?`)) {
+        return;
+      }
+
+      trips = trips.filter(x => x.id !== tripId);
+      saveTrips(trips);
+      populateMonthFilter();
+      renderTrips();
+
+      try {
+        if (typeof cloudDelete === 'function') {
+          await cloudDelete('trips', tripId);
+        } else if (typeof veltrixSupabase !== 'undefined') {
+          const { error } = await veltrixSupabase.from('trips').delete().eq('id', tripId);
+          if (error) console.error('Supabase delete error:', error);
+        }
+      } catch (err) {
+        console.error('Failed to delete trip from Supabase:', err);
+      }
+    };
 
     // One-click Mark Full Payment Received from Trip Card
     window.markPaymentReceived = async function (tripId) {
@@ -1477,6 +1536,7 @@
       const headers = ['ID,Date,Month,MonthlyTripNo,Plate,Client,ChallanNo,From,To,Status,PaymentStatus,CompletedAt,RatePerTon,LoadQty,ReceivedQty,TotalFare,TotalReceivedFare,TotalExpense,AdvancePayment,Pending,NetProfit,ExpenseBreakdown'];
       const rows = exportList.map(t => {
         const mInfo = monthlyNumbers[t.id];
+        const displayId = getDisplayTripId(t, mInfo);
         const totalExp = getTotalExpenses(t);
         const pending = getPendingAmount(t);
         const paymentStatus = (t.paymentReceived || pending === 0) ? 'PAID' : 'PENDING';
@@ -1484,7 +1544,7 @@
         const profit = activeFare - totalExp;
         const breakdown = (t.expenses || []).map(e => `${e.category}:${e.amount}`).join(' | ');
         return [
-          t.id, t.date, `"${mInfo.monthLabel}"`, mInfo.num, t.plate, `"${t.client}"`, `"${t.challanNo || ''}"`,
+          `"${displayId}"`, t.date, `"${mInfo.monthLabel}"`, mInfo.num, t.plate, `"${t.client}"`, `"${t.challanNo || ''}"`,
           t.origin, t.destination, t.status, paymentStatus, t.completedAt || '', t.ratePerTon, t.loadQty,
           t.receivedQty, t.totalFare, t.totalReceivedFare, totalExp, t.advancePayment,
           pending, profit, `"${breakdown}"`

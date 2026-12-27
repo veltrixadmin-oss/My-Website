@@ -172,44 +172,33 @@
     }
     .btn-outline:hover { background: var(--surface-muted); }
 
+    /* Small Icon-Only Action Buttons on Cards */
     .card-btn-group {
-      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px;
+      display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; margin-top: 5px;
     }
-    .btn-edit-card {
-      background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 700;
-      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
-      align-items: center; gap: 4px; cursor: pointer;
+    .btn-edit-card,
+    .btn-complete-card,
+    .btn-paid-card,
+    .btn-delete-card {
+      width: 26px; height: 26px; padding: 0; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
     }
+    .btn-edit-card { background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border); }
     .btn-edit-card:hover { background: #E2E8F0; }
 
-    .btn-complete-card {
-      background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border);
-      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 800;
-      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
-      align-items: center; gap: 4px; cursor: pointer;
-    }
+    .btn-complete-card { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
     .btn-complete-card:hover { background: #BBF7D0; }
 
-    .btn-paid-card {
-      background: var(--navy); color: #FFFFFF; border: 1px solid var(--navy);
-      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 800;
-      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
-      align-items: center; gap: 4px; cursor: pointer;
-    }
+    .btn-paid-card { background: var(--navy); color: #FFFFFF; border: 1px solid var(--navy); }
     .btn-paid-card:hover { background: var(--navy-dark); }
 
-    .btn-delete-card {
-      background: var(--red-bg); color: var(--red); border: 1px solid #FECACA;
-      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 800;
-      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
-      align-items: center; gap: 4px; cursor: pointer;
-    }
+    .btn-delete-card { background: var(--red-bg); color: var(--red); border: 1px solid #FECACA; }
     .btn-delete-card:hover { background: #FEE2E2; }
 
     .badge-locked {
       background: #F1F5F9; color: var(--text-muted); border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 10px; font-size: 0.62rem; font-weight: 700;
+      border-radius: 6px; padding: 4px 8px; font-size: 0.58rem; font-weight: 700;
       letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
       align-items: center; gap: 4px;
     }
@@ -290,81 +279,74 @@
       background-position: right 2px center;
     }
 
-    /* Trip Cards — Uniform Format */
-    .trip-list { display: flex; flex-direction: column; gap: 14px; }
+    /* Trip Cards — Compact Format */
+    .trip-list { display: flex; flex-direction: column; gap: 10px; }
     .trip-card {
       background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--green);
-      border-radius: 10px; padding: 16px; box-shadow: var(--shadow-sm);
+      border-radius: 10px; padding: 11px 13px; box-shadow: var(--shadow-sm);
     }
-    .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 5px; }
     .status-pill {
-      display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em;
-      text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+      display: inline-block; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
     }
     .pill-ongoing { background: var(--green-bg); color: var(--green); }
     .pill-completed { background: #15803D; color: #FFFFFF; }
     .pill-paid { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
     .pill-month-no {
       background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
-      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.58rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 999px;
     }
 
-    .trip-plate { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .trip-plate { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0; line-height: 1.2; }
     .trip-client {
-      display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600;
-      color: var(--text-muted); text-transform: uppercase; margin-top: 4px;
+      display: flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase; margin-top: 2px;
     }
-    .trip-rate-meta { font-size: 0.68rem; font-weight: 600; color: var(--text-light); margin-top: 3px; }
-    .trip-rec-meta { font-size: 0.68rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+    .trip-challan-meta { font-size: 0.64rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
 
     .fare-col { text-align: right; }
-    .fare-label { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
-    .fare-value { font-size: 1.45rem; font-weight: 800; color: var(--green); margin-top: 2px; }
+    .fare-label { font-size: 0.58rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
+    .fare-value { font-size: 1.22rem; font-weight: 800; color: var(--green); margin-top: 1px; line-height: 1.15; }
 
-    /* Route Box */
+    /* Compact Route Box */
     .route-box {
       display: flex; align-items: center; justify-content: space-between; background: var(--bg-page);
-      border: 1px solid #F1F5F9; border-radius: 8px; padding: 12px 14px; margin: 14px 0;
+      border: 1px solid #F1F5F9; border-radius: 7px; padding: 7px 11px; margin: 9px 0;
     }
-    .route-end { display: flex; flex-direction: column; gap: 2px; }
+    .route-end { display: flex; flex-direction: column; gap: 1px; }
     .route-end.right { text-align: right; }
-    .route-label { font-size: 0.6rem; font-weight: 700; color: var(--text-light); letter-spacing: 0.06em; text-transform: uppercase; }
-    .route-city { font-size: 0.88rem; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+    .route-label { font-size: 0.55rem; font-weight: 700; color: var(--text-light); letter-spacing: 0.05em; text-transform: uppercase; }
+    .route-city { font-size: 0.8rem; font-weight: 800; color: var(--navy); text-transform: uppercase; }
     .route-arrow {
-      width: 28px; height: 28px; border-radius: 50%; background: #EEF2F6; color: var(--text-muted);
+      width: 24px; height: 24px; border-radius: 50%; background: #EEF2F6; color: var(--text-muted);
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* Duration Row */
+    /* Compact Duration Row */
     .meta-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 14px; border-bottom: 1px solid #F1F5F9;
+      padding-bottom: 8px; border-bottom: 1px solid #F1F5F9;
     }
-    .duration-wrap { display: flex; align-items: center; gap: 8px; }
-    .duration-label { font-size: 0.6rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; }
-    .duration-val { font-size: 0.78rem; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+    .duration-wrap { display: flex; align-items: center; gap: 6px; }
+    .duration-label { font-size: 0.55rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; }
+    .duration-val { font-size: 0.72rem; font-weight: 800; color: var(--navy); text-transform: uppercase; }
 
-    /* Uniform 4-Column Financial Breakdown */
+    /* Compact 4-Column Financial Breakdown */
     .breakdown-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 8px;
     }
-    .bd-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-light); }
+    .bd-label { font-size: 0.56rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-light); }
     .bd-label.green { color: var(--green); }
     .bd-label.orange { color: var(--orange); }
     .bd-label.red { color: var(--red); }
     .bd-label.navy { color: var(--navy); }
-    .bd-val { font-size: 0.85rem; font-weight: 800; margin-top: 3px; }
+    .bd-val { font-size: 0.8rem; font-weight: 800; margin-top: 2px; }
     .bd-red { color: var(--red); }
     .bd-green { color: var(--green); }
     .bd-orange { color: var(--orange); }
-
-    .exp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .exp-chip {
-      background: var(--red-bg); color: var(--red); border: 1px solid #FECACA;
-      font-size: 0.64rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
-    }
 
     /* Compact Modal for Creating / Editing Trip */
     .modal-backdrop {
@@ -918,7 +900,7 @@
       return (trip.expenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     }
 
-    // Auto-generate sequential Trip ID in "NOV26 01" (Month + Year + Trip No) format
+    // Auto-generate sequential Trip ID in "NOV2601" (Month + Year + Trip No) format
     function generateTripId(dateStr) {
       const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
       const now = new Date();
@@ -934,7 +916,7 @@
       }
 
       const prefix = `${months[monthIdx]}${String(year).slice(-2)}`; // e.g., NOV26
-      const regex = new RegExp(`^${prefix}\\s+(\\d+)$`, 'i');
+      const regex = new RegExp(`^${prefix}\\s*(\\d+)$`, 'i');
       const targetMonthKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
       const sameMonthCount = trips.filter(t => getMonthKey(t.date) === targetMonthKey).length;
 
@@ -948,19 +930,20 @@
       });
 
       const nextNum = Math.max(maxNum, sameMonthCount) + 1;
-      return `${prefix} ${String(nextNum).padStart(2, '0')}`;
+      return `${prefix}${String(nextNum).padStart(2, '0')}`;
     }
 
-    // Format older VLT-... IDs into "NOV26 01" for display, search & CSV
+    // Format older VLT-... or spaced IDs into "NOV2601" for display, search & CSV
     function getDisplayTripId(trip, mInfo) {
-      if (/^[A-Z]{3}\d{2}\s+\d{2,}$/.test(String(trip.id || '').trim())) {
-        return trip.id.trim();
+      const rawId = String(trip.id || '').trim();
+      if (/^[A-Z]{3}\d{2}\s*\d{2,}$/i.test(rawId)) {
+        return rawId.replace(/\s+/g, '').toUpperCase();
       }
       const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
       const [y, m] = (mInfo?.monthKey || getMonthKey(trip.date)).split('-');
       const prefix = `${months[Number(m) - 1] || 'TRP'}${String(y || '').slice(-2)}`;
       const num = String(mInfo?.num || 1).padStart(2, '0');
-      return `${prefix} ${num}`;
+      return `${prefix}${num}`;
     }
 
     function getMonthKey(dateStr) {
@@ -1116,32 +1099,22 @@
         const isPaid = t.paymentReceived || pending === 0;
         const pillClass = t.status === 'ongoing' ? 'pill-ongoing' : 'pill-completed';
         const pillText = t.status === 'ongoing' ? 'IN-PROGRESS' : 'COMPLETED';
-        const rateInfo = (t.ratePerTon > 0 && t.loadQty > 0)
-          ? `${inr(t.ratePerTon)}/ton × ${t.loadQty} Tons`
-          : 'Custom Fare';
-
-        const recInfo = (t.receivedQty > 0)
-          ? `<div class="trip-rec-meta">Received: ${t.receivedQty} Tons • ${inr(t.totalReceivedFare)}</div>`
-          : `<div class="trip-rec-meta" style="color:var(--orange);">Received Qty: Pending</div>`;
 
         const locked = isEditLocked(t);
         let actionControls = '';
         if (locked) {
-          actionControls = `<span class="badge-locked" title="Locked 1.3 months after completion"><i data-lucide="lock" style="width:12px;height:12px;"></i> Edit Closed</span>`;
+          actionControls = `<span class="badge-locked" title="Locked 1.3 months after completion"><i data-lucide="lock" style="width:11px;height:11px;"></i> Locked</span>`;
         } else {
           const paidBtn = !isPaid
-            ? `<button type="button" class="btn-paid-card" onclick="markPaymentReceived('${t.id}')"><i data-lucide="badge-check" style="width:12px;height:12px;"></i> Mark Paid</button>`
+            ? `<button type="button" class="btn-paid-card" title="Mark Paid" aria-label="Mark Paid" onclick="markPaymentReceived('${t.id}')"><i data-lucide="badge-check" style="width:13px;height:13px;"></i></button>`
             : '';
           const completeBtn = t.status === 'ongoing'
-            ? `<button type="button" class="btn-complete-card" onclick="quickCompleteTrip('${t.id}')"><i data-lucide="check-circle-2" style="width:12px;height:12px;"></i> Mark Complete</button>`
+            ? `<button type="button" class="btn-complete-card" title="Mark Complete" aria-label="Mark Complete" onclick="quickCompleteTrip('${t.id}')"><i data-lucide="check-circle-2" style="width:13px;height:13px;"></i></button>`
             : '';
-          const deleteBtn = `<button type="button" class="btn-delete-card" onclick="deleteTrip('${t.id}')"><i data-lucide="trash-2" style="width:12px;height:12px;"></i> Delete</button>`;
-          actionControls = `${paidBtn}${completeBtn}<button type="button" class="btn-edit-card" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>${deleteBtn}`;
+          const editBtn = `<button type="button" class="btn-edit-card" title="Edit Trip" aria-label="Edit Trip" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:13px;height:13px;"></i></button>`;
+          const deleteBtn = `<button type="button" class="btn-delete-card" title="Delete Trip" aria-label="Delete Trip" onclick="deleteTrip('${t.id}')"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>`;
+          actionControls = `${paidBtn}${completeBtn}${editBtn}${deleteBtn}`;
         }
-
-        const expChips = (t.expenses && t.expenses.length)
-          ? `<div class="exp-chips">${t.expenses.map(e => `<span class="exp-chip">${e.category}: ${inr(e.amount)}</span>`).join('')}</div>`
-          : '';
 
         return `
           <article class="trip-card">
@@ -1150,16 +1123,14 @@
                 <div class="badge-row">
                   <span class="status-pill ${pillClass}">${pillText}</span>
                   ${isPaid ? `<span class="status-pill pill-paid">PAID</span>` : ''}
-                  <span class="pill-month-no">${getDisplayTripId(t, monthlyNumbers[t.id])}</span>
+                  <span class="pill-month-no">TRIP ID: ${getDisplayTripId(t, monthlyNumbers[t.id])}</span>
                 </div>
                 <h2 class="trip-plate">${t.plate}</h2>
                 <div class="trip-client">
-                  <i data-lucide="user" style="width:13px;height:13px;"></i>
+                  <i data-lucide="user" style="width:12px;height:12px;"></i>
                   <span>CLIENT: ${t.client}</span>
                 </div>
-                ${t.challanNo ? `<div class="trip-rate-meta" style="color:var(--navy);font-weight:700;">CHALLAN NO: ${t.challanNo}</div>` : ''}
-                <div class="trip-rate-meta">${rateInfo}</div>
-                ${recInfo}
+                ${t.challanNo ? `<div class="trip-challan-meta">CHALLAN NO: ${t.challanNo}</div>` : ''}
               </div>
               <div class="fare-col">
                 <div class="fare-label">Total Fare</div>
@@ -1174,7 +1145,7 @@
                 <span class="route-city">${t.origin}</span>
               </div>
               <div class="route-arrow">
-                <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+                <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
               </div>
               <div class="route-end right">
                 <span class="route-label">To</span>
@@ -1184,7 +1155,7 @@
 
             <div class="meta-row">
               <div class="duration-wrap">
-                <i data-lucide="calendar" style="width:16px;height:16px;color:var(--text-light);"></i>
+                <i data-lucide="calendar" style="width:14px;height:14px;color:var(--text-light);"></i>
                 <div>
                   <div class="duration-label">Date • Duration</div>
                   <div class="duration-val">${t.date} • ${t.days} Days</div>
@@ -1210,7 +1181,6 @@
                 <div class="bd-val ${isLowProfit ? 'bd-red' : 'bd-green'}">${inr(netProfit)}</div>
               </div>
             </div>
-            ${expChips}
           </article>
         `;
       }).join('');

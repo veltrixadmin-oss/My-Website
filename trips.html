@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B193C">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B193C">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/config.js" defer></script>
-<script src="js/core/utils.js" defer></script>
-<script src="js/core/supabase.js" defer></script>
+  <script src="js/core/utils.js" defer></script>
+  <script src="js/core/supabase.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Group — Trip Logs</title>
@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="js/ui/shell.js" defer></script>
-<script src="js/ui/profile.js" defer></script>
+  <script src="js/ui/profile.js" defer></script>
 
   <style>
     :root {
@@ -414,10 +414,10 @@
     .nav-tab i { width: 20px; height: 20px; }
     .nav-tab.active { color: var(--navy); }
   </style>
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
 
@@ -533,7 +533,7 @@
     <!-- Search Bar -->
     <div class="search-box">
       <i data-lucide="search"></i>
-      <input type="text" id="search-input" placeholder="Search by truck, customer, or route">
+      <input type="text" id="search-input" placeholder="Search by truck, customer, challan, or route">
     </div>
 
     <!-- Filter Tabs + Month Selector -->
@@ -586,6 +586,10 @@
           <div class="form-group full">
             <label>Client / Customer</label>
             <input type="text" id="m-client" placeholder="Global Steel Works" required>
+          </div>
+          <div class="form-group full">
+            <label>Challan No.</label>
+            <input type="text" id="m-challan" placeholder="e.g., CH-2026-001">
           </div>
           <div class="form-group">
             <label>From</label>
@@ -705,6 +709,7 @@
         date: t.date,
         plate: t.plate,
         client: t.client,
+        challanNo: t.challan_no ?? t.challanNo ?? '',
         origin: t.origin,
         destination: t.destination,
         status: t.status,
@@ -727,6 +732,7 @@
         date: t.date,
         plate: t.plate,
         client: t.client,
+        challan_no: t.challanNo || '',
         origin: t.origin,
         destination: t.destination,
         status: t.status,
@@ -753,6 +759,7 @@
       const completedAt = t.status === 'completed' ? (t.completedAt || t.date || '2026-12-01') : null;
       return {
         ...t,
+        challanNo: (t.challanNo || '').toString().trim(),
         date: t.date || new Date().toISOString().slice(0, 10),
         completedAt,
         ratePerTon,
@@ -901,6 +908,7 @@
           !query ||
           (t.plate || '').toLowerCase().includes(query) ||
           (t.client || '').toLowerCase().includes(query) ||
+          (t.challanNo || '').toLowerCase().includes(query) ||
           (t.origin || '').toLowerCase().includes(query) ||
           (t.destination || '').toLowerCase().includes(query) ||
           tripNoText.includes(query);
@@ -959,6 +967,7 @@
                   <i data-lucide="user" style="width:13px;height:13px;"></i>
                   <span>CLIENT: ${t.client}</span>
                 </div>
+                ${t.challanNo ? `<div class="trip-rate-meta" style="color:var(--navy);font-weight:700;">CHALLAN NO: ${t.challanNo}</div>` : ''}
                 <div class="trip-rate-meta">${rateInfo}</div>
                 ${recInfo}
               </div>
@@ -1121,6 +1130,7 @@
       document.getElementById('modal-save-btn').textContent = 'Save Trip Record';
       document.getElementById('create-trip-form').reset();
       document.getElementById('m-date').valueAsDate = new Date();
+      document.getElementById('m-challan').value = '';
       document.getElementById('m-rate').value = 1500;
       document.getElementById('m-qty').value = 30;
       document.getElementById('m-received-qty').value = '';
@@ -1149,6 +1159,7 @@
       document.getElementById('m-date').value = t.date;
       document.getElementById('m-days').value = t.days;
       document.getElementById('m-client').value = t.client;
+      document.getElementById('m-challan').value = t.challanNo || '';
       document.getElementById('m-origin').value = t.origin;
       document.getElementById('m-dest').value = t.destination;
       document.getElementById('m-rate').value = t.ratePerTon || 0;
@@ -1238,6 +1249,7 @@
         status,
         completedAt,
         client: document.getElementById('m-client').value.trim().toUpperCase(),
+        challanNo: document.getElementById('m-challan').value.trim().toUpperCase(),
         origin: document.getElementById('m-origin').value.trim().toUpperCase(),
         destination: document.getElementById('m-dest').value.trim().toUpperCase(),
         days: Number(document.getElementById('m-days').value) || 1,
@@ -1274,7 +1286,7 @@
         ? trips
         : trips.filter(t => getMonthKey(t.date) === selectedMonth);
 
-      const headers = ['ID,Date,Month,MonthlyTripNo,Plate,Client,From,To,Status,CompletedAt,RatePerTon,LoadQty,ReceivedQty,TotalFare,TotalReceivedFare,TotalExpense,AdvancePayment,Pending,NetProfit,ExpenseBreakdown'];
+      const headers = ['ID,Date,Month,MonthlyTripNo,Plate,Client,ChallanNo,From,To,Status,CompletedAt,RatePerTon,LoadQty,ReceivedQty,TotalFare,TotalReceivedFare,TotalExpense,AdvancePayment,Pending,NetProfit,ExpenseBreakdown'];
       const rows = exportList.map(t => {
         const mInfo = monthlyNumbers[t.id];
         const totalExp = getTotalExpenses(t);
@@ -1283,7 +1295,7 @@
         const profit = activeFare - totalExp;
         const breakdown = (t.expenses || []).map(e => `${e.category}:${e.amount}`).join(' | ');
         return [
-          t.id, t.date, `"${mInfo.monthLabel}"`, mInfo.num, t.plate, `"${t.client}"`,
+          t.id, t.date, `"${mInfo.monthLabel}"`, mInfo.num, t.plate, `"${t.client}"`, `"${t.challanNo || ''}"`,
           t.origin, t.destination, t.status, t.completedAt || '', t.ratePerTon, t.loadQty,
           t.receivedQty, t.totalFare, t.totalReceivedFare, totalExp, t.advancePayment,
           pending, profit, `"${breakdown}"`

@@ -19,6 +19,11 @@
   <script src="js/ui/shell.js" defer></script>
   <script src="js/ui/profile.js" defer></script>
 
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+
   <style>
     :root {
       --bg-page: #F8FAFC;
@@ -186,6 +191,14 @@
     }
     .btn-complete-card:hover { background: #BBF7D0; }
 
+    .btn-paid-card {
+      background: var(--navy); color: #FFFFFF; border: 1px solid var(--navy);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.65rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex;
+      align-items: center; gap: 4px; cursor: pointer;
+    }
+    .btn-paid-card:hover { background: var(--navy-dark); }
+
     .badge-locked {
       background: #F1F5F9; color: var(--text-muted); border: 1px solid var(--border);
       border-radius: 6px; padding: 5px 10px; font-size: 0.62rem; font-weight: 700;
@@ -245,6 +258,7 @@
     }
     .pill-ongoing { background: var(--green-bg); color: var(--green); }
     .pill-completed { background: #15803D; color: #FFFFFF; }
+    .pill-paid { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
     .pill-month-no {
       background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
       font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
@@ -335,6 +349,16 @@
       font: inherit; font-size: 0.78rem !important; height: 34px !important; color: var(--navy); background: var(--surface);
     }
 
+    .paid-checkbox-row {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--green-bg); border: 1px solid var(--green-border);
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+      font-size: 0.75rem; font-weight: 700; color: #15803D; cursor: pointer;
+    }
+    .paid-checkbox-row input[type="checkbox"] {
+      width: 16px !important; height: 16px !important; accent-color: var(--green); cursor: pointer;
+    }
+
     .auto-fare-bar {
       background: var(--surface-muted); border: 1px solid var(--border); border-radius: 8px !important;
       padding: 7px 10px !important; display: flex; justify-content: space-between; align-items: center;
@@ -416,10 +440,6 @@
     .nav-tab i { width: 20px; height: 20px; }
     .nav-tab.active { color: var(--navy); }
   </style>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
 
@@ -619,6 +639,12 @@
           </div>
         </div>
 
+        <!-- Full Payment Received Toggle -->
+        <label class="paid-checkbox-row">
+          <input type="checkbox" id="m-payment-received">
+          <span>Full Payment Received (Sets Outstanding / Pending to ₹0)</span>
+        </label>
+
         <!-- Auto-calculated Total Fare -->
         <div class="auto-fare-bar">
           <div>Total Fare (Per Ton × Load Qty)</div>
@@ -713,6 +739,12 @@
       }
     }
 
+    // Calculate pending balance (returns 0 if Full Payment Received is marked)
+    function getPendingAmount(trip) {
+      if (trip.paymentReceived) return 0;
+      return Math.max(0, (Number(trip.totalFare) || 0) - (Number(trip.advancePayment) || 0));
+    }
+
     // Auto-Sync Trip Expenses & Advance Payment to `expenses` & `ledger` tables
     async function syncTripToLedgerAndExpenses(trip) {
       // 1. Sync every expense item from the trip into the `expenses` table
@@ -720,7 +752,7 @@
       for (let i = 0; i < expList.length; i++) {
         const e = expList[i];
         await saveCloudRecord('expenses', {
-          id: `${trip.id}-EXP-${i}`, // Deterministic ID prevents duplicates on re-save
+          id: `${trip.id}-EXP-${i}`,
           date: trip.date,
           plate: trip.plate,
           category: e.category,
@@ -739,6 +771,21 @@
           amount: Number(trip.advancePayment),
           note: `Advance for Challan ${trip.challanNo || trip.id} (${trip.plate})`
         });
+      }
+
+      // 3. Sync final settlement into `ledger` if marked Full Payment Received
+      if (trip.paymentReceived) {
+        const balance = Math.max(0, (Number(trip.totalFare) || 0) - (Number(trip.advancePayment) || 0));
+        if (balance > 0) {
+          await saveCloudRecord('ledger', {
+            id: `${trip.id}-FINAL`,
+            date: new Date().toISOString().slice(0, 10),
+            party: trip.client,
+            type: 'credit',
+            amount: balance,
+            note: `Final Payment Received for Challan ${trip.challanNo || trip.id} (${trip.plate})`
+          });
+        }
       }
     }
 
@@ -760,6 +807,7 @@
         totalFare: t.total_fare ?? t.totalFare ?? 0,
         totalReceivedFare: t.total_received_fare ?? t.totalReceivedFare ?? 0,
         advancePayment: t.advance_payment ?? t.advancePayment ?? 0,
+        paymentReceived: Boolean(t.payment_received ?? t.paymentReceived ?? false),
         expenses: Array.isArray(t.expenses) ? t.expenses : [],
         days: t.days ?? 1
       });
@@ -783,6 +831,7 @@
         total_fare: Number(t.totalFare) || 0,
         total_received_fare: Number(t.totalReceivedFare) || 0,
         advance_payment: Number(t.advancePayment) || 0,
+        payment_received: Boolean(t.paymentReceived),
         expenses: Array.isArray(t.expenses) ? t.expenses : [],
         days: Number(t.days) || 1
       };
@@ -808,6 +857,7 @@
         totalFare,
         totalReceivedFare,
         advancePayment,
+        paymentReceived: Boolean(t.paymentReceived),
         expenses
       };
     }
@@ -926,7 +976,7 @@
 
       const ongoingCount = monthTrips.filter(t => t.status === 'ongoing').length;
       const completedCount = monthTrips.filter(t => t.status === 'completed').length;
-      const totalOutstanding = monthTrips.reduce((sum, t) => sum + Math.max(0, t.totalFare - t.advancePayment), 0);
+      const totalOutstanding = monthTrips.reduce((sum, t) => sum + getPendingAmount(t), 0);
 
       document.getElementById('kpi-total-label').textContent =
         selectedMonth === 'all' ? 'Total Trips' : `Trips (${formatMonthLabel(selectedMonth).split(' ')[0]})`;
@@ -966,7 +1016,8 @@
         const netProfit = activeFare - totalExp;
         const isLowProfit = activeFare <= 0 || netProfit < (activeFare * 0.35);
 
-        const pending = Math.max(0, t.totalFare - t.advancePayment);
+        const pending = getPendingAmount(t);
+        const isPaid = t.paymentReceived || pending === 0;
         const pillClass = t.status === 'ongoing' ? 'pill-ongoing' : 'pill-completed';
         const pillText = t.status === 'ongoing' ? 'IN-PROGRESS' : 'COMPLETED';
         const mInfo = monthlyNumbers[t.id];
@@ -984,10 +1035,13 @@
         if (locked) {
           actionControls = `<span class="badge-locked" title="Locked 1.3 months after completion"><i data-lucide="lock" style="width:12px;height:12px;"></i> Edit Closed</span>`;
         } else {
+          const paidBtn = !isPaid
+            ? `<button type="button" class="btn-paid-card" onclick="markPaymentReceived('${t.id}')"><i data-lucide="badge-check" style="width:12px;height:12px;"></i> Mark Paid</button>`
+            : '';
           const completeBtn = t.status === 'ongoing'
             ? `<button type="button" class="btn-complete-card" onclick="quickCompleteTrip('${t.id}')"><i data-lucide="check-circle-2" style="width:12px;height:12px;"></i> Mark Complete</button>`
             : '';
-          actionControls = `${completeBtn}<button type="button" class="btn-edit-card" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>`;
+          actionControls = `${paidBtn}${completeBtn}<button type="button" class="btn-edit-card" onclick="openEditModal('${t.id}')"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>`;
         }
 
         const expChips = (t.expenses && t.expenses.length)
@@ -1000,6 +1054,7 @@
               <div>
                 <div class="badge-row">
                   <span class="status-pill ${pillClass}">${pillText}</span>
+                  ${isPaid ? `<span class="status-pill pill-paid">PAID</span>` : ''}
                   <span class="pill-month-no">${shortMonth} TRIP #${mInfo.num}</span>
                 </div>
                 <h2 class="trip-plate">${t.plate}</h2>
@@ -1052,8 +1107,8 @@
                 <div class="bd-val bd-green">${inr(t.advancePayment)}</div>
               </div>
               <div>
-                <div class="bd-label orange">Pending</div>
-                <div class="bd-val bd-orange">${inr(pending)}</div>
+                <div class="bd-label ${isPaid ? 'green' : 'orange'}">Pending</div>
+                <div class="bd-val ${isPaid ? 'bd-green' : 'bd-orange'}">${inr(pending)}</div>
               </div>
               <div>
                 <div class="bd-label ${isLowProfit ? 'red' : 'green'}">Net Profit</div>
@@ -1067,6 +1122,29 @@
 
       lucide.createIcons();
     }
+
+    // One-click Mark Full Payment Received from Trip Card
+    window.markPaymentReceived = async function (tripId) {
+      const t = trips.find(x => x.id === tripId);
+      if (!t) return;
+      if (isEditLocked(t)) {
+        alert('Editing is closed automatically 1.3 months after a trip is completed.');
+        return;
+      }
+      const pending = getPendingAmount(t);
+      if (pending <= 0) return;
+
+      if (!confirm(`Mark full payment (${inr(pending)} balance) as received for ${t.plate}? Outstanding will become ₹0.`)) {
+        return;
+      }
+
+      t.paymentReceived = true;
+      saveTrips(trips);
+      renderTrips();
+
+      await saveCloudRecord('trips', toCloudTrip(t));
+      await syncTripToLedgerAndExpenses(t);
+    };
 
     // Show/hide custom expense type input when "Other" is selected
     const expCatSelect = document.getElementById('exp-cat');
@@ -1175,6 +1253,7 @@
       document.getElementById('m-qty').value = 30;
       document.getElementById('m-received-qty').value = '';
       document.getElementById('m-advance').value = 0;
+      document.getElementById('m-payment-received').checked = false;
       expCatSelect.value = 'Diesel Expense';
       expOtherWrap.classList.remove('show');
       expOtherInput.value = '';
@@ -1206,6 +1285,7 @@
       document.getElementById('m-qty').value = t.loadQty || 0;
       document.getElementById('m-received-qty').value = t.receivedQty > 0 ? t.receivedQty : '';
       document.getElementById('m-advance').value = t.advancePayment || 0;
+      document.getElementById('m-payment-received').checked = Boolean(t.paymentReceived);
       expCatSelect.value = 'Diesel Expense';
       expOtherWrap.classList.remove('show');
       expOtherInput.value = '';
@@ -1297,6 +1377,7 @@
         totalFare,
         totalReceivedFare,
         advancePayment: Number(document.getElementById('m-advance').value) || 0,
+        paymentReceived: document.getElementById('m-payment-received').checked,
         expenses: modalExpenses.map(x => ({ ...x }))
       };
 
@@ -1315,7 +1396,7 @@
       // Save trip to Supabase (or queue offline)
       await saveCloudRecord('trips', toCloudTrip(tripData));
 
-      // Auto-sync trip expenses & advance payment to `expenses` and `ledger` tables
+      // Auto-sync trip expenses, advance, and final payment to `expenses` and `ledger` tables
       await syncTripToLedgerAndExpenses(tripData);
     });
 
@@ -1326,17 +1407,18 @@
         ? trips
         : trips.filter(t => getMonthKey(t.date) === selectedMonth);
 
-      const headers = ['ID,Date,Month,MonthlyTripNo,Plate,Client,ChallanNo,From,To,Status,CompletedAt,RatePerTon,LoadQty,ReceivedQty,TotalFare,TotalReceivedFare,TotalExpense,AdvancePayment,Pending,NetProfit,ExpenseBreakdown'];
+      const headers = ['ID,Date,Month,MonthlyTripNo,Plate,Client,ChallanNo,From,To,Status,PaymentStatus,CompletedAt,RatePerTon,LoadQty,ReceivedQty,TotalFare,TotalReceivedFare,TotalExpense,AdvancePayment,Pending,NetProfit,ExpenseBreakdown'];
       const rows = exportList.map(t => {
         const mInfo = monthlyNumbers[t.id];
         const totalExp = getTotalExpenses(t);
-        const pending = Math.max(0, t.totalFare - t.advancePayment);
+        const pending = getPendingAmount(t);
+        const paymentStatus = (t.paymentReceived || pending === 0) ? 'PAID' : 'PENDING';
         const activeFare = (t.receivedQty > 0) ? t.totalReceivedFare : t.totalFare;
         const profit = activeFare - totalExp;
         const breakdown = (t.expenses || []).map(e => `${e.category}:${e.amount}`).join(' | ');
         return [
           t.id, t.date, `"${mInfo.monthLabel}"`, mInfo.num, t.plate, `"${t.client}"`, `"${t.challanNo || ''}"`,
-          t.origin, t.destination, t.status, t.completedAt || '', t.ratePerTon, t.loadQty,
+          t.origin, t.destination, t.status, paymentStatus, t.completedAt || '', t.ratePerTon, t.loadQty,
           t.receivedQty, t.totalFare, t.totalReceivedFare, totalExp, t.advancePayment,
           pending, profit, `"${breakdown}"`
         ].join(',');

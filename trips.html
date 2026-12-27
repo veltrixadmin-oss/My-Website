@@ -219,7 +219,7 @@
     }
     .search-box input::placeholder { color: var(--text-light); }
 
-    /* Filter + Compact Month Selector Row */
+    /* Filter + Stylish Pill Month Selector Row */
     .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .filter-tabs { display: inline-flex; background: var(--surface-muted); border-radius: 8px; padding: 3px; gap: 3px; }
     .tab-btn {
@@ -231,17 +231,55 @@
     .tab-btn[data-filter="completed"] { color: var(--green); }
 
     .month-select-wrap {
-      display: inline-flex; align-items: center; gap: 5px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; box-shadow: var(--shadow-sm);
-      height: 32px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 999px;
+      padding: 0 14px 0 12px;
+      height: 36px;
+      box-shadow: 0 2px 6px rgba(11, 25, 60, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     }
-    .month-select-wrap i { width: 13px; height: 13px; color: var(--navy); flex-shrink: 0; }
+    .month-select-wrap:hover {
+      border-color: var(--navy);
+      box-shadow: 0 4px 10px rgba(11, 25, 60, 0.1);
+      transform: translateY(-1px);
+    }
+    .month-select-wrap:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.12);
+    }
+    .month-select-wrap i {
+      width: 14px;
+      height: 14px;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
     .month-select-wrap select,
     select#month-filter {
-      border: none; outline: none; background: transparent; font: inherit;
-      font-size: 0.7rem !important; font-weight: 700 !important; color: var(--navy) !important;
-      text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
-      width: auto !important; min-width: 108px; max-width: 145px; padding: 0 !important; height: 24px !important;
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      font: inherit;
+      font-size: 0.72rem !important;
+      font-weight: 800 !important;
+      color: var(--navy) !important;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      width: auto !important;
+      min-width: 120px;
+      max-width: 165px;
+      padding: 0 18px 0 0 !important;
+      height: 32px !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230B193C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 2px center;
     }
 
     /* Trip Cards — Uniform Format */
@@ -555,7 +593,7 @@
     <!-- Search Bar -->
     <div class="search-box">
       <i data-lucide="search"></i>
-      <input type="text" id="search-input" placeholder="Search by truck, customer, challan, or route">
+      <input type="text" id="search-input" placeholder="Search by trip ID, truck, customer, challan, or route">
     </div>
 
     <!-- Filter Tabs + Month Selector -->
@@ -747,7 +785,6 @@
 
     // Auto-Sync Trip Expenses & Advance Payment to `expenses` & `ledger` tables
     async function syncTripToLedgerAndExpenses(trip) {
-      // 1. Sync every expense item from the trip into the `expenses` table
       const expList = Array.isArray(trip.expenses) ? trip.expenses : [];
       for (let i = 0; i < expList.length; i++) {
         const e = expList[i];
@@ -761,7 +798,6 @@
         });
       }
 
-      // 2. Sync advance payment into the `ledger` table
       if (Number(trip.advancePayment) > 0) {
         await saveCloudRecord('ledger', {
           id: `${trip.id}-ADV`,
@@ -773,7 +809,6 @@
         });
       }
 
-      // 3. Sync final settlement into `ledger` if marked Full Payment Received
       if (trip.paymentReceived) {
         const balance = Math.max(0, (Number(trip.totalFare) || 0) - (Number(trip.advancePayment) || 0));
         if (balance > 0) {
@@ -875,6 +910,32 @@
       return (trip.expenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     }
 
+    // Auto-generate sequential monthly Trip ID (e.g., NOV01, NOV02, DEC01)
+    function generateTripId(dateStr) {
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      let monthIdx = new Date().getMonth();
+
+      if (dateStr && typeof dateStr === 'string' && dateStr.includes('-')) {
+        const parts = dateStr.split('-');
+        const parsed = parseInt(parts[1], 10) - 1;
+        if (parsed >= 0 && parsed <= 11) monthIdx = parsed;
+      }
+
+      const prefix = months[monthIdx];
+      const regex = new RegExp(`^${prefix}(\\d+)$`, 'i');
+
+      let maxNum = 0;
+      trips.forEach(t => {
+        const match = String(t.id || '').match(regex);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+
+      return `${prefix}${String(maxNum + 1).padStart(2, '0')}`;
+    }
+
     function getMonthKey(dateStr) {
       if (!dateStr || typeof dateStr !== 'string') {
         const now = new Date();
@@ -905,9 +966,14 @@
       return '₹' + Number(num || 0).toLocaleString('en-IN');
     }
 
+    const CURRENT_MONTH = (() => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    })();
+
     let trips = [];
     let activeFilter = 'all';
-    let selectedMonth = 'all';
+    let selectedMonth = CURRENT_MONTH;
     let modalExpenses = [];
 
     async function syncFromSupabase() {
@@ -929,21 +995,22 @@
     function populateMonthFilter() {
       const select = document.getElementById('month-filter');
       const monthsSet = new Set(trips.map(t => getMonthKey(t.date)));
-      const now = new Date();
-      monthsSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+      monthsSet.add(CURRENT_MONTH);
 
       const sortedMonths = Array.from(monthsSet).sort().reverse();
       const previous = selectedMonth;
 
       select.innerHTML =
-        `<option value="all">All Months</option>` +
-        sortedMonths.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        sortedMonths.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('') +
+        `<option value="all">All Months</option>`;
 
-      if (previous !== 'all' && sortedMonths.includes(previous)) {
+      if (previous === 'all') {
+        select.value = 'all';
+      } else if (sortedMonths.includes(previous)) {
         select.value = previous;
       } else {
-        select.value = 'all';
-        selectedMonth = 'all';
+        select.value = CURRENT_MONTH;
+        selectedMonth = CURRENT_MONTH;
       }
     }
 
@@ -996,6 +1063,7 @@
         const tripNoText = mInfo ? `trip #${mInfo.num} ${mInfo.monthLabel}`.toLowerCase() : '';
         const matchesSearch =
           !query ||
+          (t.id || '').toLowerCase().includes(query) ||
           (t.plate || '').toLowerCase().includes(query) ||
           (t.client || '').toLowerCase().includes(query) ||
           (t.challanNo || '').toLowerCase().includes(query) ||
@@ -1006,7 +1074,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="trip-card" style="text-align:center;color:var(--text-muted);">No trips logged yet. Click "+ Create Trip" to add your first trip.</div>`;
+        container.innerHTML = `<div class="trip-card" style="text-align:center;color:var(--text-muted);">No trips logged for this period. Click "+ Create Trip" to add a trip.</div>`;
         return;
       }
 
@@ -1020,8 +1088,6 @@
         const isPaid = t.paymentReceived || pending === 0;
         const pillClass = t.status === 'ongoing' ? 'pill-ongoing' : 'pill-completed';
         const pillText = t.status === 'ongoing' ? 'IN-PROGRESS' : 'COMPLETED';
-        const mInfo = monthlyNumbers[t.id];
-        const shortMonth = mInfo.monthLabel.split(' ')[0].slice(0, 3).toUpperCase();
         const rateInfo = (t.ratePerTon > 0 && t.loadQty > 0)
           ? `${inr(t.ratePerTon)}/ton × ${t.loadQty} Tons`
           : 'Custom Fare';
@@ -1055,7 +1121,7 @@
                 <div class="badge-row">
                   <span class="status-pill ${pillClass}">${pillText}</span>
                   ${isPaid ? `<span class="status-pill pill-paid">PAID</span>` : ''}
-                  <span class="pill-month-no">${shortMonth} TRIP #${mInfo.num}</span>
+                  <span class="pill-month-no">${t.id}</span>
                 </div>
                 <h2 class="trip-plate">${t.plate}</h2>
                 <div class="trip-client">
@@ -1360,9 +1426,10 @@
           : new Date().toISOString().slice(0, 10);
       }
 
+      const tripDate = document.getElementById('m-date').value;
       const tripData = {
-        id: editId || ('VLT-' + Date.now()),
-        date: document.getElementById('m-date').value,
+        id: editId || generateTripId(tripDate),
+        date: tripDate,
         plate: document.getElementById('m-plate').value.trim().toUpperCase(),
         status,
         completedAt,

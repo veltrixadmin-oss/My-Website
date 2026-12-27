@@ -442,6 +442,101 @@
       margin-top: 5px !important;
     }
 
+    /* Stylish Custom Confirm Modal */
+    .vt-confirm-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 25, 60, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 400;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .vt-confirm-backdrop.open { display: flex; }
+
+    .vt-confirm-box {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 16px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 20px 44px rgba(11, 25, 60, 0.22);
+      border: 1px solid #E2E8F0;
+      text-align: center;
+      animation: vtPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes vtPopIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .vt-confirm-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vt-confirm-icon.paid { background: var(--green-bg); color: var(--green); }
+    .vt-confirm-icon.danger { background: var(--red-bg); color: var(--red); }
+
+    .vt-confirm-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 6px;
+    }
+    .vt-confirm-msg {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+    .vt-confirm-msg strong { color: var(--navy); font-weight: 800; }
+
+    .vt-confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .vt-btn-cancel {
+      background: var(--surface-muted);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .vt-btn-cancel:hover { background: #E2E8F0; }
+
+    .vt-btn-confirm {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+    .vt-btn-confirm.paid { background: var(--navy); }
+    .vt-btn-confirm.paid:hover { background: var(--navy-dark); }
+    .vt-btn-confirm.danger { background: var(--red); }
+    .vt-btn-confirm.danger:hover { background: #DC2626; }
+
     /* Slide-out Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.35); z-index: 200; }
     .drawer-backdrop.open { display: block; }
@@ -638,7 +733,7 @@
             <input type="text" id="m-client" placeholder="Global Steel Works" required>
           </div>
           <div class="form-group full">
-            <label>Challan No.</label>
+            <label>Challan No. (Required to Mark Paid)</label>
             <input type="text" id="m-challan" placeholder="e.g., CH-2026-001">
           </div>
           <div class="form-group">
@@ -716,6 +811,21 @@
           Mark Trip Complete
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- Stylish Custom Confirm Modal -->
+  <div class="vt-confirm-backdrop" id="vt-confirm-modal" role="dialog" aria-modal="true">
+    <div class="vt-confirm-box">
+      <div class="vt-confirm-icon paid" id="vt-confirm-icon">
+        <i data-lucide="badge-check" style="width:24px;height:24px;"></i>
+      </div>
+      <h3 class="vt-confirm-title" id="vt-confirm-title">Confirm Action</h3>
+      <p class="vt-confirm-msg" id="vt-confirm-msg"></p>
+      <div class="vt-confirm-actions">
+        <button type="button" class="vt-btn-cancel" id="vt-confirm-cancel">Cancel</button>
+        <button type="button" class="vt-btn-confirm paid" id="vt-confirm-ok">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -915,7 +1025,7 @@
         if (parsedMonth >= 0 && parsedMonth <= 11) monthIdx = parsedMonth;
       }
 
-      const prefix = `${months[monthIdx]}${String(year).slice(-2)}`; // e.g., NOV26
+      const prefix = `${months[monthIdx]}${String(year).slice(-2)}`;
       const regex = new RegExp(`^${prefix}\\s*(\\d+)$`, 'i');
       const targetMonthKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
       const sameMonthCount = trips.filter(t => getMonthKey(t.date) === targetMonthKey).length;
@@ -1188,6 +1298,43 @@
       lucide.createIcons();
     }
 
+    // Reusable Stylish Confirm Dialog (replaces browser confirm)
+    function vtConfirm({ title, messageHtml, confirmText = 'Confirm', variant = 'paid', icon = 'badge-check' }) {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('vt-confirm-modal');
+        const iconWrap = document.getElementById('vt-confirm-icon');
+        const titleEl = document.getElementById('vt-confirm-title');
+        const msgEl = document.getElementById('vt-confirm-msg');
+        const okBtn = document.getElementById('vt-confirm-ok');
+        const cancelBtn = document.getElementById('vt-confirm-cancel');
+
+        iconWrap.className = `vt-confirm-icon ${variant}`;
+        iconWrap.innerHTML = `<i data-lucide="${icon}" style="width:24px;height:24px;"></i>`;
+        titleEl.textContent = title;
+        msgEl.innerHTML = messageHtml;
+        okBtn.textContent = confirmText;
+        okBtn.className = `vt-btn-confirm ${variant}`;
+
+        backdrop.classList.add('open');
+        lucide.createIcons();
+
+        const cleanup = (result) => {
+          backdrop.classList.remove('open');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          backdrop.onclick = null;
+          document.removeEventListener('keydown', onKey);
+          resolve(result);
+        };
+
+        const onKey = (e) => { if (e.key === 'Escape') cleanup(false); };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        backdrop.onclick = (e) => { if (e.target === backdrop) cleanup(false); };
+        document.addEventListener('keydown', onKey);
+      });
+    }
+
     // Delete Trip from localStorage & Supabase
     window.deleteTrip = async function (tripId) {
       const t = trips.find(x => x.id === tripId);
@@ -1197,9 +1344,14 @@
         return;
       }
 
-      if (!confirm(`Delete trip ${t.id} (${t.plate} — ${t.client}) permanently?`)) {
-        return;
-      }
+      const confirmed = await vtConfirm({
+        title: 'Delete Trip?',
+        messageHtml: `Permanently delete <strong>${t.id}</strong> (${t.plate} — ${t.client})? This cannot be undone.`,
+        confirmText: 'Delete',
+        variant: 'danger',
+        icon: 'trash-2'
+      });
+      if (!confirmed) return;
 
       trips = trips.filter(x => x.id !== tripId);
       saveTrips(trips);
@@ -1218,7 +1370,7 @@
       }
     };
 
-    // One-click Mark Full Payment Received from Trip Card
+    // One-click Mark Full Payment Received from Trip Card (Challan No. mandatory)
     window.markPaymentReceived = async function (tripId) {
       const t = trips.find(x => x.id === tripId);
       if (!t) return;
@@ -1229,9 +1381,20 @@
       const pending = getPendingAmount(t);
       if (pending <= 0) return;
 
-      if (!confirm(`Mark full payment (${inr(pending)} balance) as received for ${t.plate}? Outstanding will become ₹0.`)) {
+      if (!t.challanNo || !t.challanNo.trim()) {
+        alert('Challan No. is required before marking payment as received. Please enter the Challan No. first.');
+        openEditModal(tripId, false, true);
         return;
       }
+
+      const confirmed = await vtConfirm({
+        title: 'Mark Full Payment Received?',
+        messageHtml: `Mark <strong>${inr(pending)}</strong> balance as paid for <strong>${t.plate}</strong>?<br>Outstanding will become <strong>₹0</strong>.`,
+        confirmText: 'Mark Paid',
+        variant: 'paid',
+        icon: 'badge-check'
+      });
+      if (!confirmed) return;
 
       t.paymentReceived = true;
       saveTrips(trips);
@@ -1358,7 +1521,7 @@
       modal.classList.add('open');
     });
 
-    window.openEditModal = function (tripId, focusReceivedQty = false) {
+    window.openEditModal = function (tripId, focusReceivedQty = false, focusChallan = false) {
       const t = trips.find(x => x.id === tripId);
       if (!t) return;
       if (isEditLocked(t)) {
@@ -1366,7 +1529,9 @@
         return;
       }
       document.getElementById('edit-trip-id').value = t.id;
-      document.getElementById('modal-title').textContent = focusReceivedQty ? 'Complete Trip — Enter Received Qty' : 'Edit Trip';
+      document.getElementById('modal-title').textContent = focusChallan
+        ? 'Enter Challan No. to Mark Paid'
+        : (focusReceivedQty ? 'Complete Trip — Enter Received Qty' : 'Edit Trip');
       document.getElementById('modal-save-btn').textContent = 'Update Trip Record';
       document.getElementById('m-plate').value = t.plate;
       document.getElementById('m-status').value = focusReceivedQty ? 'completed' : t.status;
@@ -1388,7 +1553,9 @@
       updateAutoFare();
       renderModalExpenses();
       modal.classList.add('open');
-      if (focusReceivedQty) {
+      if (focusChallan) {
+        setTimeout(() => document.getElementById('m-challan').focus(), 100);
+      } else if (focusReceivedQty) {
         setTimeout(() => document.getElementById('m-received-qty').focus(), 100);
       }
     };
@@ -1442,6 +1609,15 @@
         return;
       }
 
+      const paymentReceived = document.getElementById('m-payment-received').checked;
+      const challanNoVal = document.getElementById('m-challan').value.trim().toUpperCase();
+
+      if (paymentReceived && !challanNoVal) {
+        alert('Challan No. is mandatory to mark Full Payment Received.');
+        document.getElementById('m-challan').focus();
+        return;
+      }
+
       const ratePerTon = Number(document.getElementById('m-rate').value) || 0;
       const loadQty = Number(document.getElementById('m-qty').value) || 0;
       const totalFare = ratePerTon * loadQty;
@@ -1463,7 +1639,7 @@
         status,
         completedAt,
         client: document.getElementById('m-client').value.trim().toUpperCase(),
-        challanNo: document.getElementById('m-challan').value.trim().toUpperCase(),
+        challanNo: challanNoVal,
         origin: document.getElementById('m-origin').value.trim().toUpperCase(),
         destination: document.getElementById('m-dest').value.trim().toUpperCase(),
         days: Number(document.getElementById('m-days').value) || 1,
@@ -1473,7 +1649,7 @@
         totalFare,
         totalReceivedFare,
         advancePayment: Number(document.getElementById('m-advance').value) || 0,
-        paymentReceived: document.getElementById('m-payment-received').checked,
+        paymentReceived,
         expenses: modalExpenses.map(x => ({ ...x }))
       };
 

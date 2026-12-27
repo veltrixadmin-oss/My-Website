@@ -7,6 +7,8 @@
   <script src="js/core/config.js" defer></script>
   <script src="js/core/utils.js" defer></script>
   <script src="js/core/supabase.js" defer></script>
+  <script src="js/core/auth.js" defer></script>
+  <script src="js/core/sync-queue.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Group — Trip Logs</title>
@@ -524,7 +526,7 @@
         <i data-lucide="plus" style="width:16px;height:16px;"></i>
         Create Trip
       </button>
-      <button class="btn-outline" id="export-csv-btn" type="button">
+      <button class="btn-outline" id="export-csv-btn" type="button" data-admin-only>
         <i data-lucide="download" style="width:16px;height:16px;"></i>
         Export CSV
       </button>
@@ -701,6 +703,44 @@
 
     const STORAGE_KEY = 'veltrix-trip-logs';
     const EDIT_LOCK_DAYS = 39; // 1.3 months ≈ 39 days
+
+    // Helper: save via offline sync queue if loaded, else directly via cloudSave
+    async function saveCloudRecord(table, payload) {
+      if (typeof queueCloudSave === 'function') {
+        await queueCloudSave(table, payload);
+      } else if (typeof cloudSave === 'function') {
+        await cloudSave(table, payload);
+      }
+    }
+
+    // Auto-Sync Trip Expenses & Advance Payment to `expenses` & `ledger` tables
+    async function syncTripToLedgerAndExpenses(trip) {
+      // 1. Sync every expense item from the trip into the `expenses` table
+      const expList = Array.isArray(trip.expenses) ? trip.expenses : [];
+      for (let i = 0; i < expList.length; i++) {
+        const e = expList[i];
+        await saveCloudRecord('expenses', {
+          id: `${trip.id}-EXP-${i}`, // Deterministic ID prevents duplicates on re-save
+          date: trip.date,
+          plate: trip.plate,
+          category: e.category,
+          amount: Number(e.amount) || 0,
+          note: `Auto-synced from Trip ${trip.challanNo || trip.id}`
+        });
+      }
+
+      // 2. Sync advance payment into the `ledger` table
+      if (Number(trip.advancePayment) > 0) {
+        await saveCloudRecord('ledger', {
+          id: `${trip.id}-ADV`,
+          date: trip.date,
+          party: trip.client,
+          type: 'credit',
+          amount: Number(trip.advancePayment),
+          note: `Advance for Challan ${trip.challanNo || trip.id} (${trip.plate})`
+        });
+      }
+    }
 
     // Convert Supabase snake_case row to UI camelCase object
     function fromCloudTrip(t) {
@@ -1195,9 +1235,7 @@
       t.totalReceivedFare = t.ratePerTon * t.receivedQty;
       saveTrips(trips);
       renderTrips();
-      if (typeof cloudSave === 'function') {
-        await cloudSave('trips', toCloudTrip(t));
-      }
+      await saveCloudRecord('trips', toCloudTrip(t));
     };
 
     // Mark Trip Complete button inside modal
@@ -1216,7 +1254,7 @@
     document.getElementById('close-modal-btn').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
-    // Save Create or Edit Trip (Supabase synced)
+    // Save Create or Edit Trip (Supabase synced + Auto-Sync to Expenses & Ledger)
     document.getElementById('create-trip-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('edit-trip-id').value;
@@ -1274,9 +1312,11 @@
       modal.classList.remove('open');
       renderTrips();
 
-      if (typeof cloudSave === 'function') {
-        await cloudSave('trips', toCloudTrip(tripData));
-      }
+      // Save trip to Supabase (or queue offline)
+      await saveCloudRecord('trips', toCloudTrip(tripData));
+
+      // Auto-sync trip expenses & advance payment to `expenses` and `ledger` tables
+      await syncTripToLedgerAndExpenses(tripData);
     });
 
     // Export CSV

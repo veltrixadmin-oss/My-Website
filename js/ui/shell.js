@@ -1,3 +1,7 @@
+/* ==========================================================================
+   Veltrix Group Fleet Portal — Shared UI Shell, Drawer & Live Expiry Alerts
+   ========================================================================== */
+
 (function () {
   // Keep default Veltrix Light Navy look (clear any previously saved theme/mode)
   localStorage.removeItem('veltrix-mode');
@@ -7,6 +11,53 @@
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', '#0B193C');
+
+  // Read Fleet Document Expiry Alerts (<= 30 days)
+  function getExpiryAlerts() {
+    let fleet = [];
+    try {
+      fleet = JSON.parse(localStorage.getItem('veltrix-fleet') || '[]');
+    } catch {
+      fleet = [];
+    }
+
+    const today = new Date();
+    const fields = [
+      ['insuranceExpiry', 'Insurance'],
+      ['fitnessExpiry', 'Fitness'],
+      ['permitExpiry', 'Permit'],
+      ['pucExpiry', 'PUC'],
+      ['roadTaxExpiry', 'Road Tax']
+    ];
+
+    const alerts = [];
+    fleet.forEach((truck) => {
+      fields.forEach(([key, label]) => {
+        if (!truck[key]) return;
+        const daysLeft = Math.ceil((new Date(truck[key]) - today) / 86400000);
+        if (daysLeft <= 30) {
+          alerts.push({
+            plate: truck.plate || 'TRUCK',
+            label,
+            daysLeft,
+            urgent: daysLeft <= 7
+          });
+        }
+      });
+    });
+
+    return alerts.sort((a, b) => a.daysLeft - b.daysLeft);
+  }
+
+  // Count pending offline sync items (from js/core/sync-queue.js)
+  function getPendingSyncCount() {
+    try {
+      const q = JSON.parse(localStorage.getItem('veltrix-sync-queue') || '[]');
+      return Array.isArray(q) ? q.length : 0;
+    } catch {
+      return 0;
+    }
+  }
 
   // Inject stylish drawer CSS
   function injectDrawerStyles() {
@@ -177,8 +228,12 @@
     if (signOutLink) {
       signOutLink.addEventListener('click', (e) => {
         e.preventDefault();
-        localStorage.removeItem('veltrix-user-session');
-        window.location.href = 'login.html';
+        if (typeof cloudSignOut === 'function') {
+          cloudSignOut();
+        } else {
+          localStorage.removeItem('veltrix-user-session');
+          window.location.href = 'login.html';
+        }
       });
     }
 
@@ -187,7 +242,7 @@
     }
   }
 
-  // Stylish Notification Panel (Replaces browser alert on Bell icon)
+  // Stylish Notification Panel with Live Expiry Alerts & Offline Sync Status
   function injectNotificationPanel() {
     if (document.getElementById('vt-notif-style')) return;
     const style = document.createElement('style');
@@ -199,7 +254,8 @@
       }
       .vt-notif-backdrop.open { display: block; }
       .vt-notif-panel {
-        position: fixed; top: 62px; right: 12px; width: calc(100% - 24px); max-width: 330px;
+        position: fixed; top: 62px; right: 12px; width: calc(100% - 24px); max-width: 340px;
+        max-height: 75vh; overflow-y: auto;
         background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3px solid #0B193C;
         border-radius: 14px; box-shadow: 0 14px 36px rgba(11, 25, 60, 0.18);
         padding: 12px; z-index: 810; font-family: 'Inter', system-ui, sans-serif;
@@ -216,6 +272,7 @@
         font-size: 0.62rem; font-weight: 700; background: #FEF2F2; color: #DC2626;
         padding: 2px 7px; border-radius: 999px;
       }
+      .vt-notif-badge.ok { background: #F0FDF4; color: #16A34A; }
       .vt-notif-item {
         display: flex; gap: 10px; align-items: flex-start; padding: 9px;
         border-radius: 10px; background: #F8FAFC; border: 1px solid #EEF2F6; margin-bottom: 6px;
@@ -223,6 +280,7 @@
       .vt-notif-dot {
         width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; margin-top: 5px; flex-shrink: 0;
       }
+      .vt-notif-dot.red { background: #DC2626; }
       .vt-notif-dot.green { background: #16A34A; }
       .vt-notif-msg { font-size: 0.78rem; font-weight: 700; color: #0F172A; line-height: 1.3; }
       .vt-notif-sub { font-size: 0.66rem; color: #64748B; margin-top: 2px; }
@@ -234,29 +292,59 @@
     `;
     document.head.appendChild(style);
 
+    const alerts = getExpiryAlerts();
+    const pendingSync = getPendingSyncCount();
+    const totalAlerts = alerts.length + (pendingSync > 0 ? 1 : 0);
+
+    // Update topbar bell red dot dynamically
+    document.querySelectorAll('.notif-dot').forEach((dot) => {
+      dot.style.display = totalAlerts > 0 ? 'block' : 'none';
+    });
+
     const backdrop = document.createElement('div');
     backdrop.className = 'vt-notif-backdrop';
     const panel = document.createElement('div');
     panel.className = 'vt-notif-panel';
+
+    const alertsHtml = alerts.map((a) => `
+      <div class="vt-notif-item">
+        <span class="vt-notif-dot ${a.urgent ? 'red' : ''}"></span>
+        <div>
+          <div class="vt-notif-msg">${a.plate} — ${a.label}</div>
+          <div class="vt-notif-sub">${a.daysLeft <= 0 ? 'Expired! Renew immediately.' : `Expires in ${a.daysLeft} day(s)`}</div>
+        </div>
+      </div>
+    `).join('');
+
+    const syncHtml = pendingSync > 0
+      ? `
+        <div class="vt-notif-item">
+          <span class="vt-notif-dot"></span>
+          <div>
+            <div class="vt-notif-msg">${pendingSync} offline update(s) queued</div>
+            <div class="vt-notif-sub">Will sync to Supabase automatically when online.</div>
+          </div>
+        </div>
+      `
+      : `
+        <div class="vt-notif-item">
+          <span class="vt-notif-dot green"></span>
+          <div>
+            <div class="vt-notif-msg">All fleet &amp; ledger entries synced.</div>
+            <div class="vt-notif-sub">Cloud Sync Active</div>
+          </div>
+        </div>
+      `;
+
     panel.innerHTML = `
       <div class="vt-notif-head">
         <span class="vt-notif-title">Notifications</span>
-        <span class="vt-notif-badge">1 New</span>
+        <span class="vt-notif-badge ${totalAlerts === 0 ? 'ok' : ''}">
+          ${totalAlerts > 0 ? `${totalAlerts} Alert${totalAlerts > 1 ? 's' : ''}` : 'All Clear'}
+        </span>
       </div>
-      <div class="vt-notif-item">
-        <span class="vt-notif-dot"></span>
-        <div>
-          <div class="vt-notif-msg">Pending dispatch logs ready for audit.</div>
-          <div class="vt-notif-sub">Veltrix Operations &bull; Just now</div>
-        </div>
-      </div>
-      <div class="vt-notif-item">
-        <span class="vt-notif-dot green"></span>
-        <div>
-          <div class="vt-notif-msg">All fleet &amp; ledger entries synced.</div>
-          <div class="vt-notif-sub">Cloud Sync Active</div>
-        </div>
-      </div>
+      ${alertsHtml}
+      ${syncHtml}
       <button type="button" class="vt-notif-close" id="vt-notif-ok">Got it</button>
     `;
     document.body.appendChild(backdrop);

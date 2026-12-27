@@ -1,3 +1,25 @@
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(clients.claim()));
-self.addEventListener('fetch', (event) => event.respondWith(fetch(event.request)));
+const CACHE_NAME = 'veltrix-v2';
+const ASSETS = [
+  '/',
+  '/index.html',
+  '/login.html',
+  '/trips.html',
+  '/expenses.html',
+  '/ledger.html',
+  '/fleet.html',
+  '/tracking.html',
+  '/about.html',
+  '/contact.html',
+  '/manifest.json',
+  '/css/tokens.css',
+  '/css/base.css',
+  '/css/layout.css',
+  '/css/components.css',
+  '/js/core/config.js',
+  '/js/core/utils.js',
+  '/js/core/supabase.js',
+  '/js/ui/shell.js',
+  '/js/ui/profile.js',
+  '/assets/icons/veltrix-192.png',
+  '/assets/icons/veltrix-512.png'
+];

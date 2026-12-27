@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Veltrix Group Fleet Portal — Page Layout & Topbar
+   ========================================================================== */
+
+.vt-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.vt-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  height: 60px;
+  background: var(--vt-surface);
+  border-bottom: 1px solid var(--vt-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.vt-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.vt-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.vt-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.vt-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.vt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vt-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,116 @@
+/* ==========================================================================
+   Veltrix Group Fleet Portal — Reusable Components
+   ========================================================================== */
+
+/* Cards */
+.vt-card {
+  background: var(--vt-surface);
+  border: 1px solid var(--vt-border);
+  border-radius: var(--vt-radius-lg);
+  padding: 16px;
+  box-shadow: var(--vt-shadow-sm);
+}
+
+/* Buttons */
+.vt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--vt-radius-md);
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vt-btn-primary {
+  background: var(--vt-navy);
+  color: var(--vt-text-inverse);
+}
+.vt-btn-primary:hover {
+  background: var(--vt-navy-dark);
+  transform: translateY(-1px);
+}
+
+.vt-btn-outline {
+  background: var(--vt-surface);
+  color: var(--vt-navy);
+  border-color: var(--vt-border);
+}
+.vt-btn-outline:hover {
+  background: var(--vt-surface-muted);
+}
+
+.vt-btn-danger {
+  background: var(--vt-danger-bg);
+  color: var(--vt-danger);
+  border-color: var(--vt-danger-border);
+}
+
+/* Badges */
+.vt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.vt-badge-success { background: var(--vt-success-bg); color: var(--vt-success); }
+.vt-badge-warning { background: var(--vt-warning-bg); color: var(--vt-warning); }
+.vt-badge-danger  { background: var(--vt-danger-bg);  color: var(--vt-danger); }
+
+/* Responsive Tables */
+.vt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--vt-border);
+  border-radius: var(--vt-radius-md);
+  background: var(--vt-surface);
+}
+
+.vt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.vt-table th,
+.vt-table td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--vt-border-subtle);
+  white-space: nowrap;
+}
+.vt-table th {
+  background: var(--vt-bg);
+  color: var(--vt-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.vt-table tbody tr:hover {
+  background: var(--vt-bg);
+}
+
+/* Form Inputs */
+.vt-input,
+.vt-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--vt-radius-md);
+  border: 1px solid var(--vt-border);
+  background: var(--vt-surface);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.vt-input:focus,
+.vt-select:focus {
+  border-color: var(--vt-navy);
+  box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.08);
+}

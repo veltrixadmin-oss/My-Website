@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Veltrix Group Fleet Portal — Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Brand Colors */
+  --vt-navy: #0B193C;
+  --vt-navy-dark: #071026;
+  --vt-navy-soft: #1E3A8A;
+
+  /* Backgrounds & Surfaces */
+  --vt-bg: #F8FAFC;
+  --vt-surface: #FFFFFF;
+  --vt-surface-muted: #F1F5F9;
+
+  /* Borders */
+  --vt-border: #E2E8F0;
+  --vt-border-subtle: #EEF2F6;
+
+  /* Typography Colors */
+  --vt-text: #0F172A;
+  --vt-text-muted: #64748B;
+  --vt-text-inverse: #FFFFFF;
+
+  /* Status & Accents */
+  --vt-success: #16A34A;
+  --vt-success-bg: #F0FDF4;
+  --vt-warning: #F59E0B;
+  --vt-warning-bg: #FFFBEB;
+  --vt-danger: #DC2626;
+  --vt-danger-bg: #FEF2F2;
+  --vt-danger-border: #FECACA;
+
+  /* Typography */
+  --vt-font: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --vt-radius-sm: 8px;
+  --vt-radius-md: 10px;
+  --vt-radius-lg: 14px;
+  --vt-radius-xl: 20px;
+
+  /* Shadows */
+  --vt-shadow-sm: 0 4px 12px rgba(11, 25, 60, 0.08);
+  --vt-shadow-md: 0 14px 36px rgba(11, 25, 60, 0.16);
+}

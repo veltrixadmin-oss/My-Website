@@ -402,8 +402,15 @@
       letter-spacing: 0.05em; margin: 0 0 6px;
     }
     .exp-add-row { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 6px; margin-bottom: 6px; }
-    .pay-add-row { display: grid; grid-template-columns: 1.05fr 0.9fr 1fr auto; gap: 5px; margin-bottom: 6px; }
-    .exp-add-row select, .exp-add-row input, .exp-other-input, .pay-add-row input {
+    .pay-add-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+    .pay-top-row, .pay-bottom-row { display: grid; gap: 6px; }
+    .pay-top-row { grid-template-columns: 1fr 1fr; }
+    .pay-bottom-row { grid-template-columns: 1fr auto; }
+    .pay-top-row input, .pay-bottom-row input {
+      padding: 5px 8px; height: 32px; border: 1px solid var(--border); border-radius: 6px;
+      font: inherit; font-size: 0.74rem; color: var(--navy); width: 100%;
+    }
+    .exp-add-row select, .exp-add-row input, .exp-other-input {
       padding: 5px 7px; height: 32px; border: 1px solid var(--border); border-radius: 6px;
       font: inherit; font-size: 0.74rem; color: var(--navy);
     }
@@ -764,10 +771,14 @@
         <div class="expense-builder" id="payment-builder-wrap">
           <div class="expense-builder-title">Payment Installments (Part-Payments)</div>
           <div class="pay-add-row">
-            <input type="date" id="pay-date">
-            <input type="number" id="pay-amt" placeholder="₹ Amount" min="1" step="any">
-            <input type="text" id="pay-note" placeholder="Mode / Note">
-            <button type="button" class="btn-add-exp" id="add-pay-btn">+ Add</button>
+            <div class="pay-top-row">
+              <input type="date" id="pay-date">
+              <input type="number" id="pay-amt" placeholder="₹ Amount" min="1" step="any">
+            </div>
+            <div class="pay-bottom-row">
+              <input type="text" id="pay-note" placeholder="Mode / Note">
+              <button type="button" class="btn-add-exp" id="add-pay-btn">+ Add</button>
+            </div>
           </div>
           <div class="exp-list-modal" id="modal-pay-list"></div>
         </div>

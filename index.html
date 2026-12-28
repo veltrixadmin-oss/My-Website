@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/ui/dialogs.js" defer></script>
   <script src="js/ui/shell.js" defer></script>
   <script src="js/ui/profile.js" defer></script>
 
@@ -495,7 +496,7 @@
       </div>
     </section>
 
-    <!-- Clickable Outstanding Fleet Collection Banner -->
+    <!-- Clickable Outstanding Fleet Collection Banner (All Months) -->
     <button class="pending-banner" type="button" onclick="openPendingModal()">
       <div class="pending-left">
         <div class="pending-icon-box">
@@ -503,7 +504,7 @@
         </div>
         <div>
           <div class="pending-title">Outstanding Fleet Collection</div>
-          <div class="pending-sub" id="pending-sub">Tap to audit 0 pending dispatch logs</div>
+          <div class="pending-sub" id="pending-sub">Tap to audit 0 pending dispatch logs (All Months)</div>
         </div>
       </div>
       <div class="pending-amount" id="pending-total">₹0</div>
@@ -555,7 +556,7 @@
   <div class="modal-backdrop" id="pending-modal">
     <div class="modal">
       <div class="modal-header">
-        <h2 class="modal-title">Payment Pending Trip List</h2>
+        <h2 class="modal-title">Payment Pending Trip List (All Months)</h2>
         <button class="icon-btn" id="close-pending-btn" type="button"><i data-lucide="x"></i></button>
       </div>
       <div id="pending-trip-list"></div>
@@ -719,7 +720,9 @@
       const totalRevenue = list.reduce((sum, t) => sum + t.fare, 0);
       const totalNetProfit = list.reduce((sum, t) => sum + t.netProfit, 0);
       const ongoingCount = list.filter(t => t.status === 'ongoing' || t.status === 'on-trip').length;
-      const pendingTrips = list.filter(t => t.pending > 0);
+
+      // Outstanding Collection always totals pending amounts across ALL months
+      const pendingTrips = trips.filter(t => t.pending > 0);
       const totalPending = pendingTrips.reduce((sum, t) => sum + t.pending, 0);
       const operationalTrucks = fleet.filter(f => f.status !== 'maintenance').length;
 
@@ -734,7 +737,7 @@
         : 'SUM OF TRIP NET PROFIT';
 
       document.getElementById('pending-total').textContent = inr(totalPending);
-      document.getElementById('pending-sub').textContent = `TAP TO AUDIT ${pendingTrips.length} PENDING DISPATCH LOG${pendingTrips.length === 1 ? '' : 'S'}`;
+      document.getElementById('pending-sub').textContent = `TAP TO AUDIT ${pendingTrips.length} PENDING DISPATCH LOG${pendingTrips.length === 1 ? '' : 'S'} (ALL MONTHS)`;
 
       renderChart();
       renderFeed(list);
@@ -1051,13 +1054,13 @@
       URL.revokeObjectURL(url);
     }
 
-    // Pending Collection Modal
+    // Pending Collection Modal (All Months)
     const pendingModal = document.getElementById('pending-modal');
     function openPendingModal() {
-      const list = getFilteredTrips().filter(t => t.pending > 0);
+      const list = trips.filter(t => t.pending > 0);
       const container = document.getElementById('pending-trip-list');
       if (list.length === 0) {
-        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;font-weight:600;">No payment-pending trips for this period.</div>`;
+        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;font-weight:600;">No payment-pending trips across any month.</div>`;
       } else {
         container.innerHTML = list.map(t => `
           <div class="pending-trip-item">

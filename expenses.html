@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/ui/dialogs.js" defer></script>
   <script src="js/ui/shell.js" defer></script>
   <script src="js/ui/profile.js" defer></script>
 
@@ -343,16 +344,12 @@
     .form-group textarea { resize: vertical; min-height: 62px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
-    /* Stylish Date / Calendar Input */
+    /* Stylish Date / Calendar Input (no extra left icon) */
     .date-field-wrap {
       position: relative; display: flex; align-items: center;
     }
-    .date-field-wrap i {
-      position: absolute; left: 9px; width: 14px; height: 14px;
-      color: var(--moroccan-blue); pointer-events: none; z-index: 2;
-    }
     input[type="date"] {
-      width: 100%; height: 34px; padding: 6px 8px 6px 30px !important;
+      width: 100%; height: 34px; padding: 6px 10px !important;
       background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
       border: 1.5px solid #CBD5E1; border-radius: 10px !important;
       font-weight: 800; font-size: 0.74rem; color: var(--navy);
@@ -729,7 +726,6 @@
           <div class="form-group">
             <label>Date</label>
             <div class="date-field-wrap">
-              <i data-lucide="calendar-days"></i>
               <input type="date" id="s-date" required>
             </div>
           </div>
@@ -812,7 +808,6 @@
           <div class="form-group">
             <label>Date</label>
             <div class="date-field-wrap">
-              <i data-lucide="calendar-days"></i>
               <input type="date" id="e-date" required>
             </div>
           </div>
@@ -1483,7 +1478,13 @@
       const bank = banks.find(b => b.id === bankId);
       if (!bank) return;
       if (!(await verifyDeletePin(`delete linked account "${bank.name}"`))) return;
-      if (!confirm(`Delete linked account "${bank.name} (${bank.accountNo || bank.last4})"?`)) return;
+      const ok = await vtConfirm({
+  title: 'Delete Linked Bank?',
+  message: `Remove <strong>${bank.name} (${bank.accountNo || bank.last4})</strong>?`,
+  confirmText: 'Delete',
+  variant: 'danger'
+});
+if (!ok) return;
 
       banks = banks.filter(b => b.id !== bankId);
       saveJson(BANKS_KEY, banks);
@@ -1775,7 +1776,13 @@
       const entry = entries.find(item => item.id === entryId);
       if (!entry) return;
       if (!(await verifyDeletePin(`delete "${entry.desc}" (${inr(entry.amount)})`))) return;
-      if (!confirm(`Delete "${entry.desc}" (${inr(entry.amount)})?`)) return;
+      const ok = await vtConfirm({
+  title: 'Delete Entry?',
+  message: `Delete <strong>"${entry.desc}"</strong> (${inr(entry.amount)})?`,
+  confirmText: 'Delete',
+  variant: 'danger'
+});
+if (!ok) return;
 
       if ((entry.paidBy || 'Company') === 'Company' && entry.bankId) {
         await adjustBankBalance(entry.bankId, entry.type === 'income' ? 'expense' : 'income', entry.amount);

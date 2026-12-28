@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0B193C">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/config.js" defer></script>
-<script src="js/core/utils.js" defer></script>
-<script src="js/core/supabase.js" defer></script>
+  <script src="js/core/utils.js" defer></script>
+  <script src="js/core/supabase.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Group — Financial Ledger</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="js/ui/shell.js" defer></script>
-<script src="js/ui/profile.js" defer></script>
+  <script src="js/ui/profile.js" defer></script>
 
   <style>
     :root {
@@ -28,15 +28,17 @@
       --green-btn: #1B9E3E;
       --green-bg: #ECFDF5;
       --green-border: #D1FAE5;
+      --orange: #F97316;
       --red: #EF4444;
       --red-btn: #DC3545;
       --red-bg: #FEF2F2;
       --red-border: #FEE2E2;
+      --moroccan-blue: #19529A;
       --text-main: #0F172A;
       --text-muted: #64748B;
       --text-light: #94A3B8;
       --border: #E2E8F0;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
 
@@ -47,179 +49,130 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      padding-bottom: 88px;
+      padding-bottom: 68px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header */
+    /* Top Header (Matches trips.html) */
     .topbar {
       position: sticky; top: 0; z-index: 100;
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
     .icon-btn {
-      background: transparent; border: none; padding: 6px; cursor: pointer;
+      background: transparent; border: none; padding: 5px; cursor: pointer;
       color: var(--navy); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     }
     .icon-btn:hover { background: var(--surface-muted); }
     .brand-lockup { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; }
-    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
-    .brand-sub { font-size: 0.65rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 2px; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.58rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
     .notif-wrap { position: relative; }
     .notif-dot {
-      position: absolute; top: 5px; right: 6px; width: 7px; height: 7px;
+      position: absolute; top: 4px; right: 5px; width: 6px; height: 6px;
       background: var(--red); border-radius: 50%; border: 1.5px solid #fff;
     }
     .avatar-btn {
-      width: 34px; height: 34px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
+      width: 28px; height: 28px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
       border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
 
     /* Profile Dropdown */
     .profile-wrap { position: relative; }
     .profile-dropdown {
-      display: none; position: absolute; top: 44px; right: 0; width: 210px;
+      display: none; position: absolute; top: 38px; right: 0; width: 200px;
       background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 6px; z-index: 250;
     }
     .profile-dropdown.open { display: block; }
-    .profile-header { padding: 8px 10px 10px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
-    .profile-name { font-size: 0.85rem; font-weight: 800; color: #0B193C; }
-    .profile-email { font-size: 0.7rem; font-weight: 500; color: #64748B; margin-top: 2px; word-break: break-all; }
+    .profile-header { padding: 7px 9px 9px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+    .profile-name { font-size: 0.8rem; font-weight: 800; color: #0B193C; }
+    .profile-email { font-size: 0.66rem; font-weight: 500; color: #64748B; margin-top: 2px; word-break: break-all; }
     .pm-item {
-      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px;
-      text-decoration: none; font-size: 0.82rem; font-weight: 600; color: #0B193C;
+      display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 6px;
+      text-decoration: none; font-size: 0.78rem; font-weight: 600; color: #0B193C;
     }
     .pm-item:hover { background: #F1F5F9; }
     .pm-auth.signed-in { color: #DC2626; }
 
-    /* Main Container */
+    /* Ultra-Compact Main Container */
     .container {
-      max-width: 560px; margin: 0 auto; padding: 18px 14px;
-      display: flex; flex-direction: column; gap: 16px;
+      max-width: 560px; margin: 0 auto; padding: 10px 10px;
+      display: flex; flex-direction: column; gap: 7px;
     }
-    @media (min-width: 768px) { .container { max-width: 860px; } }
+    @media (min-width: 768px) { .container { max-width: 820px; } }
 
-    .page-title { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.02em; }
+    .page-title { font-size: 1.24rem; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.02em; }
     .page-subtitle {
-      font-size: 0.72rem; font-weight: 700; color: var(--text-light);
-      letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 0 0;
+      font-size: 0.6rem; font-weight: 700; color: var(--text-light);
+      letter-spacing: 0.08em; text-transform: uppercase; margin: 1px 0 0;
     }
 
-    /* Bank Accounts Section */
+    /* Compact Bank Accounts Card */
     .bank-card {
       position: relative;
       background: var(--surface);
       color: var(--navy);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--navy);
-      border-radius: 12px;
-      padding: 16px;
+      border-top: 2.5px solid var(--navy);
+      border-radius: 8px;
+      padding: 9px 11px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
     }
     .pin-corner-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--surface-muted);
-      color: var(--navy);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      position: absolute; top: 7px; right: 7px; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--surface-muted); color: var(--navy);
+      border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .pin-corner-btn:hover { background: #E2E8F0; }
     .bank-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-right: 36px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; flex-wrap: wrap; padding-right: 30px;
     }
     .bank-card-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
+      font-size: 0.56rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
     }
-    .bank-total {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 2px;
-      color: var(--navy);
-    }
-    .bank-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bank-total { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; color: var(--navy); }
+    .bank-actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .btn-ghost {
-      background: var(--surface-muted);
-      color: var(--navy);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
+      background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
     }
     .btn-ghost:hover { background: #E2E8F0; }
-    .bank-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .bank-list { display: grid; grid-template-columns: 1fr; gap: 5px; }
     @media (min-width: 560px) { .bank-list { grid-template-columns: repeat(2, 1fr); } }
     .bank-item {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .bank-item-info { min-width: 0; }
-    .bank-item-name { font-size: 0.82rem; font-weight: 700; color: var(--navy); }
+    .bank-item-name { font-size: 0.72rem; font-weight: 700; color: var(--navy); }
     .bank-item-ac {
-      font-size: 0.69rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      word-break: break-all;
+      font-size: 0.6rem; color: var(--text-muted); margin-top: 1px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all;
     }
-    .bank-item-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .bank-item-bal { font-size: 0.92rem; font-weight: 800; color: var(--green); white-space: nowrap; }
+    .bank-item-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .bank-item-bal { font-size: 0.78rem; font-weight: 800; color: var(--green); white-space: nowrap; }
     .row-icon-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 5px;
-      cursor: pointer;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 3px;
+      cursor: pointer; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center;
     }
     .row-icon-btn:hover { background: #E2E8F0; color: var(--navy); }
     .row-icon-btn.del:hover { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
 
-    /* Action Buttons Row */
-    .actions-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+    /* Compact Action Buttons Row */
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
     .btn-action {
-      border: none; border-radius: 6px; padding: 11px 12px; font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 0.05em; text-transform: uppercase; display: inline-flex; align-items: center;
-      justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-sm);
+      border: none; border-radius: 6px; padding: 6px 10px; height: 32px;
+      font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-sm);
     }
     .btn-income { background: var(--green-btn); color: #FFFFFF; }
     .btn-income:hover { opacity: 0.92; }
@@ -227,160 +180,241 @@
     .btn-expense:hover { opacity: 0.92; }
     .btn-navy { background: var(--navy); color: #FFFFFF; }
     .btn-navy:hover { background: var(--navy-dark); }
-    .btn-export { background: var(--surface); color: var(--navy); border: 1px solid var(--border); padding: 11px 16px; }
+    .btn-export { background: var(--surface); color: var(--navy); border: 1px solid var(--border); padding: 0 11px; }
     .btn-export:hover { background: var(--surface-muted); }
 
-    /* 3-Card KPI Row */
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    /* Compact 3-Card KPI Row */
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .kpi-card {
-      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 10px;
-      padding: 12px 10px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 7px;
+      padding: 7px 9px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
     }
-    .kpi-card.highlight { border: 2px solid var(--navy); box-shadow: var(--shadow-md); }
-    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+    .kpi-card.highlight { border: 1.5px solid var(--navy); }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .kpi-label {
-      font-size: 0.6rem; font-weight: 700; color: var(--text-muted);
-      letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.25;
+      font-size: 0.54rem; font-weight: 700; color: var(--text-muted);
+      letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.2;
     }
-    .kpi-icon { width: 15px; height: 15px; flex-shrink: 0; }
-    .kpi-value { font-size: 1.12rem; font-weight: 800; margin-top: 8px; letter-spacing: -0.02em; }
-    @media (min-width: 480px) { .kpi-value { font-size: 1.3rem; } .kpi-card { padding: 14px; } }
+    .kpi-icon { width: 13px; height: 13px; flex-shrink: 0; }
+    .kpi-value { font-size: 1rem; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
     .val-green { color: var(--green); }
     .val-red { color: var(--red); }
     .val-navy { color: var(--navy); }
 
-    /* Consolidated Ledger Header + Month Filter + Search */
-    .ledger-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    /* Consolidated Ledger Toolbar */
+    .ledger-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px;
+    }
     .ledger-heading {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 800;
       color: var(--navy); letter-spacing: 0.06em; text-transform: uppercase;
     }
     .ledger-controls {
-      display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 240px; flex-wrap: wrap;
-    }
-    .month-select-wrap {
-      display: inline-flex; align-items: center; gap: 5px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; height: 34px;
-      box-shadow: var(--shadow-sm);
-    }
-    .month-select-wrap i { width: 13px; height: 13px; color: var(--navy); flex-shrink: 0; }
-    select#month-filter {
-      border: none; outline: none; background: transparent; font: inherit;
-      font-size: 0.7rem; font-weight: 700; color: var(--navy);
-      text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
-      min-width: 106px; max-width: 145px; height: 30px;
-    }
-    .search-box {
-      display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 6px; padding: 0 10px; flex: 1; min-width: 165px; max-width: 240px; height: 34px;
-    }
-    .search-box i { color: var(--text-light); width: 15px; height: 15px; flex-shrink: 0; }
-    .search-box input {
-      border: none; outline: none; width: 100%; padding: 6px 8px;
-      font: inherit; font-size: 0.78rem; color: var(--navy); background: transparent;
+      display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 230px; flex-wrap: wrap;
     }
 
-    /* Ledger Table Card */
+    /* Custom Stylish Month Dropdown (Matches trips.html) */
+    .month-dropdown { position: relative; display: inline-block; }
+    .month-trigger {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1.5px solid #CBD5E1; border-radius: 999px; padding: 0 10px 0 9px; height: 29px;
+      font: inherit; font-size: 0.64rem; font-weight: 800; color: var(--navy);
+      text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
+      box-shadow: 0 2px 5px rgba(11, 25, 60, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .month-trigger:hover { border-color: var(--navy); transform: translateY(-1px); }
+    .month-dropdown.open .month-trigger {
+      border-color: var(--navy); box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.12);
+    }
+    .month-trigger .chevron { transition: transform 0.2s ease; }
+    .month-dropdown.open .month-trigger .chevron { transform: rotate(180deg); }
+    .month-menu {
+      display: none; position: absolute; top: calc(100% + 5px); right: 0;
+      min-width: 165px; max-height: 220px; overflow-y: auto;
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 4px; box-shadow: 0 12px 28px rgba(11, 25, 60, 0.16); z-index: 260;
+      animation: vtDropIn 0.14s ease-out;
+    }
+    .month-dropdown.open .month-menu { display: flex; flex-direction: column; gap: 2px; }
+    @keyframes vtDropIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .month-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; border: none; background: transparent; padding: 5px 8px; border-radius: 6px;
+      font: inherit; font-size: 0.66rem; font-weight: 700; color: var(--navy);
+      text-transform: uppercase; letter-spacing: 0.04em; text-align: left; cursor: pointer;
+    }
+    .month-option:hover { background: #F1F5F9; }
+    .month-option.active { background: var(--navy); color: #FFFFFF; }
+    .month-option .check-ic { width: 12px; height: 12px; opacity: 0; }
+    .month-option.active .check-ic { opacity: 1; }
+
+    .search-box {
+      display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 0 9px; flex: 1; min-width: 150px; max-width: 220px; height: 29px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-box i { color: var(--text-light); width: 13px; height: 13px; flex-shrink: 0; }
+    .search-box input {
+      border: none; outline: none; width: 100%; padding: 3px 6px;
+      font: inherit; font-size: 0.68rem; font-weight: 600; color: var(--navy); background: transparent;
+    }
+
+    /* Compact Stylish Ledger Table */
     .table-card {
-      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 10px;
-      box-shadow: var(--shadow-sm); overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-top: 2.5px solid var(--navy);
+      border-radius: 8px; box-shadow: var(--shadow-sm); overflow: hidden;
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    table { width: 100%; border-collapse: collapse; min-width: 690px; }
     thead th {
-      background: #F8FAFC; color: var(--text-muted); font-size: 0.65rem; font-weight: 700;
+      background: #F1F5F9; color: var(--navy); font-size: 0.54rem; font-weight: 800;
       letter-spacing: 0.05em; text-transform: uppercase; text-align: left;
-      padding: 12px 10px; border-bottom: 1px solid var(--border);
+      padding: 7px 7px; border-bottom: 1px solid var(--border); white-space: nowrap;
     }
     thead th.right, tbody td.right { text-align: right; }
     thead th.center, tbody td.center { text-align: center; }
-    tbody td { padding: 14px 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; font-size: 0.78rem; }
-    tbody tr:last-child td { border-bottom: none; }
-    .cell-date { font-weight: 700; color: var(--navy); font-size: 0.72rem; line-height: 1.3; white-space: nowrap; }
-    .cell-vehicle { font-weight: 800; color: var(--navy); font-size: 0.75rem; line-height: 1.3; }
-    .trip-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-    .cell-tripid {
-      display: inline-block; font-size: 0.62rem; font-weight: 700; color: var(--text-muted);
-      background: var(--surface-muted); padding: 2px 6px; border-radius: 4px;
+    tbody tr { transition: background 0.12s ease; }
+    tbody tr:nth-child(even) { background: #FAFBFD; }
+    tbody tr:hover { background: #F1F5F9; }
+    tbody td {
+      padding: 5px 7px; border-bottom: 1px solid #EEF2F6; vertical-align: middle; font-size: 0.68rem;
     }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .cell-date { font-weight: 700; color: var(--navy); font-size: 0.64rem; white-space: nowrap; }
+    .trip-badges { display: flex; flex-wrap: wrap; gap: 3px; }
+    .cell-tripid {
+      display: inline-block; font-size: 0.56rem; font-weight: 800; color: var(--moroccan-blue);
+      background: #EFF6FF; border: 1px solid #BFDBFE; padding: 1.5px 6px; border-radius: 999px; white-space: nowrap;
+    }
+    .cell-tripid.na { color: var(--text-light); background: var(--surface-muted); border-color: var(--border); }
+
+    .cell-vehicle { font-weight: 800; color: var(--navy); font-size: 0.66rem; line-height: 1.2; }
     .source-tag {
-      display: inline-block; font-size: 0.56rem; font-weight: 700; color: var(--navy);
-      background: #E2E8F0; padding: 1px 5px; border-radius: 3px; margin-left: 4px;
-      text-transform: uppercase; vertical-align: middle;
+      display: inline-block; font-size: 0.46rem; font-weight: 800; color: var(--navy);
+      background: #E2E8F0; padding: 1px 4px; border-radius: 3px; margin-left: 3px; text-transform: uppercase;
     }
     .source-tag.sms { background: #DBEAFE; color: #1D4ED8; }
     .paidby-tag {
-      display: inline-block; font-size: 0.58rem; font-weight: 800; padding: 2px 6px;
-      border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 3px;
+      display: inline-block; font-size: 0.48rem; font-weight: 800; padding: 1px 5px;
+      border-radius: 3px; text-transform: uppercase; letter-spacing: 0.02em; margin-top: 2px;
     }
-    .paidby-tag.company { background: #F1F5F9; color: #334155; }
+    .paidby-tag.company { background: #F1F5F9; color: #475569; }
     .paidby-tag.anand { background: #DBEAFE; color: #1D4ED8; }
     .paidby-tag.gautam { background: #EDE9FE; color: #6D28D9; }
+
     .cat-pill {
-      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.62rem;
-      font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; line-height: 1.25;
+      display: inline-block; padding: 1.5px 6px; border-radius: 999px; font-size: 0.52rem;
+      font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
     }
     .cat-expense { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
     .cat-income { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
-    .cell-desc { color: var(--text-muted); font-weight: 500; font-size: 0.75rem; line-height: 1.35; max-width: 170px; }
-    .amt-income { color: var(--green); font-weight: 800; white-space: nowrap; }
-    .amt-expense { color: var(--red); font-weight: 800; white-space: nowrap; }
-    .row-actions { display: inline-flex; align-items: center; gap: 2px; }
+
+    .cell-desc { color: var(--text-muted); font-weight: 500; font-size: 0.64rem; line-height: 1.22; max-width: 165px; }
+    .amt-income { color: var(--green); font-weight: 800; font-size: 0.7rem; white-space: nowrap; }
+    .amt-expense { color: var(--red); font-weight: 800; font-size: 0.7rem; white-space: nowrap; }
+    .cell-balance { font-weight: 800; color: var(--navy); font-size: 0.7rem; white-space: nowrap; }
+    .cell-balance.neg { color: var(--red); }
+
+    .row-actions { display: inline-flex; align-items: center; gap: 1px; }
 
     /* Modal */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.45);
-      z-index: 300; align-items: center; justify-content: center; padding: 16px;
+      z-index: 300; align-items: center; justify-content: center; padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); width: 100%; max-width: 440px; border-radius: 12px;
-      padding: 20px; box-shadow: var(--shadow-md); max-height: 92vh; overflow-y: auto;
+      background: var(--surface); width: 100%; max-width: 410px; border-radius: 12px;
+      padding: 14px; box-shadow: var(--shadow-md); max-height: 90vh; overflow-y: auto;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0; }
-    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .form-group label { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .form-hint { font-size: 0.66rem; color: var(--text-light); margin-top: 2px; }
-    .form-error { font-size: 0.72rem; color: var(--red); font-weight: 600; margin-top: 4px; display: none; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .modal-title { font-size: 0.94rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .form-group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+    .form-group label { font-size: 0.58rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-hint { font-size: 0.58rem; color: var(--text-light); }
+    .form-error { font-size: 0.66rem; color: var(--red); font-weight: 600; margin-top: 2px; display: none; }
     .form-group input, .form-group select, .form-group textarea {
-      padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
-      font: inherit; font-size: 0.86rem; color: var(--navy); width: 100%;
+      padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px;
+      font: inherit; font-size: 0.76rem; color: var(--navy); width: 100%; background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .form-group textarea { resize: vertical; min-height: 76px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.08);
+    }
+    .form-group textarea { resize: vertical; min-height: 62px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+    /* Stylish Date / Calendar Input */
+    input[type="date"] {
+      position: relative;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    input[type="date"]:hover { border-color: var(--navy); }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230B193C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2' ry='2'/%3E%3Cline x1='16' x2='16' y1='2' y2='6'/%3E%3Cline x1='8' x2='8' y1='2' y2='6'/%3E%3Cline x1='3' x2='21' y1='10' y2='10'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      cursor: pointer;
+      opacity: 0.85;
+      padding: 2px;
+      border-radius: 4px;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+      background-color: #E2E8F0;
+    }
+
+    /* Stylish Trip ID Dropdown Selector */
+    select#e-trip, select#s-trip {
+      appearance: none;
+      -webkit-appearance: none;
+      background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      color: var(--moroccan-blue);
+      font-weight: 800;
+      padding-right: 26px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2319529A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+    select#e-trip:hover, select#s-trip:hover {
+      border-color: var(--moroccan-blue);
+    }
+    select#e-trip:focus, select#s-trip:focus {
+      border-color: var(--moroccan-blue);
+      box-shadow: 0 0 0 3px rgba(25, 82, 154, 0.14);
+    }
 
     /* Stylish 4-Digit PIN Modal */
     .pin-modal {
-      max-width: 340px;
-      text-align: center;
-      padding: 26px 22px 22px;
-      border-top: 4px solid var(--navy);
+      max-width: 320px; text-align: center; padding: 20px 16px 16px; border-top: 4px solid var(--navy);
     }
     .pin-shield {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      background: #EEF2FF;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 50%;
+      background: #EEF2FF; color: var(--navy); display: flex; align-items: center; justify-content: center;
     }
-    .pin-title { font-size: 1.08rem; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
-    .pin-sub { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 18px; line-height: 1.4; }
-    .pin-boxes { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+    .pin-title { font-size: 0.98rem; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
+    .pin-sub { font-size: 0.72rem; color: var(--text-muted); margin: 0 0 12px; line-height: 1.4; }
+    .pin-boxes { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
     .pin-digit {
-      width: 50px; height: 56px; border: 2px solid var(--border); border-radius: 10px;
-      background: #F8FAFC; color: var(--navy); font-size: 1.5rem; font-weight: 800;
-      text-align: center; outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      width: 44px; height: 48px; border: 2px solid var(--border); border-radius: 10px;
+      background: #F8FAFC; color: var(--navy); font-size: 1.35rem; font-weight: 800; text-align: center; outline: none;
     }
-    .pin-digit:focus {
-      border-color: var(--navy); background: #FFFFFF; box-shadow: 0 0 0 4px rgba(11, 25, 60, 0.1);
-    }
-    .pin-error { min-height: 18px; font-size: 0.74rem; font-weight: 700; color: var(--red); margin-bottom: 14px; }
+    .pin-digit:focus { border-color: var(--navy); background: #FFFFFF; box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.1); }
+    .pin-error { min-height: 16px; font-size: 0.68rem; font-weight: 700; color: var(--red); margin-bottom: 10px; }
     .pin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @keyframes pinShake {
       0%, 100% { transform: translateX(0); }
@@ -401,23 +435,23 @@
     .drawer a { padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 0.92rem; }
     .drawer a:hover, .drawer a.active { background: var(--surface-muted); }
 
-    /* Fixed Bottom Navigation */
+    /* Fixed Bottom Navigation (Matches trips.html) */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      align-items: center; padding: 8px 0 10px; z-index: 150;
+      align-items: center; padding: 6px 0 7px; z-index: 150;
     }
     .nav-tab {
-      display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
-      color: var(--text-light); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; flex: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
+      color: var(--text-light); font-size: 0.56rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; flex: 1;
     }
-    .nav-tab i { width: 20px; height: 20px; }
+    .nav-tab i { width: 17px; height: 17px; }
     .nav-tab.active { color: var(--navy); }
   </style>
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
 
@@ -452,23 +486,23 @@
     <div class="topbar-right">
       <div class="notif-wrap">
         <button class="icon-btn" aria-label="Notifications" onclick="alert('All ledger and trip expenses are synced.')">
-          <i data-lucide="bell"></i>
+          <i data-lucide="bell" style="width:17px;height:17px;"></i>
         </button>
         <span class="notif-dot"></span>
       </div>
 
       <div class="profile-wrap">
         <button class="avatar-btn" id="profile-btn" type="button" aria-label="User Menu">
-          <i data-lucide="user" style="width:18px;height:18px;"></i>
+          <i data-lucide="user" style="width:15px;height:15px;"></i>
         </button>
         <div class="profile-dropdown" id="profile-dropdown">
           <div class="profile-header">
             <div class="profile-name" id="pm-name">Guest User</div>
             <div class="profile-email" id="pm-email">Not signed in</div>
           </div>
-          <a href="about.html" class="pm-item"><i data-lucide="user" style="width:15px;height:15px;"></i> Profile</a>
+          <a href="about.html" class="pm-item"><i data-lucide="user" style="width:14px;height:14px;"></i> Profile</a>
           <a href="login.html" class="pm-item pm-auth" id="pm-auth-btn">
-            <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+            <i data-lucide="log-in" style="width:14px;height:14px;"></i>
             <span id="pm-auth-text">Sign In</span>
           </a>
         </div>
@@ -486,7 +520,7 @@
     <!-- Linked Bank Accounts & Balance Card -->
     <section class="bank-card">
       <button class="pin-corner-btn" type="button" onclick="changeDeletePin()" title="Set / Change Delete PIN" aria-label="Set PIN">
-        <i data-lucide="lock" style="width:14px;height:14px;"></i>
+        <i data-lucide="lock" style="width:12px;height:12px;"></i>
       </button>
       <div class="bank-card-top">
         <div>
@@ -495,11 +529,11 @@
         </div>
         <div class="bank-actions">
           <button class="btn-ghost" type="button" onclick="openSmsModal()">
-            <i data-lucide="message-square-plus" style="width:14px;height:14px;"></i>
+            <i data-lucide="message-square-plus" style="width:12px;height:12px;"></i>
             Capture SMS
           </button>
           <button class="btn-ghost" type="button" onclick="openBankModal()">
-            <i data-lucide="landmark" style="width:14px;height:14px;"></i>
+            <i data-lucide="landmark" style="width:12px;height:12px;"></i>
             Link Bank
           </button>
         </div>
@@ -510,16 +544,16 @@
     <!-- Action Buttons -->
     <div class="actions-row">
       <button class="btn-action btn-income" type="button" onclick="openEntryModal('income')">
-        <i data-lucide="plus-circle" style="width:15px;height:15px;"></i>
+        <i data-lucide="plus-circle" style="width:13px;height:13px;"></i>
         Add Income
       </button>
       <button class="btn-action btn-expense" type="button" onclick="openEntryModal('expense')">
-        <i data-lucide="minus-circle" style="width:15px;height:15px;"></i>
+        <i data-lucide="minus-circle" style="width:13px;height:13px;"></i>
         Add Expense
       </button>
       <button class="btn-action btn-export" type="button" id="export-btn">
-        <i data-lucide="download" style="width:15px;height:15px;"></i>
-        Export
+        <i data-lucide="download" style="width:13px;height:13px;"></i>
+        CSV
       </button>
     </div>
 
@@ -527,14 +561,14 @@
     <section class="kpi-row">
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">Total<br>Income</span>
+          <span class="kpi-label">Total Income</span>
           <i data-lucide="trending-up" class="kpi-icon" style="color:#86EFAC;"></i>
         </div>
         <div class="kpi-value val-green" id="kpi-income">₹0</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">Total<br>Expenses</span>
+          <span class="kpi-label">Total Expenses</span>
           <i data-lucide="trending-down" class="kpi-icon" style="color:#FCA5A5;"></i>
         </div>
         <div class="kpi-value val-red" id="kpi-expense">₹0</div>
@@ -548,37 +582,41 @@
       </div>
     </section>
 
-    <!-- Consolidated Ledger Header, Month Filter & Search -->
+    <!-- Consolidated Ledger Header, Stylish Month Dropdown & Search -->
     <div class="ledger-toolbar">
       <div class="ledger-heading">
-        <i data-lucide="bar-chart-2" style="width:16px;height:16px;"></i>
+        <i data-lucide="bar-chart-2" style="width:13px;height:13px;"></i>
         Consolidated Ledger
       </div>
       <div class="ledger-controls">
-        <div class="month-select-wrap">
-          <i data-lucide="calendar"></i>
-          <select id="month-filter" aria-label="Filter by month">
-            <option value="all">All Months</option>
-          </select>
+        <div class="month-dropdown" id="month-dropdown">
+          <button type="button" class="month-trigger" id="month-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <i data-lucide="calendar" style="width:11px;height:11px;"></i>
+            <span id="month-trigger-label">All Months</span>
+            <i data-lucide="chevron-down" class="chevron" style="width:11px;height:11px;"></i>
+          </button>
+          <div class="month-menu" id="month-menu" role="listbox"></div>
         </div>
         <div class="search-box">
           <i data-lucide="search"></i>
-          <input type="text" id="search-input" placeholder="Search by Trip, Truck, Paid By...">
+          <input type="text" id="search-input" placeholder="Search Trip ID, Truck, Paid By...">
         </div>
       </div>
     </div>
 
-    <!-- Ledger Table -->
+    <!-- Compact Stylish Ledger Table -->
     <section class="table-card">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Date</th>
-              <th>Vehicle &amp; Trip(s)</th>
+              <th>Trip ID</th>
+              <th>Vehicle &amp; Paid By</th>
               <th>Category</th>
               <th>Description</th>
               <th class="right">Amount (₹)</th>
+              <th class="right">Balance (₹)</th>
               <th class="center">Actions</th>
             </tr>
           </thead>
@@ -626,11 +664,11 @@
       </div>
       <div class="form-group">
         <label>Paste Bank / UPI SMS Message</label>
-        <textarea id="sms-raw" placeholder="e.g. Rs. 2,450 debited from A/c XX1234 on 21-12-26 at HP Fuel Station Highway via UPI. Avl Bal: Rs 1,47,550"></textarea>
-        <span class="form-hint">Extracts amount, debit/credit, date, account last 4 digits, and merchant automatically.</span>
+        <textarea id="sms-raw" placeholder="e.g. Rs. 2,450 debited from A/c XX1234 on 21-12-26 at HP Fuel Station Highway via UPI."></textarea>
+        <span class="form-hint">Extracts amount, debit/credit, account last 4 digits, and merchant automatically.</span>
       </div>
-      <button class="btn-action btn-navy" type="button" onclick="parseSmsMessage()" style="width:100%; margin-bottom:12px;">
-        <i data-lucide="wand-2" style="width:14px;height:14px;"></i>
+      <button class="btn-action btn-navy" type="button" onclick="parseSmsMessage()" style="width:100%; margin-bottom:8px;">
+        <i data-lucide="wand-2" style="width:13px;height:13px;"></i>
         Auto-Fill from SMS
       </button>
 
@@ -669,21 +707,28 @@
         <div class="form-row">
           <div class="form-group">
             <label>Vehicle Plate</label>
-            <input type="text" id="s-vehicle" placeholder="KA-01-JK-1234">
+            <input type="text" id="s-vehicle" placeholder="CG13BC0148">
           </div>
           <div class="form-group">
-            <label>Trip ID(s)</label>
-            <input type="text" id="s-trip" placeholder="TRP001, TRP002">
+            <label>Trip ID (Auto-Captured)</label>
+            <select id="s-trip">
+              <option value="">— No Trip ID —</option>
+            </select>
           </div>
         </div>
         <div class="form-group">
-          <label>Tag Category</label>
+          <label>Category</label>
           <select id="s-category" required>
-            <option value="DIESEL">Diesel / Fuel</option>
-            <option value="TOLL TAX">Toll Tax</option>
-            <option value="DRIVER">Driver</option>
+            <option value="DIESEL EXPENSE">Diesel Expense</option>
+            <option value="COMMISSION">Commission</option>
+            <option value="MUNSHI FEE">Munshi Fee</option>
+            <option value="TDS">TDS</option>
             <option value="FOOD">Food</option>
-            <option value="REPAIR">Repair / Maintenance</option>
+            <option value="MAINTENANCE">Maintenance</option>
+            <option value="TOLL">Toll</option>
+            <option value="FUEL">Fuel</option>
+            <option value="BREAKDOWN">Breakdown</option>
+            <option value="DRIVER">Driver</option>
             <option value="TRIP FARE">Trip Fare</option>
             <option value="ADVANCE">Advance</option>
             <option value="OTHER">Other</option>
@@ -697,7 +742,7 @@
           <label>Description / Merchant</label>
           <input type="text" id="s-desc" placeholder="Merchant or note" required>
         </div>
-        <button class="btn-action btn-expense" id="sms-submit-btn" type="submit" style="width:100%; margin-top:6px;">
+        <button class="btn-action btn-expense" id="sms-submit-btn" type="submit" style="width:100%; margin-top:4px;">
           Save SMS Transaction
         </button>
       </form>
@@ -740,23 +785,31 @@
             <select id="e-bank"></select>
           </div>
         </div>
-        <div class="form-group">
-          <label>Vehicle Plate</label>
-          <input type="text" id="e-vehicle" placeholder="KA-01-JK-1234" required>
-        </div>
-        <div class="form-group">
-          <label>Trip ID(s)</label>
-          <input type="text" id="e-trip" placeholder="TRP001, TRP002, TRP003" required>
-          <span class="form-hint">Separate multiple Trip IDs with commas.</span>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vehicle Plate</label>
+            <input type="text" id="e-vehicle" placeholder="CG13BC0148" required>
+          </div>
+          <div class="form-group">
+            <label>Trip ID (Select Generated)</label>
+            <select id="e-trip" required>
+              <option value="">Select Trip ID</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label>Category</label>
           <select id="e-category" required>
-            <option value="TOLL TAX">Toll Tax</option>
-            <option value="DIESEL">Diesel</option>
-            <option value="DRIVER">Driver</option>
+            <option value="DIESEL EXPENSE">Diesel Expense</option>
+            <option value="COMMISSION">Commission</option>
+            <option value="MUNSHI FEE">Munshi Fee</option>
+            <option value="TDS">TDS</option>
             <option value="FOOD">Food</option>
-            <option value="REPAIR">Repair</option>
+            <option value="MAINTENANCE">Maintenance</option>
+            <option value="TOLL">Toll</option>
+            <option value="FUEL">Fuel</option>
+            <option value="BREAKDOWN">Breakdown</option>
+            <option value="DRIVER">Driver</option>
             <option value="TRIP FARE">Trip Fare</option>
             <option value="ADVANCE">Advance</option>
             <option value="OTHER">Other</option>
@@ -768,13 +821,13 @@
         </div>
         <div class="form-group">
           <label>Description</label>
-          <input type="text" id="e-desc" placeholder="Hosur Toll Plaza" required>
+          <input type="text" id="e-desc" placeholder="Expense or income note" required>
         </div>
         <div class="form-group">
           <label>Amount (₹)</label>
           <input type="number" id="e-amount" step="0.01" min="1" placeholder="500" required>
         </div>
-        <button class="btn-action" id="modal-submit-btn" type="submit" style="width:100%; margin-top:6px;">
+        <button class="btn-action" id="modal-submit-btn" type="submit" style="width:100%; margin-top:4px;">
           Save Entry
         </button>
       </form>
@@ -785,20 +838,17 @@
   <div class="modal-backdrop" id="pin-modal">
     <div class="modal pin-modal">
       <div class="pin-shield">
-        <i data-lucide="shield-lock" style="width:26px;height:26px;"></i>
+        <i data-lucide="shield-lock" style="width:22px;height:22px;"></i>
       </div>
       <h2 class="pin-title" id="pin-modal-title">Security Verification</h2>
       <p class="pin-sub" id="pin-modal-sub">Enter your 4-digit PIN to continue.</p>
-
       <div class="pin-boxes" id="pin-boxes">
         <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 1">
         <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 2">
         <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 3">
         <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 4">
       </div>
-
       <div class="pin-error" id="pin-error"></div>
-
       <div class="pin-actions">
         <button type="button" class="btn-action btn-export" id="pin-cancel-btn">Cancel</button>
         <button type="button" class="btn-action btn-navy" id="pin-confirm-btn">Verify PIN</button>
@@ -806,7 +856,7 @@
     </div>
   </div>
 
-  <!-- Fixed Bottom Navigation -->
+  <!-- Fixed Bottom Navigation (Matches trips.html) -->
   <nav class="bottom-nav">
     <a href="index.html" class="nav-tab"><i data-lucide="bar-chart-2"></i><span>Dashboard</span></a>
     <a href="trips.html" class="nav-tab"><i data-lucide="map-pin"></i><span>Trips</span></a>
@@ -826,6 +876,8 @@
 
     // Storage Keys
     const STORAGE_KEY = 'veltrix-ledger';
+    const EXPENSES_SYNC_KEY = 'veltrix-expenses';
+    const TRIPS_KEY = 'veltrix-trip-logs';
     const BANKS_KEY = 'veltrix-bank-accounts';
 
     // 4-Digit Security PIN for Deletions (Default: 9973)
@@ -836,7 +888,20 @@
       return localStorage.getItem(DELETE_PIN_KEY) || DEFAULT_DELETE_PIN;
     }
 
-    // Stylish PIN Modal Controls
+    // Format YYYY-MM-DD -> DD/MM/YY
+    function formatDateDDMMYY(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2].slice(0, 2)}/${parts[1]}/${parts[0].slice(-2)}`;
+    }
+
+    // Rounded INR formatting
+    function inr(num) {
+      return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+    }
+
+    // PIN Modal Controls
     const pinModal = document.getElementById('pin-modal');
     const pinBoxesWrap = document.getElementById('pin-boxes');
     const pinInputs = [...document.querySelectorAll('.pin-digit')];
@@ -850,16 +915,11 @@
       input.addEventListener('input', () => {
         input.value = input.value.replace(/\D/g, '').slice(0, 1);
         pinErrorEl.textContent = '';
-        if (input.value && idx < pinInputs.length - 1) {
-          pinInputs[idx + 1].focus();
-        }
+        if (input.value && idx < pinInputs.length - 1) pinInputs[idx + 1].focus();
       });
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !input.value && idx > 0) {
-          pinInputs[idx - 1].focus();
-        } else if (e.key === 'Enter') {
-          pinConfirmBtn.click();
-        }
+        if (e.key === 'Backspace' && !input.value && idx > 0) pinInputs[idx - 1].focus();
+        else if (e.key === 'Enter') pinConfirmBtn.click();
       });
     });
 
@@ -916,10 +976,7 @@
         confirmText: 'Next'
       });
       if (current === null) return;
-      if (current !== getDeletePin()) {
-        alert('Current PIN is incorrect.');
-        return;
-      }
+      if (current !== getDeletePin()) { alert('Current PIN is incorrect.'); return; }
       const next = await openPinDialog({
         title: 'Set New PIN',
         subtitle: 'Enter a new 4-digit numeric PIN.',
@@ -941,10 +998,9 @@
 
     function formatMonthLabel(monthKey) {
       const [y, m] = monthKey.split('-').map(Number);
-      return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' }).toUpperCase();
+      return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
     }
 
-    // Convert Supabase snake_case row to UI camelCase object
     function fromCloudLedger(e) {
       return {
         id: e.id,
@@ -981,39 +1037,20 @@
 
     function normalizeBank(b) {
       const fullNo = String(b.account_no ?? b.accountNo ?? b.last4 ?? '').replace(/\D/g, '');
-      return {
-        id: b.id,
-        name: b.name,
-        accountNo: fullNo,
-        last4: fullNo.slice(-4),
-        balance: Number(b.balance) || 0
-      };
+      return { id: b.id, name: b.name, accountNo: fullNo, last4: fullNo.slice(-4), balance: Number(b.balance) || 0 };
     }
 
     function toCloudBank(b) {
-      return {
-        id: b.id,
-        name: b.name,
-        last4: b.last4 || String(b.accountNo || '').slice(-4),
-        balance: Number(b.balance) || 0
-      };
+      return { id: b.id, name: b.name, last4: b.last4 || String(b.accountNo || '').slice(-4), balance: Number(b.balance) || 0 };
     }
 
     function loadJson(key) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : []; }
+      catch { return []; }
     }
 
     function saveJson(key, data) {
       localStorage.setItem(key, JSON.stringify(data));
-    }
-
-    function inr(num) {
-      return '₹' + Number(num || 0).toLocaleString('en-IN');
     }
 
     function parseTripIds(raw) {
@@ -1035,40 +1072,225 @@
       }
     }
 
+    // Mirror expense entry into veltrix-expenses + Supabase `expenses` table so trips.html picks it up by Trip ID
+    async function syncEntryToTripsExpenses(entry) {
+      if (entry.type !== 'expense') return;
+      const catLabel = entry.category === 'OTHER' && entry.remarks ? entry.remarks : entry.category;
+      const syncRecord = {
+        id: entry.id,
+        date: entry.date,
+        plate: entry.vehicle,
+        category: catLabel,
+        amount: Math.round(Number(entry.amount) || 0),
+        tripId: entry.tripId || '',
+        note: `${entry.tripId ? `TRIP ID: ${entry.tripId} • ` : ''}${entry.desc || ''}`
+      };
+
+      let expList = loadJson(EXPENSES_SYNC_KEY);
+      if (!Array.isArray(expList)) expList = [];
+      const idx = expList.findIndex(x => x.id === syncRecord.id);
+      if (idx !== -1) expList[idx] = syncRecord;
+      else expList.unshift(syncRecord);
+      saveJson(EXPENSES_SYNC_KEY, expList);
+
+      if (typeof cloudSave === 'function') {
+        await cloudSave('expenses', {
+          id: syncRecord.id,
+          date: syncRecord.date,
+          plate: syncRecord.plate,
+          category: syncRecord.category,
+          amount: syncRecord.amount,
+          note: syncRecord.note
+        });
+      }
+    }
+
+    // Exact same Trip ID formatter as trips.html (e.g. NOV2601, DEC2602)
+    function computeMonthlyNumbers(allTrips) {
+      const byMonth = {};
+      allTrips.forEach(t => {
+        const key = getMonthKey(t.date);
+        if (!byMonth[key]) byMonth[key] = [];
+        byMonth[key].push(t);
+      });
+      const map = {};
+      Object.keys(byMonth).forEach(monthKey => {
+        const sorted = [...byMonth[monthKey]].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        sorted.forEach((t, idx) => {
+          map[t.id] = { monthKey, num: idx + 1 };
+        });
+      });
+      return map;
+    }
+
+    function getDisplayTripId(trip, mInfo) {
+      const rawId = String(trip.id || '').trim();
+      if (/^[A-Z]{3}\d{2}\s*\d{2,}$/i.test(rawId)) {
+        return rawId.replace(/\s+/g, '').toUpperCase();
+      }
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const [y, m] = (mInfo?.monthKey || getMonthKey(trip.date)).split('-');
+      const prefix = `${months[Number(m) - 1] || 'TRP'}${String(y || '').slice(-2)}`;
+      const num = String(mInfo?.num || 1).padStart(2, '0');
+      return `${prefix}${num}`;
+    }
+
+    function getGeneratedTripsList() {
+      const trips = loadJson(TRIPS_KEY);
+      if (!Array.isArray(trips)) return [];
+      const monthlyNumbers = computeMonthlyNumbers(trips);
+      return trips
+        .map(t => ({
+          ...t,
+          displayId: getDisplayTripId(t, monthlyNumbers[t.id]),
+          plateUpper: String(t.plate || '').replace(/\s+/g, '').toUpperCase()
+        }))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.displayId.localeCompare(a.displayId));
+    }
+
+    // Convert raw/old IDs (like VLT-1798389825348) to formatted IDs (like DEC2603)
+    function formatTripIdDisplay(rawId) {
+      const clean = String(rawId || '').replace(/\s+/g, '').toUpperCase();
+      if (!clean || clean === 'NA' || clean === 'SMS') return '';
+      if (/^[A-Z]{3}\d{2}\d{2,}$/.test(clean)) return clean;
+
+      const list = getGeneratedTripsList();
+      const match = list.find(t =>
+        String(t.id || '').replace(/\s+/g, '').toUpperCase() === clean ||
+        t.displayId === clean
+      );
+      return match ? match.displayId : clean;
+    }
+
+    // Populate both Trip ID dropdowns with ONLY generated Trip IDs from trips.html
+    function populateTripIdDatalist() {
+      const list = getGeneratedTripsList();
+      const opts = list.map(t => {
+        const label = `${t.displayId} — ${t.plate || 'NO PLATE'} (${formatDateDDMMYY(t.date)})`;
+        return `<option value="${escapeHtml(t.displayId)}" data-plate="${escapeHtml(t.plateUpper)}" data-date="${escapeHtml(t.date || '')}">${escapeHtml(label)}</option>`;
+      }).join('');
+
+      const eTrip = document.getElementById('e-trip');
+      const sTrip = document.getElementById('s-trip');
+      if (eTrip) {
+        const prev = eTrip.value;
+        eTrip.innerHTML = `<option value="">Select Trip ID</option>` + opts;
+        if (prev) eTrip.value = prev;
+      }
+      if (sTrip) {
+        const prev = sTrip.value;
+        sTrip.innerHTML = `<option value="">— No Trip ID —</option>` + opts;
+        if (prev) sTrip.value = prev;
+      }
+    }
+
+    // Auto-capture matching Trip ID when Vehicle Plate or Date is filled
+    function autoCaptureTripId(vehicleInputId, dateInputId, tripSelectId) {
+      const plate = String(document.getElementById(vehicleInputId).value || '').replace(/\s+/g, '').toUpperCase();
+      const dateVal = document.getElementById(dateInputId).value || '';
+      const selectEl = document.getElementById(tripSelectId);
+      if (!selectEl) return;
+
+      const list = getGeneratedTripsList();
+      let match = list.find(t => plate && dateVal && t.plateUpper === plate && t.date === dateVal);
+      if (!match && plate) {
+        match = list.find(t => t.plateUpper === plate);
+      }
+      if (!match && dateVal) {
+        match = list.find(t => t.date === dateVal);
+      }
+      if (match) {
+        selectEl.value = match.displayId;
+      }
+    }
+
+    // When a Trip ID is manually selected, auto-fill its Vehicle Plate & Date
+    function bindTripDropdownAutoFill(tripSelectId, vehicleInputId, dateInputId) {
+      document.getElementById(tripSelectId).addEventListener('change', (e) => {
+        const opt = e.target.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        const plate = opt.getAttribute('data-plate');
+        const date = opt.getAttribute('data-date');
+        if (plate) document.getElementById(vehicleInputId).value = plate;
+        if (date) document.getElementById(dateInputId).value = date;
+      });
+    }
+
     let banks = [];
     let entries = [];
     let selectedMonth = 'all';
 
+    // Custom Stylish Month Dropdown
+    const monthDropdown = document.getElementById('month-dropdown');
+    const monthTrigger = document.getElementById('month-trigger');
+    const monthTriggerLabel = document.getElementById('month-trigger-label');
+    const monthMenu = document.getElementById('month-menu');
+
     function populateMonthFilter() {
-      const sel = document.getElementById('month-filter');
       const monthsSet = new Set(entries.map(e => getMonthKey(e.date)));
       const now = new Date();
       monthsSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
-
       const sorted = Array.from(monthsSet).sort().reverse();
-      sel.innerHTML = `<option value="all">All Months</option>` +
-        sorted.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
 
-      if (selectedMonth !== 'all' && sorted.includes(selectedMonth)) {
-        sel.value = selectedMonth;
-      } else {
-        sel.value = 'all';
-        selectedMonth = 'all';
-      }
+      if (selectedMonth !== 'all' && !sorted.includes(selectedMonth)) selectedMonth = 'all';
+      monthTriggerLabel.textContent = selectedMonth === 'all' ? 'All Months' : formatMonthLabel(selectedMonth);
+
+      const options = [
+        { value: 'all', label: 'All Months' },
+        ...sorted.map(m => ({ value: m, label: formatMonthLabel(m) }))
+      ];
+
+      monthMenu.innerHTML = options.map(opt => `
+        <button type="button" class="month-option ${selectedMonth === opt.value ? 'active' : ''}" data-month="${opt.value}" role="option">
+          <span>${opt.label}</span>
+          <i data-lucide="check" class="check-ic"></i>
+        </button>
+      `).join('');
+
+      monthMenu.querySelectorAll('.month-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMonth = btn.dataset.month;
+          monthDropdown.classList.remove('open');
+          monthTrigger.setAttribute('aria-expanded', 'false');
+          populateMonthFilter();
+          renderLedger();
+        });
+      });
+
+      lucide.createIcons();
     }
+
+    monthTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = monthDropdown.classList.toggle('open');
+      monthTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!monthDropdown.contains(e.target)) {
+        monthDropdown.classList.remove('open');
+        monthTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
 
     async function syncFromSupabase() {
       banks = loadJson(BANKS_KEY).map(normalizeBank);
       entries = loadJson(STORAGE_KEY).map(fromCloudLedger);
+      populateTripIdDatalist();
       populateMonthFilter();
       renderBanks();
       renderLedger();
 
       if (typeof cloudLoad === 'function') {
-        const [cBanks, cLedger] = await Promise.all([
+        const [cBanks, cLedger, cTrips] = await Promise.all([
           cloudLoad('bank_accounts'),
-          cloudLoad('ledger')
+          cloudLoad('ledger'),
+          cloudLoad('trips')
         ]);
+
+        if (Array.isArray(cTrips)) {
+          saveJson(TRIPS_KEY, cTrips);
+        }
 
         if (Array.isArray(cBanks)) {
           const localMap = new Map(banks.map(lb => [lb.id, lb.accountNo]));
@@ -1092,6 +1314,7 @@
           saveJson(STORAGE_KEY, entries);
         }
 
+        populateTripIdDatalist();
         populateMonthFilter();
         renderBanks();
         renderLedger();
@@ -1104,7 +1327,7 @@
       document.getElementById('total-bank-balance').textContent = inr(total);
 
       if (banks.length === 0) {
-        listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:4px 0;">No bank accounts linked yet. Click "Link Bank" to add one.</div>`;
+        listEl.innerHTML = `<div style="font-size:0.7rem;color:var(--text-muted);padding:3px 0;">No bank accounts linked yet. Click "Link Bank" to add one.</div>`;
         const emptyOpt = `<option value="">No Bank Linked</option>`;
         document.getElementById('e-bank').innerHTML = emptyOpt;
         document.getElementById('s-bank').innerHTML = emptyOpt;
@@ -1120,7 +1343,7 @@
           <div class="bank-item-right">
             <div class="bank-item-bal">${inr(b.balance)}</div>
             <button class="row-icon-btn del" type="button" title="Delete Linked Account" onclick="deleteBank('${b.id}')">
-              <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+              <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
             </button>
           </div>
         </div>
@@ -1156,17 +1379,25 @@
       }
     }
 
-    // Sorted in ascending order by date (oldest first)
-    function getAllCombinedEntries() {
-      return entries
+    // Compute chronological running balance across all entries, then display newest-first
+    function getEntriesWithRunningBalance() {
+      const ascending = [...entries]
         .map(e => ({ ...e, paidBy: e.paidBy || 'Company', source: e.source || 'Manual' }))
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+
+      let running = 0;
+      const withBal = ascending.map(e => {
+        running += (e.type === 'income' ? Number(e.amount || 0) : -Number(e.amount || 0));
+        return { ...e, runningBalance: running };
+      });
+
+      return withBal.reverse();
     }
 
     function renderLedger() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const tbody = document.getElementById('ledger-body');
-      const allEntries = getAllCombinedEntries();
+      const allEntries = getEntriesWithRunningBalance();
 
       const monthEntries = selectedMonth === 'all'
         ? allEntries
@@ -1181,17 +1412,20 @@
       const filtered = monthEntries.filter(e => {
         if (!query) return true;
         const catDisplay = (e.category === 'OTHER' && e.remarks ? e.remarks : e.category) || '';
+        const tripDisplay = parseTripIds(e.tripId).map(formatTripIdDisplay).join(' ').toLowerCase();
         return (
           (e.vehicle || '').toLowerCase().includes(query) ||
           (e.tripId || '').toLowerCase().includes(query) ||
+          tripDisplay.includes(query) ||
           catDisplay.toLowerCase().includes(query) ||
           (e.desc || '').toLowerCase().includes(query) ||
-          (e.paidBy || '').toLowerCase().includes(query)
+          (e.paidBy || '').toLowerCase().includes(query) ||
+          formatDateDDMMYY(e.date).includes(query)
         );
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No ledger entries found for this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:14px;">No ledger entries found for this filter.</td></tr>`;
         return;
       }
 
@@ -1200,34 +1434,40 @@
         const pillClass = isInc ? 'cat-income' : 'cat-expense';
         const amtClass = isInc ? 'amt-income' : 'amt-expense';
         const sign = isInc ? '+' : '-';
-        const tripList = parseTripIds(e.tripId);
+        const tripList = parseTripIds(e.tripId).map(formatTripIdDisplay).filter(Boolean);
         const catLabel = e.category === 'OTHER' && e.remarks ? e.remarks : e.category;
         const sourceBadge = e.source === 'Trip'
           ? `<span class="source-tag">Trip</span>`
           : (e.source === 'SMS' ? `<span class="source-tag sms">SMS</span>` : '');
         const paidBy = e.paidBy || 'Company';
         const paidByClass = paidBy.toLowerCase();
+        const balNeg = e.runningBalance < 0;
 
         return `
           <tr>
-            <td class="cell-date">${escapeHtml(e.date)}</td>
+            <td class="cell-date">${escapeHtml(formatDateDDMMYY(e.date))}</td>
+            <td>
+              <div class="trip-badges">
+                ${tripList.length
+                  ? tripList.map(id => `<span class="cell-tripid">${escapeHtml(id)}</span>`).join('')
+                  : `<span class="cell-tripid na">NA</span>`}
+              </div>
+            </td>
             <td>
               <div class="cell-vehicle">${escapeHtml(e.vehicle)}${sourceBadge}</div>
-              <div class="trip-badges">
-                ${tripList.map(id => `<span class="cell-tripid">${escapeHtml(id)}</span>`).join('')}
-              </div>
               <span class="paidby-tag ${paidByClass}">Paid by: ${escapeHtml(paidBy)}</span>
             </td>
             <td><span class="cat-pill ${pillClass}">${escapeHtml(catLabel)}</span></td>
             <td class="cell-desc">${escapeHtml(e.desc)}</td>
             <td class="right ${amtClass}">${sign}${inr(e.amount)}</td>
+            <td class="right cell-balance ${balNeg ? 'neg' : ''}">${inr(e.runningBalance)}</td>
             <td class="center">
               <div class="row-actions">
                 <button class="row-icon-btn" type="button" title="Edit Entry" onclick="editEntry('${e.id}')">
-                  <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  <i data-lucide="pencil" style="width:12px;height:12px;"></i>
                 </button>
                 <button class="row-icon-btn del" type="button" title="Delete Entry" onclick="deleteEntry('${e.id}')">
-                  <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
                 </button>
               </div>
             </td>
@@ -1237,7 +1477,6 @@
       lucide.createIcons();
     }
 
-    // Paid By -> Show/Hide Bank Account dropdown (only needed when Company pays)
     function bindPaidByToggle(paidById, bankGroupId) {
       const sel = document.getElementById(paidById);
       const grp = document.getElementById(bankGroupId);
@@ -1251,7 +1490,6 @@
     const syncEntryBank = bindPaidByToggle('e-paidby', 'e-bank-group');
     const syncSmsBank = bindPaidByToggle('s-paidby', 's-bank-group');
 
-    // Category "Other" remarks toggles
     function bindOtherToggle(selectId, groupId, inputId) {
       const sel = document.getElementById(selectId);
       const grp = document.getElementById(groupId);
@@ -1285,7 +1523,6 @@
       });
     });
 
-    // Bank Modal (Full Unique Account No.)
     function openBankModal() {
       document.getElementById('bank-form').reset();
       const errEl = document.getElementById('b-error');
@@ -1309,13 +1546,7 @@
       }
 
       errEl.style.display = 'none';
-      const newBank = {
-        id: 'B-' + Date.now(),
-        name,
-        accountNo,
-        last4: accountNo.slice(-4),
-        balance
-      };
+      const newBank = { id: 'B-' + Date.now(), name, accountNo, last4: accountNo.slice(-4), balance };
       banks.push(newBank);
       saveJson(BANKS_KEY, banks);
       renderBanks();
@@ -1325,14 +1556,15 @@
       }
     });
 
-    // SMS Capture & Parser
     function openSmsModal() {
+      populateTripIdDatalist();
       document.getElementById('sms-form').reset();
       document.getElementById('sms-raw').value = '';
       document.getElementById('s-date').valueAsDate = new Date();
       document.getElementById('s-paidby').value = 'Company';
       syncSmsBank();
       syncSmsRemarks();
+      autoCaptureTripId('s-vehicle', 's-date', 's-trip');
       document.getElementById('sms-modal').classList.add('open');
     }
 
@@ -1341,14 +1573,11 @@
       if (!text) return;
 
       const amtMatch = text.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i);
-      if (amtMatch) {
-        document.getElementById('s-amount').value = amtMatch[1].replace(/,/g, '');
-      }
+      if (amtMatch) document.getElementById('s-amount').value = amtMatch[1].replace(/,/g, '');
 
       const isCredit = /\b(credited|received|deposited)\b/i.test(text);
       document.getElementById('s-type').value = isCredit ? 'income' : 'expense';
-      const btn = document.getElementById('sms-submit-btn');
-      btn.className = isCredit ? 'btn-action btn-income' : 'btn-action btn-expense';
+      document.getElementById('sms-submit-btn').className = isCredit ? 'btn-action btn-income' : 'btn-action btn-expense';
 
       const acMatch = text.match(/(?:a\/c|acct|account)\s*(?:no\.?|ending|x+|\*+)*\s*(\d{4,20})/i);
       if (acMatch) {
@@ -1358,17 +1587,14 @@
       }
 
       const merchMatch = text.match(/\b(?:at|to|from)\s+([A-Za-z0-9 &.,-]+?)(?:\s+on\b|\s+via\b|\.|,|$)/i);
-      if (merchMatch) {
-        document.getElementById('s-desc').value = merchMatch[1].trim();
-      } else {
-        document.getElementById('s-desc').value = text.slice(0, 60);
-      }
+      document.getElementById('s-desc').value = merchMatch ? merchMatch[1].trim() : text.slice(0, 60);
 
-      if (/fuel|diesel|petrol|hpcl|bpcl|iocl|shell/i.test(text)) document.getElementById('s-category').value = 'DIESEL';
-      else if (/toll|fastag|plaza/i.test(text)) document.getElementById('s-category').value = 'TOLL TAX';
+      if (/fuel|diesel|petrol|hpcl|bpcl|iocl|shell/i.test(text)) document.getElementById('s-category').value = 'DIESEL EXPENSE';
+      else if (/toll|fastag|plaza/i.test(text)) document.getElementById('s-category').value = 'TOLL';
       else if (/food|hotel|dhaba|cafe|restaurant|swiggy|zomato/i.test(text)) document.getElementById('s-category').value = 'FOOD';
-      else if (/repair|garage|tyre|service|workshop/i.test(text)) document.getElementById('s-category').value = 'REPAIR';
+      else if (/repair|garage|tyre|service|workshop/i.test(text)) document.getElementById('s-category').value = 'MAINTENANCE';
       syncSmsRemarks();
+      autoCaptureTripId('s-vehicle', 's-date', 's-trip');
     }
 
     document.getElementById('sms-form').addEventListener('submit', async e => {
@@ -1380,60 +1606,47 @@
       const category = document.getElementById('s-category').value;
       const remarks = category === 'OTHER' ? document.getElementById('s-remarks').value.trim().toUpperCase() : '';
       const vehicle = (document.getElementById('s-vehicle').value.trim() || 'GENERAL').toUpperCase();
-      const tripId = parseTripIds(document.getElementById('s-trip').value).join(', ') || 'SMS';
+      const tripId = parseTripIds(document.getElementById('s-trip').value).map(formatTripIdDisplay).filter(Boolean).join(', ');
 
       const newEntry = {
         id: 'SMS-' + Date.now(),
         date: document.getElementById('s-date').value,
-        vehicle,
-        tripId,
-        type,
-        category,
-        remarks,
+        vehicle, tripId, type, category, remarks,
         desc: document.getElementById('s-desc').value.trim(),
-        amount,
-        bankId,
-        paidBy,
-        source: 'SMS'
+        amount, bankId, paidBy, source: 'SMS'
       };
 
       entries.push(newEntry);
       saveJson(STORAGE_KEY, entries);
       populateMonthFilter();
-      if (paidBy === 'Company' && bankId) {
-        await adjustBankBalance(bankId, type, amount);
-      }
+      if (paidBy === 'Company' && bankId) await adjustBankBalance(bankId, type, amount);
       document.getElementById('sms-modal').classList.remove('open');
       renderLedger();
 
-      if (typeof cloudSave === 'function') {
-        await cloudSave('ledger', toCloudLedger(newEntry));
-      }
+      if (typeof cloudSave === 'function') await cloudSave('ledger', toCloudLedger(newEntry));
+      await syncEntryToTripsExpenses(newEntry);
     });
 
-    // Manual Add / Edit Income or Expense Modal
     const modal = document.getElementById('entry-modal');
 
     function openEntryModal(type) {
+      populateTripIdDatalist();
       document.getElementById('entry-form').reset();
       document.getElementById('e-id').value = '';
       document.getElementById('e-type').value = type;
       document.getElementById('e-date').valueAsDate = new Date();
       document.getElementById('e-paidby').value = 'Company';
-      if (type === 'income') {
-        document.getElementById('modal-title').textContent = 'Add Income Entry';
-        document.getElementById('e-category').value = 'TRIP FARE';
-      } else {
-        document.getElementById('modal-title').textContent = 'Add Expense Entry';
-        document.getElementById('e-category').value = 'TOLL TAX';
-      }
+      document.getElementById('modal-title').textContent = type === 'income' ? 'Add Income Entry' : 'Add Expense Entry';
+      document.getElementById('e-category').value = type === 'income' ? 'TRIP FARE' : 'DIESEL EXPENSE';
       syncEntryBank();
       syncEntryRemarks();
       syncEntrySubmitButton();
+      autoCaptureTripId('e-vehicle', 'e-date', 'e-trip');
       modal.classList.add('open');
     }
 
     function editEntry(entryId) {
+      populateTripIdDatalist();
       const entry = entries.find(item => item.id === entryId);
       if (!entry) return;
       document.getElementById('e-id').value = entry.id;
@@ -1442,7 +1655,7 @@
       document.getElementById('e-paidby').value = entry.paidBy || 'Company';
       document.getElementById('e-bank').value = entry.bankId || '';
       document.getElementById('e-vehicle').value = entry.vehicle || '';
-      document.getElementById('e-trip').value = entry.tripId || '';
+      document.getElementById('e-trip').value = formatTripIdDisplay(entry.tripId);
       document.getElementById('e-category').value = entry.category || 'OTHER';
       document.getElementById('e-remarks').value = entry.remarks || '';
       document.getElementById('e-desc').value = entry.desc || '';
@@ -1461,8 +1674,7 @@
       if (!confirm(`Delete "${entry.desc}" (${inr(entry.amount)})?`)) return;
 
       if ((entry.paidBy || 'Company') === 'Company' && entry.bankId) {
-        const reverseType = entry.type === 'income' ? 'expense' : 'income';
-        await adjustBankBalance(entry.bankId, reverseType, entry.amount);
+        await adjustBankBalance(entry.bankId, entry.type === 'income' ? 'expense' : 'income', entry.amount);
       }
 
       entries = entries.filter(item => item.id !== entryId);
@@ -1470,6 +1682,11 @@
       populateMonthFilter();
       renderLedger();
       await removeFromCloud('ledger', entryId);
+
+      // Remove synced copy from veltrix-expenses & Supabase `expenses`
+      const expList = loadJson(EXPENSES_SYNC_KEY).filter(x => x.id !== entryId);
+      saveJson(EXPENSES_SYNC_KEY, expList);
+      await removeFromCloud('expenses', entryId);
     }
 
     document.getElementById('entry-form').addEventListener('submit', async e => {
@@ -1481,7 +1698,7 @@
       const amount = Number(document.getElementById('e-amount').value) || 0;
       const category = document.getElementById('e-category').value;
       const remarks = category === 'OTHER' ? document.getElementById('e-remarks').value.trim().toUpperCase() : '';
-      const tripIds = parseTripIds(document.getElementById('e-trip').value).join(', ');
+      const tripIds = parseTripIds(document.getElementById('e-trip').value).map(formatTripIdDisplay).filter(Boolean).join(', ');
 
       if (existingId) {
         const idx = entries.findIndex(item => item.id === existingId);
@@ -1489,30 +1706,22 @@
         const oldEntry = entries[idx];
 
         if ((oldEntry.paidBy || 'Company') === 'Company' && oldEntry.bankId) {
-          const reverseType = oldEntry.type === 'income' ? 'expense' : 'income';
-          await adjustBankBalance(oldEntry.bankId, reverseType, oldEntry.amount);
+          await adjustBankBalance(oldEntry.bankId, oldEntry.type === 'income' ? 'expense' : 'income', oldEntry.amount);
         }
 
         const updatedEntry = {
           ...oldEntry,
           date: document.getElementById('e-date').value,
           vehicle: document.getElementById('e-vehicle').value.trim().toUpperCase(),
-          tripId: tripIds,
-          type,
-          category,
-          remarks,
+          tripId: tripIds, type, category, remarks,
           desc: document.getElementById('e-desc').value.trim(),
-          amount,
-          bankId,
-          paidBy
+          amount, bankId, paidBy
         };
 
         entries[idx] = updatedEntry;
         saveJson(STORAGE_KEY, entries);
         populateMonthFilter();
-        if (paidBy === 'Company' && bankId) {
-          await adjustBankBalance(bankId, type, amount);
-        }
+        if (paidBy === 'Company' && bankId) await adjustBankBalance(bankId, type, amount);
         e.target.reset();
         document.getElementById('e-id').value = '';
         syncEntryBank();
@@ -1520,9 +1729,8 @@
         modal.classList.remove('open');
         renderLedger();
 
-        if (typeof cloudSave === 'function') {
-          await cloudSave('ledger', toCloudLedger(updatedEntry));
-        }
+        if (typeof cloudSave === 'function') await cloudSave('ledger', toCloudLedger(updatedEntry));
+        await syncEntryToTripsExpenses(updatedEntry);
         return;
       }
 
@@ -1530,53 +1738,41 @@
         id: 'L-' + Date.now(),
         date: document.getElementById('e-date').value,
         vehicle: document.getElementById('e-vehicle').value.trim().toUpperCase(),
-        tripId: tripIds,
-        type,
-        category,
-        remarks,
+        tripId: tripIds, type, category, remarks,
         desc: document.getElementById('e-desc').value.trim(),
-        amount,
-        bankId,
-        paidBy,
-        source: 'Manual'
+        amount, bankId, paidBy, source: 'Manual'
       };
 
       entries.push(newEntry);
       saveJson(STORAGE_KEY, entries);
       populateMonthFilter();
-      if (paidBy === 'Company' && bankId) {
-        await adjustBankBalance(bankId, type, amount);
-      }
+      if (paidBy === 'Company' && bankId) await adjustBankBalance(bankId, type, amount);
       e.target.reset();
       syncEntryBank();
       syncEntryRemarks();
       modal.classList.remove('open');
       renderLedger();
 
-      if (typeof cloudSave === 'function') {
-        await cloudSave('ledger', toCloudLedger(newEntry));
-      }
+      if (typeof cloudSave === 'function') await cloudSave('ledger', toCloudLedger(newEntry));
+      await syncEntryToTripsExpenses(newEntry);
     });
 
-    // Month Filter & Search
-    document.getElementById('month-filter').addEventListener('change', (e) => {
-      selectedMonth = e.target.value;
-      renderLedger();
-    });
     document.getElementById('search-input').addEventListener('input', renderLedger);
 
-    // Export CSV
+    // Export CSV (With Trip ID & Running Balance)
     document.getElementById('export-btn').addEventListener('click', () => {
-      const allEntries = getAllCombinedEntries();
+      const allEntries = getEntriesWithRunningBalance();
       const exportList = selectedMonth === 'all'
         ? allEntries
         : allEntries.filter(e => getMonthKey(e.date) === selectedMonth);
-      const headers = ['Date,Source,PaidBy,Vehicle,TripIDs,Type,Category,Description,Amount'];
+      const headers = ['Date,TripID,Source,PaidBy,Vehicle,Type,Category,Description,Amount,RunningBalance'];
       const rows = exportList.map(e => {
         const catLabel = e.category === 'OTHER' && e.remarks ? e.remarks : e.category;
+        const dispTrip = parseTripIds(e.tripId).map(formatTripIdDisplay).filter(Boolean).join(', ') || 'NA';
         return [
-          e.date, e.source, e.paidBy || 'Company', e.vehicle, `"${e.tripId}"`, e.type,
-          `"${catLabel}"`, `"${e.desc}"`, e.type === 'income' ? e.amount : -e.amount
+          `"${formatDateDDMMYY(e.date)}"`, `"${dispTrip}"`, e.source, e.paidBy || 'Company',
+          e.vehicle, e.type, `"${catLabel}"`, `"${e.desc}"`,
+          Math.round(e.type === 'income' ? e.amount : -e.amount), Math.round(e.runningBalance)
         ].join(',');
       });
       const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
@@ -1628,6 +1824,16 @@
         profileDropdown.classList.remove('open');
       }
     });
+
+    // Auto-capture Trip ID when typing Vehicle Plate or changing Date
+    document.getElementById('e-vehicle').addEventListener('input', () => autoCaptureTripId('e-vehicle', 'e-date', 'e-trip'));
+    document.getElementById('e-date').addEventListener('change', () => autoCaptureTripId('e-vehicle', 'e-date', 'e-trip'));
+    document.getElementById('s-vehicle').addEventListener('input', () => autoCaptureTripId('s-vehicle', 's-date', 's-trip'));
+    document.getElementById('s-date').addEventListener('change', () => autoCaptureTripId('s-vehicle', 's-date', 's-trip'));
+
+    // Auto-fill Vehicle Plate & Date when a generated Trip ID is selected
+    bindTripDropdownAutoFill('e-trip', 'e-vehicle', 'e-date');
+    bindTripDropdownAutoFill('s-trip', 's-vehicle', 's-date');
 
     window.addEventListener('DOMContentLoaded', () => {
       syncFromSupabase();

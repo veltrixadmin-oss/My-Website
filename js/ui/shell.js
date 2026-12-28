@@ -12,6 +12,16 @@
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', '#0B193C');
 
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
   // Read Fleet Document Expiry Alerts (<= 30 days)
   function getExpiryAlerts() {
     let fleet = [];
@@ -189,7 +199,7 @@
       { href: 'index.html',    label: 'Dashboard',   icon: 'layout-dashboard' },
       { href: 'trips.html',    label: 'Trips',       icon: 'map-pin' },
       { href: 'expenses.html', label: 'Expenses',    icon: 'receipt' },
-      { href: 'fleet.html',   label: 'Ledger Book', icon: 'book-open' },
+      { href: 'ledger.html',   label: 'Ledger Book', icon: 'book-open' },
       { href: 'fleet.html',    label: 'Fleet',       icon: 'truck' },
       { href: 'tracking.html', label: 'Live GPS',    icon: 'navigation' },
       { href: 'about.html',    label: 'About',       icon: 'info' },
@@ -296,7 +306,6 @@
     const pendingSync = getPendingSyncCount();
     const totalAlerts = alerts.length + (pendingSync > 0 ? 1 : 0);
 
-    // Update topbar bell red dot dynamically
     document.querySelectorAll('.notif-dot').forEach((dot) => {
       dot.style.display = totalAlerts > 0 ? 'block' : 'none';
     });
@@ -310,7 +319,7 @@
       <div class="vt-notif-item">
         <span class="vt-notif-dot ${a.urgent ? 'red' : ''}"></span>
         <div>
-          <div class="vt-notif-msg">${a.plate} — ${a.label}</div>
+          <div class="vt-notif-msg">${escapeHtml(a.plate)} — ${escapeHtml(a.label)}</div>
           <div class="vt-notif-sub">${a.daysLeft <= 0 ? 'Expired! Renew immediately.' : `Expires in ${a.daysLeft} day(s)`}</div>
         </div>
       </div>

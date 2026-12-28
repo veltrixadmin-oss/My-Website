@@ -16,7 +16,8 @@ const VELTRIX_TABLE_MAP = {
   'veltrix-documents-registry': 'documents',
   'veltrix-ledger': 'ledger',
   'veltrix-bank-accounts': 'bank_accounts',
-  'veltrix-gps-links': 'gps_links'
+  'veltrix-gps-links': 'gps_links',
+  'veltrix-driver-payouts': 'driver_payouts'
 };
 
 /**

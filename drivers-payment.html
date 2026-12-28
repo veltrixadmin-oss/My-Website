@@ -19,6 +19,7 @@
   <script src="js/ui/dialogs.js" defer></script>
   <script src="js/ui/datepicker.js" defer></script>
   <script src="js/ui/shell.js" defer></script>
+  <script src="js/ui/stylish-select.js" defer></script>
   <script src="js/ui/profile.js" defer></script>
 
   <link rel="stylesheet" href="css/tokens.css">
@@ -183,7 +184,29 @@
       font-weight: 700; color: var(--navy); cursor: pointer; margin-bottom: 6px;
     }
     .ded-box { border-top: 1px solid var(--border); padding-top: 9px; margin-top: 6px; margin-bottom: 10px; }
-    .ded-row { display: grid; grid-template-columns: 1.2fr 0.8fr 1fr auto; gap: 6px; margin-bottom: 6px; }
+    .ded-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ded-row-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ded-row input,
+    .ded-row-bottom input {
+      height: 36px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.82rem;
+      color: var(--navy);
+      background: var(--surface);
+    }
     .ded-list { display: flex; flex-direction: column; gap: 4px; }
     .ded-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -243,8 +266,8 @@
     <a href="trips.html">Trips</a>
     <a href="expenses.html">Expenses</a>
     <a href="ledger.html">Ledger Book</a>
-    <a href="fleet.html">Fleet</a>
     <a href="drivers-payment.html" class="active">Driver Payments</a>
+    <a href="fleet.html">Fleet</a>
     <a href="tracking.html">Live GPS</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
@@ -270,7 +293,7 @@
     <div class="header-row">
       <div>
         <h1 class="page-title">DRIVER PAYMENTS &amp; AVAILABILITY</h1>
-        <p class="page-subtitle">Two-Way Ledger Sync • Salary, Trip Bhatta &amp; Deductions</p>
+        <p class="page-subtitle">Cloud &amp; Ledger Sync • Salary, Trip Bhatta &amp; Deductions</p>
       </div>
       <div class="controls-row">
         <input type="month" id="pay-month" class="month-input">
@@ -380,8 +403,10 @@
               <option value="Other Deduction">Other Deduction</option>
             </select>
             <input type="number" id="d-amt" min="1" step="1" placeholder="₹ Amt">
+          </div>
+          <div class="ded-row-bottom">
             <input type="text" id="d-note" placeholder="Note (optional)">
-            <button type="button" class="btn-sm warn" id="add-ded-btn" style="height:36px;">+ Add</button>
+            <button type="button" class="btn-sm warn" id="add-ded-btn" style="height:36px;padding:0 14px;">+ Add</button>
           </div>
           <div class="ded-list" id="modal-ded-list"></div>
         </div>
@@ -448,6 +473,53 @@
     function normPlate(p) { return String(p || '').trim().toUpperCase(); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
+    function toCloudPayout(p) {
+      return {
+        id: p.id,
+        driver_id: p.driverId,
+        name: p.name,
+        plate: normPlate(p.plate),
+        pay_period: p.payPeriod,
+        availability: p.availability || 'available',
+        leave_from: p.leaveFrom || null,
+        leave_to: p.leaveTo || null,
+        pay_mode: p.payMode || 'monthly-plus-trip',
+        base_salary: Number(p.baseSalary) || 0,
+        bhatta_rate: Number(p.bhattaRate) || 0,
+        manual_trips: Boolean(p.manualTrips),
+        trip_count: Number(p.tripCount) || 0,
+        deductions: Array.isArray(p.deductions) ? p.deductions : [],
+        paid_amount: Number(p.paidAmount) || 0,
+        status: p.status || 'unpaid',
+        paid_date: p.paidDate || null,
+        ledger_ever_created: Boolean(p.ledgerEverCreated),
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function fromCloudPayout(r) {
+      return {
+        id: r.id,
+        driverId: r.driver_id ?? r.driverId ?? '',
+        name: r.name || '',
+        plate: normPlate(r.plate),
+        payPeriod: r.pay_period ?? r.payPeriod ?? '',
+        availability: r.availability || 'available',
+        leaveFrom: r.leave_from ?? r.leaveFrom ?? '',
+        leaveTo: r.leave_to ?? r.leaveTo ?? '',
+        payMode: r.pay_mode ?? r.payMode ?? 'monthly-plus-trip',
+        baseSalary: Number(r.base_salary ?? r.baseSalary) || 0,
+        bhattaRate: Number(r.bhatta_rate ?? r.bhattaRate) || 0,
+        manualTrips: Boolean(r.manual_trips ?? r.manualTrips),
+        tripCount: Number(r.trip_count ?? r.tripCount) || 0,
+        deductions: Array.isArray(r.deductions) ? r.deductions : [],
+        paidAmount: Number(r.paid_amount ?? r.paidAmount) || 0,
+        status: r.status || 'unpaid',
+        paidDate: r.paid_date ?? r.paidDate ?? null,
+        ledgerEverCreated: Boolean(r.ledger_ever_created ?? r.ledgerEverCreated)
+      };
+    }
+
     async function saveCloud(table, row) {
       if (typeof queueCloudSave === 'function') {
         try { await queueCloudSave(table, row); return; } catch {}
@@ -488,6 +560,9 @@
       sel.innerHTML = drivers.length
         ? drivers.map(d => `<option value="${esc(d.id)}" data-plate="${esc(normPlate(d.plate))}">${esc(d.name)} (${esc(normPlate(d.plate))})</option>`).join('')
         : `<option value="">Add drivers in Fleet first</option>`;
+      if (typeof window.vtRefreshSelects === 'function') {
+        window.vtRefreshSelects(sel.parentElement || document);
+      }
     }
 
     function refreshTripCountInModal() {
@@ -544,7 +619,6 @@
       renderModalDeductions();
     });
 
-    // Two-way sync: Payout -> Ledger
     async function syncPayoutToLedger(record) {
       if (isSyncing) return;
       isSyncing = true;
@@ -585,7 +659,6 @@
       }
     }
 
-    // Two-way sync: Ledger -> Payout
     function reconcilePayoutsFromLedger(ledgerRows) {
       if (!Array.isArray(ledgerRows) || !payouts.length) return;
       const byPayoutId = new Map();
@@ -639,6 +712,9 @@
 
     window.quickAvailChange = async function (driverId, nextStatus) {
       await updateDriverAvailability(driverId, nextStatus);
+      for (const p of payouts.filter(x => x.driverId === driverId)) {
+        await saveCloud('driver_payouts', toCloudPayout(p));
+      }
       render();
     };
 
@@ -651,6 +727,7 @@
       p.paidDate = new Date().toISOString().slice(0, 10);
       p.ledgerEverCreated = true;
       saveJson(PAYOUTS_KEY, payouts);
+      await saveCloud('driver_payouts', toCloudPayout(p));
       await syncPayoutToLedger(p);
       render();
     };
@@ -673,6 +750,9 @@
       modalDeductions = Array.isArray(p.deductions) ? p.deductions.map(d => ({ ...d })) : [];
       refreshTripCountInModal();
       renderModalDeductions();
+      if (typeof window.vtRefreshSelects === 'function') {
+        window.vtRefreshSelects(document.getElementById('payout-modal'));
+      }
       document.getElementById('payout-modal').classList.add('open');
       lucide.createIcons();
     };
@@ -707,6 +787,7 @@
       if (!p) return;
       payouts = payouts.filter(x => x.id !== payoutId);
       saveJson(PAYOUTS_KEY, payouts);
+      await deleteCloud('driver_payouts', payoutId);
       await syncPayoutToLedger({ ...p, paidAmount: 0 });
       render();
     };
@@ -793,6 +874,10 @@
           </article>
         `;
       }).join('');
+
+      if (typeof window.vtRefreshSelects === 'function') {
+        window.vtRefreshSelects(listEl);
+      }
     }
 
     document.getElementById('open-payout-btn').addEventListener('click', () => {
@@ -806,6 +891,9 @@
       modalDeductions = [];
       refreshTripCountInModal();
       renderModalDeductions();
+      if (typeof window.vtRefreshSelects === 'function') {
+        window.vtRefreshSelects(document.getElementById('payout-modal'));
+      }
       document.getElementById('payout-modal').classList.add('open');
       lucide.createIcons();
     });
@@ -858,6 +946,7 @@
       saveJson(PAYOUTS_KEY, payouts);
 
       await updateDriverAvailability(driverId, avail, leaveFrom, leaveTo);
+      await saveCloud('driver_payouts', toCloudPayout(record));
       await syncPayoutToLedger(record);
 
       document.getElementById('payout-modal').classList.remove('open');
@@ -885,7 +974,6 @@
     document.getElementById('status-filter').addEventListener('change', render);
     document.getElementById('search-input').addEventListener('input', render);
 
-    // Cross-tab two-way sync when ledger changes in expenses.html
     window.addEventListener('storage', e => {
       if (e.key === LEDGER_KEY && !isSyncing) {
         payouts = loadJson(PAYOUTS_KEY);
@@ -902,13 +990,21 @@
       render();
 
       if (typeof cloudLoad === 'function') {
-        const [cDrivers, cTrips, cLedger] = await Promise.all([
+        const [cDrivers, cTrips, cLedger, cPayouts] = await Promise.all([
           cloudLoad('drivers'),
           cloudLoad('trips'),
-          cloudLoad('ledger')
+          cloudLoad('ledger'),
+          cloudLoad('driver_payouts')
         ]);
         if (Array.isArray(cDrivers)) { drivers = cDrivers; saveJson(DRIVERS_KEY, drivers); }
         if (Array.isArray(cTrips)) { trips = cTrips; saveJson(TRIPS_KEY, trips); }
+        if (Array.isArray(cPayouts)) {
+          const cloudRows = cPayouts.map(fromCloudPayout);
+          const cloudIds = new Set(cloudRows.map(r => r.id));
+          const unsyncedLocal = payouts.filter(lp => !cloudIds.has(lp.id));
+          payouts = [...unsyncedLocal, ...cloudRows];
+          saveJson(PAYOUTS_KEY, payouts);
+        }
         if (Array.isArray(cLedger)) {
           saveJson(LEDGER_KEY, cLedger);
           reconcilePayoutsFromLedger(cLedger);

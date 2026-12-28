@@ -48,7 +48,7 @@
       --text-muted: #64748B;
       --text-light: #94A3B8;
       --border: #E2E8F0;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
 
@@ -59,271 +59,274 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      padding-bottom: 88px;
+      padding-bottom: 68px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header */
+    /* Compact Top Header */
     .topbar {
       position: sticky; top: 0; z-index: 100;
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
-      background: transparent; border: none; padding: 6px; cursor: pointer;
+      background: transparent; border: none; padding: 4px; cursor: pointer;
       color: var(--navy); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     }
+    .icon-btn:hover { background: var(--surface-muted); }
     .brand-lockup { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; }
-    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
-    .brand-sub { font-size: 0.65rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 2px; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.58rem; font-weight: 700; color: var(--green); letter-spacing: 0.14em; margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 5px; }
     .notif-wrap { position: relative; }
     .notif-dot {
-      position: absolute; top: 5px; right: 6px; width: 7px; height: 7px;
+      position: absolute; top: 3px; right: 4px; width: 6px; height: 6px;
       background: var(--red); border-radius: 50%; border: 1.5px solid #fff;
     }
     .avatar-btn {
-      width: 34px; height: 34px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
+      width: 28px; height: 28px; border-radius: 50%; background: #E2E8F0; color: var(--navy);
       border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
 
     /* Profile Dropdown */
     .profile-wrap { position: relative; }
     .profile-dropdown {
-      display: none; position: absolute; top: 44px; right: 0; width: 210px;
+      display: none; position: absolute; top: 38px; right: 0; width: 200px;
       background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 6px; z-index: 250;
     }
     .profile-dropdown.open { display: block; }
-    .profile-header { padding: 8px 10px 10px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
-    .profile-name { font-size: 0.85rem; font-weight: 800; color: #0B193C; }
-    .profile-email { font-size: 0.7rem; font-weight: 500; color: #64748B; margin-top: 2px; word-break: break-all; }
+    .profile-header { padding: 7px 9px 8px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+    .profile-name { font-size: 0.8rem; font-weight: 800; color: #0B193C; }
+    .profile-email { font-size: 0.66rem; font-weight: 500; color: #64748B; margin-top: 2px; word-break: break-all; }
     .pm-item {
-      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px;
-      text-decoration: none; font-size: 0.82rem; font-weight: 600; color: #0B193C;
+      display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 6px;
+      text-decoration: none; font-size: 0.78rem; font-weight: 600; color: #0B193C;
     }
     .pm-item:hover { background: #F1F5F9; }
     .pm-auth.signed-in { color: #DC2626; }
 
-    /* Main Container */
+    /* Ultra-Compact Main Container */
     .container {
-      max-width: 600px; margin: 0 auto; padding: 18px 14px;
-      display: flex; flex-direction: column; gap: 14px;
+      max-width: 560px; margin: 0 auto; padding: 10px;
+      display: flex; flex-direction: column; gap: 7px;
     }
-    @media (min-width: 768px) { .container { max-width: 860px; } }
+    @media (min-width: 768px) { .container { max-width: 820px; } }
 
-    /* Period Filter Row */
     .header-row {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
     }
-    .page-title { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.02em; }
+    .page-title { font-size: 1.24rem; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.02em; }
     .page-subtitle {
-      font-size: 0.7rem; font-weight: 700; color: var(--text-light);
-      letter-spacing: 0.08em; text-transform: uppercase; margin: 3px 0 0;
+      font-size: 0.6rem; font-weight: 700; color: var(--text-light);
+      letter-spacing: 0.08em; text-transform: uppercase; margin: 1px 0 0;
     }
-    .controls-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .controls-wrap { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .period-controls {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 4px; border-radius: 8px; box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      padding: 2px; border-radius: 6px;
     }
     .period-btn {
-      border: none; background: transparent; padding: 7px 12px; border-radius: 6px;
-      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      border: none; background: transparent; padding: 4px 8px; border-radius: 4px;
+      font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
       color: var(--text-muted); cursor: pointer;
     }
-    .period-btn.active { background: var(--navy); color: #FFFFFF; }
+    .period-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
     .period-select {
-      border: 1px solid var(--border); background: #F8FAFC; color: var(--navy);
-      border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      border: 1.5px solid #CBD5E1; background: var(--surface); color: var(--navy);
+      border-radius: 999px; padding: 0 9px; height: 27px; font: inherit; font-size: 0.62rem; font-weight: 800;
+      text-transform: uppercase; cursor: pointer;
     }
     .btn-report {
       background: var(--surface); color: var(--navy); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 12px; font-size: 0.7rem; font-weight: 700;
+      border-radius: 999px; padding: 0 9px; height: 27px; font-size: 0.6rem; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-sm);
     }
-    .btn-report:hover { background: var(--surface-muted); }
+    .btn-report:hover { background: var(--surface-muted); border-color: var(--navy); }
 
-    /* 2x2 KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    /* Compact 4-Col KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi-card {
-      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 12px;
-      padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 7px;
+      padding: 7px 9px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
     }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; }
     .kpi-label {
-      font-size: 0.68rem; font-weight: 700; color: var(--text-muted);
+      font-size: 0.54rem; font-weight: 700; color: var(--text-muted);
       letter-spacing: 0.05em; text-transform: uppercase;
     }
-    .kpi-value { font-size: 1.55rem; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.02em; }
+    .kpi-value { font-size: 1.02rem; font-weight: 800; margin: 2px 0 1px; letter-spacing: -0.02em; line-height: 1.1; }
     .val-green { color: var(--green); }
     .val-navy { color: var(--navy); }
-    .kpi-trend { font-size: 0.66rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-trend { font-size: 0.52rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; }
 
-    /* Outstanding Collection Banner */
+    /* Compact Outstanding Collection Banner */
     .pending-banner {
-      width: 100%; border: 1px solid #F1F5F9; background: var(--surface);
-      border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow-sm);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      cursor: pointer; text-align: left; transition: transform 0.15s ease, border-color 0.15s ease;
+      width: 100%; border: 1px solid #EEF2F6; border-left: 3px solid var(--orange); background: var(--surface);
+      border-radius: 7px; padding: 7px 10px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left; transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .pending-banner:hover { border-color: var(--orange); transform: translateY(-1px); }
-    .pending-left { display: flex; align-items: center; gap: 12px; }
+    .pending-left { display: flex; align-items: center; gap: 8px; }
     .pending-icon-box {
-      width: 40px; height: 40px; border-radius: 10px;
+      width: 26px; height: 26px; border-radius: 6px;
       background: var(--orange-bg); color: var(--orange);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .pending-title { font-size: 0.78rem; font-weight: 800; color: var(--orange); text-transform: uppercase; letter-spacing: 0.04em; }
-    .pending-sub { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; }
-    .pending-amount { font-size: 1.45rem; font-weight: 800; color: var(--orange); white-space: nowrap; }
+    .pending-title { font-size: 0.68rem; font-weight: 800; color: var(--orange); text-transform: uppercase; letter-spacing: 0.04em; }
+    .pending-sub { font-size: 0.56rem; font-weight: 700; color: var(--text-muted); margin-top: 1px; text-transform: uppercase; }
+    .pending-amount { font-size: 1.04rem; font-weight: 800; color: var(--orange); white-space: nowrap; }
 
-    /* Upgraded AI Veltrix Report Card */
+    /* Compact AI Veltrix Report Card */
     .ai-card {
-      background: var(--surface); border: 1px solid #EEF2F6; border-top: 3px solid var(--navy);
-      border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; gap: 14px;
+      background: var(--surface); border: 1px solid #EEF2F6; border-top: 2.5px solid var(--navy);
+      border-radius: 7px; padding: 9px 11px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .ai-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .ai-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .ai-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ai-title-wrap { display: flex; align-items: center; gap: 7px; }
     .ai-icon {
-      width: 36px; height: 36px; border-radius: 9px; background: #EEF2FF; color: var(--navy);
+      width: 26px; height: 26px; border-radius: 6px; background: #EEF2FF; color: var(--navy);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .ai-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin: 0; display: flex; align-items: center; gap: 8px; }
+    .ai-title { font-size: 0.86rem; font-weight: 800; color: var(--navy); margin: 0; display: flex; align-items: center; gap: 5px; }
     .ai-badge {
-      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-      background: var(--navy); color: #fff; padding: 2px 7px; border-radius: 999px;
+      font-size: 0.48rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--navy); color: #fff; padding: 1.5px 5px; border-radius: 999px;
     }
-    .ai-sub { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin: 2px 0 0; }
+    .ai-sub { font-size: 0.6rem; font-weight: 600; color: var(--text-muted); margin: 1px 0 0; }
     .btn-analyze {
-      background: var(--navy); color: #FFFFFF; border: none; border-radius: 8px;
-      padding: 10px 14px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--navy); color: #FFFFFF; border: none; border-radius: 6px;
+      padding: 0 9px; height: 26px; font-size: 0.6rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; text-transform: uppercase; letter-spacing: 0.04em;
     }
     .btn-analyze:hover { background: var(--navy-dark); }
 
     .ai-score-bar-wrap {
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    .ai-score-left { display: flex; align-items: center; gap: 12px; }
+    .ai-score-left { display: flex; align-items: center; gap: 8px; }
     .ai-score-circle {
-      width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 1.15rem; font-weight: 800; border: 4px solid var(--green); color: var(--navy); background: #fff; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.86rem; font-weight: 800; border: 2.5px solid var(--green); color: var(--navy); background: #fff; flex-shrink: 0;
     }
     .ai-score-circle.mid { border-color: var(--orange); }
     .ai-score-circle.low { border-color: var(--red); }
-    .ai-score-meta { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
-    .ai-score-meta strong { color: var(--navy); font-size: 0.84rem; display: block; }
+    .ai-score-meta { font-size: 0.62rem; color: var(--text-muted); line-height: 1.3; }
+    .ai-score-meta strong { color: var(--navy); font-size: 0.72rem; display: block; }
     .ai-status-pill {
-      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--green-border);
+      font-size: 0.54rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--green-border);
       background: var(--green-bg); color: var(--green);
     }
     .ai-status-pill.mid { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-border); }
     .ai-status-pill.low { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
 
-    .ai-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ai-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
     @media (min-width: 600px) { .ai-metrics-grid { grid-template-columns: repeat(4, 1fr); } }
     .ai-mini {
-      background: var(--surface); border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px;
+      background: var(--surface); border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 8px;
     }
-    .ai-mini-label { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .ai-mini-val { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
-    .ai-mini-sub { font-size: 0.62rem; color: var(--text-light); margin-top: 2px; font-weight: 600; }
+    .ai-mini-label { font-size: 0.52rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .ai-mini-val { font-size: 0.8rem; font-weight: 800; color: var(--navy); margin-top: 1px; }
+    .ai-mini-sub { font-size: 0.54rem; color: var(--text-light); margin-top: 1px; font-weight: 600; }
 
-    .ai-split-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .ai-split-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
     @media (min-width: 640px) { .ai-split-grid { grid-template-columns: 1fr 1fr; } }
     .ai-panel {
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px;
     }
     .ai-panel-title {
-      font-size: 0.68rem; font-weight: 800; color: var(--navy); letter-spacing: 0.05em;
-      text-transform: uppercase; margin: 0 0 8px; display: flex; align-items: center; gap: 6px;
+      font-size: 0.58rem; font-weight: 800; color: var(--navy); letter-spacing: 0.05em;
+      text-transform: uppercase; margin: 0 0 5px; display: flex; align-items: center; gap: 4px;
     }
-    .cat-bar-row { margin-bottom: 7px; }
+    .cat-bar-row { margin-bottom: 4px; }
     .cat-bar-row:last-child { margin-bottom: 0; }
-    .cat-bar-head { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
-    .cat-bar-track { height: 7px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .cat-bar-head { display: flex; justify-content: space-between; font-size: 0.62rem; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+    .cat-bar-track { height: 5px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
     .cat-bar-fill { height: 100%; background: var(--navy); border-radius: 999px; }
     .cat-bar-fill.orange { background: var(--orange); }
     .cat-bar-fill.red { background: var(--red); }
 
-    .ai-alert-list { display: flex; flex-direction: column; gap: 7px; }
+    .ai-alert-list { display: flex; flex-direction: column; gap: 4px; }
     .ai-alert-item {
-      padding: 9px 11px; border-radius: 8px; font-size: 0.76rem; line-height: 1.4;
-      border-left: 3px solid var(--navy); background: #FFFFFF; border-top: 1px solid #EEF2F6; border-right: 1px solid #EEF2F6; border-bottom: 1px solid #EEF2F6;
+      padding: 5px 8px; border-radius: 5px; font-size: 0.66rem; line-height: 1.3;
+      border-left: 2.5px solid var(--navy); background: #FFFFFF; border-top: 1px solid #EEF2F6; border-right: 1px solid #EEF2F6; border-bottom: 1px solid #EEF2F6;
     }
     .ai-alert-item.crit { border-left-color: var(--red); background: var(--red-bg); }
     .ai-alert-item.warn { border-left-color: var(--orange); background: var(--orange-bg); }
     .ai-alert-item.good { border-left-color: var(--green); background: var(--green-bg); }
 
     .ai-quick-ask {
-      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-      padding-top: 8px; border-top: 1px dashed var(--border);
+      display: flex; gap: 4px; flex-wrap: wrap; align-items: center;
+      padding-top: 5px; border-top: 1px dashed var(--border);
     }
     .ai-chip {
       background: var(--surface-muted); color: var(--navy); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 11px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 3px 8px; font-size: 0.58rem; font-weight: 700; cursor: pointer;
     }
     .ai-chip:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
     .ai-answer-box {
       display: none; background: var(--blue-bg); border: 1px solid #BFDBFE; color: var(--navy);
-      border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; line-height: 1.45; margin-top: 6px;
+      border-radius: 6px; padding: 6px 9px; font-size: 0.68rem; line-height: 1.35;
     }
     .ai-answer-box.show { display: block; }
 
-    /* Monthly Performance Bar Chart */
+    /* Compact Monthly Performance Bar Chart */
     .chart-card {
-      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 12px;
-      padding: 18px; box-shadow: var(--shadow-sm);
+      background: var(--surface); border: 1px solid #EEF2F6; border-top: 2.5px solid var(--green);
+      border-radius: 7px; padding: 9px 11px; box-shadow: var(--shadow-sm);
     }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .chart-title { font-size: 0.82rem; font-weight: 800; color: var(--navy); letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
-    .chart-legend { display: flex; align-items: center; gap: 14px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+    .chart-title { font-size: 0.68rem; font-weight: 800; color: var(--navy); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
+    .chart-legend { display: flex; align-items: center; gap: 8px; font-size: 0.6rem; font-weight: 700; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 2px; }
     .legend-dot.income { background: var(--green); }
     .legend-dot.expense { background: var(--orange); }
 
-    .chart-body { display: flex; align-items: flex-end; gap: 12px; height: 220px; padding-top: 10px; }
+    .chart-body { display: flex; align-items: flex-end; gap: 6px; height: 142px; padding-top: 4px; }
     .y-axis {
-      display: flex; flex-direction: column; justify-content: space-between; height: 190px;
-      font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-align: right; padding-right: 4px;
+      display: flex; flex-direction: column; justify-content: space-between; height: 120px;
+      font-size: 0.56rem; font-weight: 600; color: var(--text-muted); text-align: right; padding-right: 3px;
     }
     .bars-area {
       flex: 1; display: flex; align-items: flex-end; justify-content: space-around;
-      height: 190px; border-bottom: 1px solid var(--border); padding-bottom: 0; gap: 8px;
+      height: 120px; border-bottom: 1px solid var(--border); gap: 5px;
     }
     .month-group { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; flex: 1; }
-    .bar-pair { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 100%; width: 100%; }
+    .bar-pair { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 100%; width: 100%; }
     .bar {
-      width: 24px; max-width: 38%; border-radius: 5px 5px 0 0; min-height: 4px;
+      width: 16px; max-width: 40%; border-radius: 3px 3px 0 0; min-height: 4px;
       transition: height 0.35s ease, opacity 0.2s ease; cursor: pointer;
     }
     .bar:hover { opacity: 0.85; }
     .bar.income { background: var(--green); }
     .bar.expense { background: var(--orange); }
-    .x-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 8px; }
+    .x-label { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
 
-    /* Live Operational Feed */
+    /* Compact Live Operational Feed */
     .feed-card {
-      background: var(--surface); border: 1px solid #EEF2F6; border-radius: 12px;
-      padding: 16px 18px; box-shadow: var(--shadow-sm);
+      background: var(--surface); border: 1px solid #EEF2F6; border-top: 2.5px solid var(--navy);
+      border-radius: 7px; padding: 9px 11px; box-shadow: var(--shadow-sm);
     }
     .feed-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid #F1F5F9; font-size: 0.78rem;
+      padding: 5px 0; border-bottom: 1px solid #F1F5F9; font-size: 0.68rem; gap: 8px;
     }
     .feed-item:last-child { border-bottom: none; }
-    .feed-title { font-weight: 700; color: var(--navy); }
-    .feed-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+    .feed-title { font-weight: 800; color: var(--navy); font-size: 0.72rem; }
+    .feed-sub { font-size: 0.58rem; color: var(--text-muted); margin-top: 1px; }
     .status-pill {
-      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border);
+      font-size: 0.52rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 1.5px 6px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
     }
     .status-pill.pending { color: var(--orange); background: var(--orange-bg); border-color: var(--orange-border); }
     .status-pill.paid { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
@@ -331,24 +334,24 @@
     /* Modal */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.45);
-      z-index: 300; align-items: center; justify-content: center; padding: 16px;
+      z-index: 300; align-items: center; justify-content: center; padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); width: 100%; max-width: 560px; border-radius: 12px;
-      padding: 20px; box-shadow: var(--shadow-md); max-height: 88vh; overflow-y: auto;
+      background: var(--surface); width: 100%; max-width: 460px; border-radius: 12px;
+      padding: 14px; box-shadow: var(--shadow-md); max-height: 88vh; overflow-y: auto;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .modal-title { font-size: 0.92rem; font-weight: 800; color: var(--navy); margin: 0; }
     .pending-trip-item {
-      border: 1px solid var(--border); border-left: 4px solid var(--orange);
-      border-radius: 8px; padding: 12px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      border: 1px solid var(--border); border-left: 3px solid var(--orange);
+      border-radius: 7px; padding: 7px 10px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
     }
-    .pt-plate { font-size: 0.92rem; font-weight: 800; color: var(--navy); }
-    .pt-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
-    .pt-due { font-size: 1rem; font-weight: 800; color: var(--orange); text-align: right; white-space: nowrap; }
-    .pt-fare { font-size: 0.68rem; color: var(--text-muted); text-align: right; margin-top: 2px; }
+    .pt-plate { font-size: 0.8rem; font-weight: 800; color: var(--navy); }
+    .pt-meta { font-size: 0.62rem; color: var(--text-muted); margin-top: 1px; line-height: 1.3; }
+    .pt-due { font-size: 0.86rem; font-weight: 800; color: var(--orange); text-align: right; white-space: nowrap; }
+    .pt-fare { font-size: 0.58rem; color: var(--text-muted); text-align: right; margin-top: 1px; }
 
     /* Slide-out Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 25, 60, 0.35); z-index: 200; }
@@ -366,13 +369,13 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      align-items: center; padding: 8px 0 10px; z-index: 150;
+      align-items: center; padding: 5px 0 7px; z-index: 150;
     }
     .nav-tab {
-      display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
-      color: var(--text-light); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; flex: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
+      color: var(--text-light); font-size: 0.56rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; flex: 1;
     }
-    .nav-tab i { width: 20px; height: 20px; }
+    .nav-tab i { width: 17px; height: 17px; }
     .nav-tab.active { color: var(--navy); }
 
     @media print {
@@ -393,6 +396,7 @@
     <a href="index.html" class="active">Dashboard</a>
     <a href="trips.html">Trips</a>
     <a href="expenses.html">Expenses</a>
+    <a href="ledger.html">Ledger Book</a>
     <a href="fleet.html">Fleet</a>
     <a href="tracking.html">Live GPS</a>
     <a href="about.html">About</a>
@@ -414,22 +418,22 @@
     <div class="topbar-right">
       <div class="notif-wrap">
         <button class="icon-btn" aria-label="Notifications" onclick="openPendingModal()">
-          <i data-lucide="bell"></i>
+          <i data-lucide="bell" style="width:17px;height:17px;"></i>
         </button>
         <span class="notif-dot"></span>
       </div>
       <div class="profile-wrap">
         <button class="avatar-btn" id="profile-btn" type="button" aria-label="User Menu">
-          <i data-lucide="user" style="width:18px;height:18px;"></i>
+          <i data-lucide="user" style="width:15px;height:15px;"></i>
         </button>
         <div class="profile-dropdown" id="profile-dropdown">
           <div class="profile-header">
             <div class="profile-name" id="pm-name">Guest User</div>
             <div class="profile-email" id="pm-email">Not signed in</div>
           </div>
-          <a href="about.html" class="pm-item"><i data-lucide="user" style="width:15px;height:15px;"></i> Profile</a>
+          <a href="about.html" class="pm-item"><i data-lucide="user" style="width:14px;height:14px;"></i> Profile</a>
           <a href="login.html" class="pm-item pm-auth" id="pm-auth-btn">
-            <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+            <i data-lucide="log-in" style="width:14px;height:14px;"></i>
             <span id="pm-auth-text">Sign In</span>
           </a>
         </div>
@@ -448,25 +452,25 @@
         <div class="period-controls">
           <button class="period-btn active" id="btn-all" type="button">All</button>
           <button class="period-btn" id="btn-month" type="button">Month-Wise</button>
-          <select class="period-select" id="month-select" style="display:none;"></select>
         </div>
+        <select class="period-select" id="month-select" style="display:none;"></select>
         <button class="btn-report" type="button" onclick="exportVeltrixReportCsv()" data-admin-only>
-          <i data-lucide="download" style="width:14px;height:14px;"></i>
+          <i data-lucide="download" style="width:11px;height:11px;"></i>
           CSV
         </button>
         <button class="btn-report" type="button" onclick="window.print()">
-          <i data-lucide="printer" style="width:14px;height:14px;"></i>
+          <i data-lucide="printer" style="width:11px;height:11px;"></i>
           Print
         </button>
       </div>
     </div>
 
-    <!-- 2x2 KPI Summary -->
+    <!-- Compact KPI Summary -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">Total Revenue</span>
-          <i data-lucide="indian-rupee" style="width:18px;height:18px;color:var(--green);"></i>
+          <i data-lucide="indian-rupee" style="width:14px;height:14px;color:var(--green);"></i>
         </div>
         <div class="kpi-value val-green" id="kpi-revenue">₹0</div>
         <div class="kpi-trend" id="kpi-rev-sub">SUM OF TOTAL FARE</div>
@@ -474,7 +478,7 @@
       <div class="kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">Net Profit</span>
-          <i data-lucide="trending-up" style="width:18px;height:18px;color:var(--green);"></i>
+          <i data-lucide="trending-up" style="width:14px;height:14px;color:var(--green);"></i>
         </div>
         <div class="kpi-value val-green" id="kpi-profit">₹0</div>
         <div class="kpi-trend" id="kpi-profit-sub">SUM OF TRIP NET PROFIT</div>
@@ -482,7 +486,7 @@
       <div class="kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">Active Trucks</span>
-          <i data-lucide="truck" style="width:18px;height:18px;color:var(--navy);"></i>
+          <i data-lucide="truck" style="width:14px;height:14px;color:var(--navy);"></i>
         </div>
         <div class="kpi-value val-navy" id="kpi-trucks">0/0</div>
         <div class="kpi-trend">FLEET OPERATIONAL</div>
@@ -490,7 +494,7 @@
       <div class="kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">Ongoing Trips</span>
-          <i data-lucide="map-pin" style="width:18px;height:18px;color:var(--green);"></i>
+          <i data-lucide="map-pin" style="width:14px;height:14px;color:var(--green);"></i>
         </div>
         <div class="kpi-value val-green" id="kpi-ongoing">0</div>
         <div class="kpi-trend" id="kpi-trips-sub">TOTAL TRIPS</div>
@@ -501,7 +505,7 @@
     <button class="pending-banner" type="button" onclick="openPendingModal()">
       <div class="pending-left">
         <div class="pending-icon-box">
-          <i data-lucide="wallet" style="width:20px;height:20px;"></i>
+          <i data-lucide="wallet" style="width:15px;height:15px;"></i>
         </div>
         <div>
           <div class="pending-title">Outstanding Fleet Collection</div>
@@ -511,12 +515,12 @@
       <div class="pending-amount" id="pending-total">₹0</div>
     </button>
 
-    <!-- Upgraded AI Veltrix Report -->
+    <!-- Compact AI Veltrix Report -->
     <section class="ai-card">
       <div class="ai-header">
         <div class="ai-title-wrap">
           <div class="ai-icon">
-            <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+            <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
           </div>
           <div>
             <h2 class="ai-title">Veltrix AI Advisor <span class="ai-badge">Pro Engine</span></h2>
@@ -524,14 +528,14 @@
           </div>
         </div>
         <button class="btn-analyze" type="button" onclick="runVeltrixReport(true)">
-          <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
-          Run Deep Audit
+          <i data-lucide="refresh-cw" style="width:11px;height:11px;"></i>
+          Deep Audit
         </button>
       </div>
-      <div id="report-output" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div id="report-output" style="display:flex;flex-direction:column;gap:6px;"></div>
     </section>
 
-    <!-- Monthly Performance Bar Chart -->
+    <!-- Compact Monthly Performance Bar Chart -->
     <section class="chart-card">
       <div class="chart-header">
         <h2 class="chart-title">Monthly Performance</h2>
@@ -546,9 +550,9 @@
       </div>
     </section>
 
-    <!-- Live Operational Feed -->
+    <!-- Compact Live Operational Feed -->
     <section class="feed-card">
-      <h2 class="chart-title" style="margin-bottom:8px;">Live Operational Feed</h2>
+      <h2 class="chart-title" style="margin-bottom:4px;">Live Operational Feed</h2>
       <div id="feed-list"></div>
     </section>
   </main>
@@ -575,14 +579,12 @@
   <script>
     lucide.createIcons();
 
-    // Drawer toggle
     const menuBtn = document.getElementById('menu-btn');
     const drawer = document.getElementById('drawer');
     const drawerBackdrop = document.getElementById('drawer-backdrop');
     menuBtn.addEventListener('click', () => { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); });
     drawerBackdrop.addEventListener('click', () => { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); });
 
-    // Storage Keys
     const TRIPS_KEY = 'veltrix-trip-logs';
     const FLEET_KEY = 'veltrix-fleet-registry';
     const BANKS_KEY = 'veltrix-bank-accounts';
@@ -722,7 +724,6 @@
       const totalNetProfit = list.reduce((sum, t) => sum + t.netProfit, 0);
       const ongoingCount = list.filter(t => t.status === 'ongoing' || t.status === 'on-trip').length;
 
-      // Outstanding Collection always totals pending amounts across ALL months
       const pendingTrips = trips.filter(t => t.pending > 0);
       const totalPending = pendingTrips.reduce((sum, t) => sum + t.pending, 0);
       const operationalTrucks = fleet.filter(f => f.status !== 'maintenance').length;
@@ -761,7 +762,7 @@
 
       const barsEl = document.getElementById('chart-bars');
       if (keys.length === 0) {
-        barsEl.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;margin:auto;">No trip data yet.</div>`;
+        barsEl.innerHTML = `<div style="color:var(--text-muted);font-size:0.7rem;margin:auto;">No trip data yet.</div>`;
         return;
       }
       barsEl.innerHTML = keys.map(k => {
@@ -786,7 +787,7 @@
     function renderFeed(list) {
       const feed = document.getElementById('feed-list');
       if (list.length === 0) {
-        feed.innerHTML = `<div style="color:var(--text-muted);font-size:0.8rem;padding:10px 0;">No trips found yet. Add trips in the Trips tab.</div>`;
+        feed.innerHTML = `<div style="color:var(--text-muted);font-size:0.7rem;padding:6px 0;">No trips found yet. Add trips in the Trips tab.</div>`;
         return;
       }
       feed.innerHTML = list.slice(0, 6).map(t => `
@@ -802,7 +803,6 @@
       `).join('');
     }
 
-    // ---- UPGRADED AI ANALYTICS ENGINE ----
     let lastAiSnapshot = null;
 
     function runVeltrixReport(clicked) {
@@ -827,7 +827,6 @@
       const collectionRisk = rev > 0 ? (pending / rev) * 100 : 0;
       const avgProfitPerTrip = profit / list.length;
 
-      // Expense category breakdown
       const catTotals = {};
       list.forEach(t => {
         t.expensesArr.forEach(e => {
@@ -837,7 +836,6 @@
       });
       const catRanked = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
 
-      // Truck, Client & Route Rankings
       const byTruck = {}, byClient = {}, byRoute = {};
       const activePlates = new Set();
       list.forEach(t => {
@@ -864,17 +862,14 @@
       const topRoute = Object.entries(byRoute).sort((a, b) => b[1].profit - a[1].profit)[0];
       const biggestDebtor = Object.entries(byClient).sort((a, b) => b[1].pending - a[1].pending)[0];
 
-      // Anomalies
       const lossTrips = list.filter(t => t.netProfit < 0);
       const highExpTrips = list.filter(t => t.fare > 0 && (t.expense / t.fare) > 0.75);
       const idleTrucks = fleet
         .map(f => (f.plate || f.truckPlate || '').toUpperCase())
         .filter(p => p && !activePlates.has(p));
 
-      // Fleet Utilization
       const utilizationPct = fleet.length > 0 ? Math.min(100, Math.round((activePlates.size / fleet.length) * 100)) : 0;
 
-      // Composite Fleet Health Score (0-100)
       const marginScore = Math.max(0, Math.min(40, (margin / 45) * 40));
       const fuelScore = fuelRatio <= 32 ? 25 : Math.max(0, 25 - (fuelRatio - 32) * 1.2);
       const collectionScore = Math.max(0, 25 - (collectionRisk * 0.4));
@@ -883,61 +878,57 @@
       const gradeClass = healthScore >= 75 ? '' : (healthScore >= 50 ? 'mid' : 'low');
       const gradeLabel = healthScore >= 75 ? 'HEALTHY' : (healthScore >= 50 ? 'MODERATE' : 'ATTENTION');
 
-      // Savings Projection
       const fuelSavings = fuelRatio > 32 ? Math.round(((fuelRatio - 32) / 100) * rev) : 0;
 
-      // Save snapshot for quick Q&A chips
       lastAiSnapshot = {
         scopeLabel, rev, profit, exp, fuel, pending, totalBankCash,
         margin, fuelRatio, collectionRisk, avgProfitPerTrip,
         topTruck, topClient, topRoute, biggestDebtor, lossTrips, idleTrucks, fuelSavings
       };
 
-      // Build prioritized insights
       const alerts = [];
       if (lossTrips.length > 0) {
         alerts.push({
           cls: 'crit',
-          text: `<strong>Loss Alert (${lossTrips.length} Trip${lossTrips.length > 1 ? 's' : ''}):</strong> ${lossTrips.map(t => `${escapeHtml(t.id)} (${inr(t.netProfit)})`).join(', ')} operated at a loss. Audit freight rate or unexpected repair/fuel bills.`
+          text: `<strong>Loss Alert (${lossTrips.length}):</strong> ${lossTrips.map(t => `${escapeHtml(t.id)} (${inr(t.netProfit)})`).join(', ')}.`
         });
       }
       if (pending > 0 && biggestDebtor) {
         alerts.push({
           cls: collectionRisk > 25 ? 'crit' : 'warn',
-          text: `<strong>Collection Priority:</strong> ${inr(pending)} (${collectionRisk.toFixed(1)}% of revenue) is unpaid. Highest due: <strong>${escapeHtml(biggestDebtor[0])}</strong> (${inr(biggestDebtor[1].pending)}).`
+          text: `<strong>Collection Due:</strong> ${inr(pending)} (${collectionRisk.toFixed(1)}%). Highest: <strong>${escapeHtml(biggestDebtor[0])}</strong> (${inr(biggestDebtor[1].pending)}).`
         });
       } else {
-        alerts.push({ cls: 'good', text: `<strong>Collections Clean:</strong> All ${list.length} trip(s) in ${scopeLabel} are settled.` });
+        alerts.push({ cls: 'good', text: `<strong>Collections Clean:</strong> All ${list.length} trip(s) settled.` });
       }
       if (fuelRatio > 35) {
         alerts.push({
           cls: 'warn',
-          text: `<strong>Fuel Cost Warning (${fuelRatio.toFixed(1)}%):</strong> Exceeds the 35% benchmark. Bringing fuel down to 32% adds ~<strong>${inr(fuelSavings)}</strong> to profit.`
+          text: `<strong>Fuel Watch (${fuelRatio.toFixed(1)}%):</strong> Target 32% to save ~<strong>${inr(fuelSavings)}</strong>.`
         });
       }
       if (highExpTrips.length > 0 && lossTrips.length === 0) {
         alerts.push({
           cls: 'warn',
-          text: `<strong>Thin Margin Watch:</strong> ${highExpTrips.length} trip(s) spent over 75% of freight fare on expenses.`
+          text: `<strong>Thin Margin:</strong> ${highExpTrips.length} trip(s) exceeded 75% expense ratio.`
         });
       }
       if (idleTrucks.length > 0) {
         alerts.push({
           cls: 'warn',
-          text: `<strong>Idle Asset Alert:</strong> ${idleTrucks.length} registered truck(s) had 0 trips in this period: ${idleTrucks.slice(0, 4).map(escapeHtml).join(', ')}.`
+          text: `<strong>Idle Trucks (${idleTrucks.length}):</strong> ${idleTrucks.slice(0, 4).map(escapeHtml).join(', ')}.`
         });
       }
       if (topTruck) {
         alerts.push({
           cls: 'good',
-          text: `<strong>Top Performer:</strong> <strong>${escapeHtml(topTruck[0])}</strong> earned <strong>${inr(topTruck[1].profit)}</strong> across ${topTruck[1].trips} trip(s).`
+          text: `<strong>Top Truck:</strong> <strong>${escapeHtml(topTruck[0])}</strong> (${inr(topTruck[1].profit)}).`
         });
       }
 
-      // Expense bar rows
       const maxCat = catRanked.length > 0 ? catRanked[0][1] : 1;
       const catHtml = catRanked.length === 0
-        ? `<div style="font-size:0.74rem;color:var(--text-muted);">No itemized trip expenses logged yet.</div>`
+        ? `<div style="font-size:0.64rem;color:var(--text-muted);">No itemized trip expenses logged yet.</div>`
         : catRanked.slice(0, 5).map(([cat, amt]) => {
             const pct = exp > 0 ? (amt / exp) * 100 : 0;
             const barW = Math.max(4, Math.round((amt / maxCat) * 100));
@@ -956,7 +947,7 @@
             <div class="ai-score-circle ${gradeClass}">${healthScore}</div>
             <div class="ai-score-meta">
               <strong>Fleet Health Score • ${scopeLabel}</strong>
-              Avg profit ${inr(avgProfitPerTrip)}/trip • Bank cash ${inr(totalBankCash)}${clicked ? ' • Refreshed' : ''}
+              Avg ${inr(avgProfitPerTrip)}/trip • Bank ${inr(totalBankCash)}${clicked ? ' • Refreshed' : ''}
             </div>
           </div>
           <span class="ai-status-pill ${gradeClass}">${gradeLabel}</span>
@@ -975,7 +966,7 @@
           </div>
           <div class="ai-mini">
             <div class="ai-mini-label">Top Client</div>
-            <div class="ai-mini-val" style="font-size:0.8rem;">${topClient ? escapeHtml(topClient[0].slice(0, 14)) : '—'}</div>
+            <div class="ai-mini-val" style="font-size:0.72rem;">${topClient ? escapeHtml(topClient[0].slice(0, 14)) : '—'}</div>
             <div class="ai-mini-sub">${topClient ? inr(topClient[1].profit) + ' profit' : 'No data'}</div>
           </div>
           <div class="ai-mini">
@@ -987,11 +978,11 @@
 
         <div class="ai-split-grid">
           <div class="ai-panel">
-            <h3 class="ai-panel-title"><i data-lucide="pie-chart" style="width:13px;height:13px;"></i> Expense Breakdown</h3>
+            <h3 class="ai-panel-title"><i data-lucide="pie-chart" style="width:11px;height:11px;"></i> Expense Breakdown</h3>
             ${catHtml}
           </div>
           <div class="ai-panel">
-            <h3 class="ai-panel-title"><i data-lucide="radar" style="width:13px;height:13px;"></i> AI Action Alerts</h3>
+            <h3 class="ai-panel-title"><i data-lucide="radar" style="width:11px;height:11px;"></i> AI Action Alerts</h3>
             <div class="ai-alert-list">
               ${alerts.slice(0, 4).map(a => `<div class="ai-alert-item ${a.cls}">${a.text}</div>`).join('')}
             </div>
@@ -999,10 +990,10 @@
         </div>
 
         <div class="ai-quick-ask">
-          <span style="font-size:0.65rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Ask AI:</span>
+          <span style="font-size:0.56rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Ask AI:</span>
           <button class="ai-chip" type="button" onclick="askAi('route')">Best Route?</button>
           <button class="ai-chip" type="button" onclick="askAi('collect')">Who Owes Most?</button>
-          <button class="ai-chip" type="button" onclick="askAi('save')">How to Increase Profit?</button>
+          <button class="ai-chip" type="button" onclick="askAi('save')">Increase Profit?</button>
           <button class="ai-chip" type="button" onclick="askAi('cash')">Cash Health?</button>
         </div>
         <div class="ai-answer-box" id="ai-answer-box"></div>
@@ -1029,10 +1020,10 @@
         if (d.lossTrips.length > 0) tips.push(`re-price ${d.lossTrips.length} loss-making trip(s)`);
         if (d.idleTrucks.length > 0) tips.push(`dispatch ${d.idleTrucks.length} idle truck(s)`);
         msg = tips.length > 0
-          ? `<strong>Profit Growth Plan:</strong> Focus on these actions — ${tips.join(', ')}.`
-          : `Your fleet margin (${d.margin.toFixed(1)}%) and fuel efficiency (${d.fuelRatio.toFixed(1)}%) look solid. Scale trip volume on your top route <strong>${d.topRoute ? escapeHtml(d.topRoute[0]) : ''}</strong>.`;
+          ? `<strong>Profit Growth Plan:</strong> Focus on — ${tips.join(', ')}.`
+          : `Margin (${d.margin.toFixed(1)}%) and fuel efficiency (${d.fuelRatio.toFixed(1)}%) look solid. Scale on <strong>${d.topRoute ? escapeHtml(d.topRoute[0]) : ''}</strong>.`;
       } else if (topic === 'cash') {
-        msg = `<strong>Liquidity Check:</strong> Linked bank balance is <strong>${inr(d.totalBankCash)}</strong> against <strong>${inr(d.pending)}</strong> pending freight receivables. ${d.totalBankCash >= d.pending ? 'Short-term cash reserves comfortably cover your pending receivables.' : 'Collect pending dues soon to strengthen working capital.'}`;
+        msg = `<strong>Liquidity Check:</strong> Bank balance is <strong>${inr(d.totalBankCash)}</strong> vs <strong>${inr(d.pending)}</strong> pending receivables. ${d.totalBankCash >= d.pending ? 'Cash reserves cover pending dues.' : 'Collect pending dues soon.'}`;
       }
       box.innerHTML = msg;
       box.classList.add('show');
@@ -1055,13 +1046,12 @@
       URL.revokeObjectURL(url);
     }
 
-    // Pending Collection Modal (All Months)
     const pendingModal = document.getElementById('pending-modal');
     function openPendingModal() {
       const list = trips.filter(t => t.pending > 0);
       const container = document.getElementById('pending-trip-list');
       if (list.length === 0) {
-        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;font-weight:600;">No payment-pending trips across any month.</div>`;
+        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:14px;font-weight:600;">No payment-pending trips across any month.</div>`;
       } else {
         container.innerHTML = list.map(t => `
           <div class="pending-trip-item">
@@ -1081,7 +1071,6 @@
     document.getElementById('close-pending-btn').addEventListener('click', () => pendingModal.classList.remove('open'));
     pendingModal.addEventListener('click', e => { if (e.target === pendingModal) pendingModal.classList.remove('open'); });
 
-    // Filter controls
     const btnAll = document.getElementById('btn-all');
     const btnMonth = document.getElementById('btn-month');
     const monthSelect = document.getElementById('month-select');
@@ -1107,7 +1096,6 @@
       renderDashboard();
     });
 
-    // Profile Dropdown Logic
     const profileBtn = document.getElementById('profile-btn');
     const profileDropdown = document.getElementById('profile-dropdown');
     function updateProfileMenu() {

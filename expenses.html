@@ -332,7 +332,26 @@
       background: var(--surface); width: 100%; max-width: 420px; border-radius: 14px;
       padding: 16px; box-shadow: var(--shadow-md); max-height: 92vh; overflow-y: auto;
     }
-    .modal-lg { max-width: 520px; padding: 20px; }
+    .modal-lg {
+      max-width: 520px;
+      min-height: 82vh;
+      max-height: 94vh;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-lg #entry-form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .modal-lg .form-group {
+      margin-bottom: 14px;
+    }
+    .modal-lg #modal-submit-btn {
+      margin-top: auto !important;
+      height: 44px;
+    } { max-width: 520px; padding: 20px; }
     .modal-sms { max-width: 550px; padding: 20px; }
     .modal-qr  { max-width: 380px; padding: 18px; text-align: center; }
 

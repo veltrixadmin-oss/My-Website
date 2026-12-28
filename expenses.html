@@ -112,17 +112,10 @@
 
     /* Compact Bank Accounts Card */
     .bank-card {
-      position: relative;
-      background: var(--surface);
-      color: var(--navy);
-      border: 1px solid var(--border);
-      border-top: 2.5px solid var(--navy);
-      border-radius: 8px;
-      padding: 9px 11px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      position: relative; background: var(--surface); color: var(--navy);
+      border: 1px solid var(--border); border-top: 2.5px solid var(--navy);
+      border-radius: 8px; padding: 9px 11px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 6px;
     }
     .pin-corner-btn {
       position: absolute; top: 7px; right: 7px; width: 24px; height: 24px;
@@ -213,7 +206,7 @@
       display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 230px; flex-wrap: wrap;
     }
 
-    /* Custom Stylish Month Dropdown (Matches trips.html) */
+    /* Custom Stylish Month Dropdown */
     .month-dropdown { position: relative; display: inline-block; }
     .month-trigger {
       display: inline-flex; align-items: center; gap: 6px;
@@ -351,52 +344,98 @@
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
     /* Stylish Date / Calendar Input */
-    input[type="date"] {
-      position: relative;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-      border: 1.5px solid #CBD5E1;
-      border-radius: 8px;
-      font-weight: 700;
-      color: var(--navy);
-      cursor: pointer;
+    .date-field-wrap {
+      position: relative; display: flex; align-items: center;
     }
-    input[type="date"]:hover { border-color: var(--navy); }
+    .date-field-wrap i {
+      position: absolute; left: 9px; width: 14px; height: 14px;
+      color: var(--moroccan-blue); pointer-events: none; z-index: 2;
+    }
+    input[type="date"] {
+      width: 100%; height: 34px; padding: 6px 8px 6px 30px !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border: 1.5px solid #CBD5E1; border-radius: 10px !important;
+      font-weight: 800; font-size: 0.74rem; color: var(--navy);
+      letter-spacing: 0.02em; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(11, 25, 60, 0.05);
+      transition: all 0.18s ease;
+    }
+    input[type="date"]:hover {
+      border-color: var(--moroccan-blue); box-shadow: 0 4px 10px rgba(25, 82, 154, 0.1);
+    }
+    input[type="date"]:focus {
+      outline: none; border-color: var(--moroccan-blue);
+      box-shadow: 0 0 0 3px rgba(25, 82, 154, 0.14); background: #FFFFFF;
+    }
     input[type="date"]::-webkit-calendar-picker-indicator {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230B193C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2' ry='2'/%3E%3Cline x1='16' x2='16' y1='2' y2='6'/%3E%3Cline x1='8' x2='8' y1='2' y2='6'/%3E%3Cline x1='3' x2='21' y1='10' y2='10'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: center;
-      cursor: pointer;
-      opacity: 0.85;
-      padding: 2px;
-      border-radius: 4px;
+      cursor: pointer; opacity: 0.75; padding: 3px; border-radius: 5px;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
     input[type="date"]::-webkit-calendar-picker-indicator:hover {
-      opacity: 1;
-      background-color: #E2E8F0;
+      opacity: 1; background-color: #E2E8F0;
     }
 
-    /* Stylish Trip ID Dropdown Selector */
-    select#e-trip, select#s-trip {
-      appearance: none;
-      -webkit-appearance: none;
-      background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%);
-      border: 1.5px solid #93C5FD;
-      border-radius: 8px;
-      color: var(--moroccan-blue);
-      font-weight: 800;
-      padding-right: 26px;
-      cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2319529A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
+    /* Custom Stylish Trip ID & Category Pickers */
+    .custom-picker { position: relative; width: 100%; }
+    .custom-picker-trigger {
+      width: 100%; height: 34px; padding: 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font: inherit; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.02em;
+      cursor: pointer; border-radius: 10px; transition: all 0.18s ease;
     }
-    select#e-trip:hover, select#s-trip:hover {
-      border-color: var(--moroccan-blue);
+    .trip-picker .custom-picker-trigger {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
+      border: 1.5px solid #93C5FD; color: var(--moroccan-blue);
+      box-shadow: 0 2px 6px rgba(25, 82, 154, 0.08);
     }
-    select#e-trip:focus, select#s-trip:focus {
-      border-color: var(--moroccan-blue);
-      box-shadow: 0 0 0 3px rgba(25, 82, 154, 0.14);
+    .trip-picker .custom-picker-trigger:hover,
+    .trip-picker.open .custom-picker-trigger {
+      border-color: var(--moroccan-blue); box-shadow: 0 0 0 3px rgba(25, 82, 154, 0.14);
     }
+    .cat-picker .custom-picker-trigger {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1.5px solid #CBD5E1; color: var(--navy);
+      box-shadow: 0 2px 6px rgba(11, 25, 60, 0.05);
+    }
+    .cat-picker .custom-picker-trigger:hover,
+    .cat-picker.open .custom-picker-trigger {
+      border-color: var(--navy); box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.1);
+    }
+    .cp-left { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+    .cp-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cp-chevron { width: 14px; height: 14px; flex-shrink: 0; transition: transform 0.2s ease; }
+    .custom-picker.open .cp-chevron { transform: rotate(180deg); }
+
+    .custom-picker-menu {
+      display: none; position: absolute; top: calc(100% + 5px); left: 0; right: 0;
+      max-height: 210px; overflow-y: auto; background: #FFFFFF;
+      border: 1px solid #CBD5E1; border-radius: 12px; padding: 5px;
+      box-shadow: 0 14px 32px rgba(11, 25, 60, 0.18); z-index: 320;
+      animation: vtDropIn 0.15s ease-out;
+    }
+    .custom-picker.open .custom-picker-menu { display: flex; flex-direction: column; gap: 2px; }
+    .cp-option {
+      width: 100%; border: none; background: transparent; border-radius: 8px;
+      padding: 6px 9px; display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; text-align: left; cursor: pointer; transition: background 0.12s ease;
+    }
+    .cp-option:hover { background: #F1F5F9; }
+    .trip-picker .cp-option:hover { background: #EFF6FF; }
+    .cp-option.active { background: var(--navy); color: #FFFFFF; }
+    .cp-opt-main { display: flex; align-items: center; gap: 7px; }
+    .cp-opt-text { display: flex; flex-direction: column; gap: 1px; }
+    .cp-opt-title { font-size: 0.72rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+    .trip-picker .cp-opt-title { color: var(--moroccan-blue); }
+    .cp-option.active .cp-opt-title { color: #FFFFFF; }
+    .cp-opt-sub { font-size: 0.58rem; font-weight: 600; color: var(--text-muted); }
+    .cp-option.active .cp-opt-sub { color: #CBD5E1; }
+    .cp-opt-icon {
+      width: 24px; height: 24px; border-radius: 6px; background: var(--surface-muted);
+      color: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cp-option.active .cp-opt-icon { background: rgba(255,255,255,0.18); color: #FFFFFF; }
+    .cp-opt-check { width: 13px; height: 13px; color: #FFFFFF; opacity: 0; flex-shrink: 0; }
+    .cp-option.active .cp-opt-check { opacity: 1; }
 
     /* Stylish 4-Digit PIN Modal */
     .pin-modal {
@@ -689,7 +728,10 @@
         <div class="form-row">
           <div class="form-group">
             <label>Date</label>
-            <input type="date" id="s-date" required>
+            <div class="date-field-wrap">
+              <i data-lucide="calendar-days"></i>
+              <input type="date" id="s-date" required>
+            </div>
           </div>
           <div class="form-group">
             <label>Paid By</label>
@@ -711,28 +753,29 @@
           </div>
           <div class="form-group">
             <label>Trip ID (Auto-Captured)</label>
-            <select id="s-trip">
-              <option value="">— No Trip ID —</option>
-            </select>
+            <div class="custom-picker trip-picker" id="s-trip-picker">
+              <button type="button" class="custom-picker-trigger" id="s-trip-trigger">
+                <span class="cp-left"><span class="cp-label" id="s-trip-label">— No Trip ID —</span></span>
+                <i data-lucide="chevron-down" class="cp-chevron"></i>
+              </button>
+              <div class="custom-picker-menu" id="s-trip-menu"></div>
+            </div>
+            <input type="hidden" id="s-trip">
           </div>
         </div>
         <div class="form-group">
           <label>Category</label>
-          <select id="s-category" required>
-            <option value="DIESEL EXPENSE">Diesel Expense</option>
-            <option value="COMMISSION">Commission</option>
-            <option value="MUNSHI FEE">Munshi Fee</option>
-            <option value="TDS">TDS</option>
-            <option value="FOOD">Food</option>
-            <option value="MAINTENANCE">Maintenance</option>
-            <option value="TOLL">Toll</option>
-            <option value="FUEL">Fuel</option>
-            <option value="BREAKDOWN">Breakdown</option>
-            <option value="DRIVER">Driver</option>
-            <option value="TRIP FARE">Trip Fare</option>
-            <option value="ADVANCE">Advance</option>
-            <option value="OTHER">Other</option>
-          </select>
+          <div class="custom-picker cat-picker" id="s-cat-picker">
+            <button type="button" class="custom-picker-trigger" id="s-cat-trigger">
+              <span class="cp-left">
+                <i data-lucide="tag" id="s-cat-icon" style="width:13px;height:13px;flex-shrink:0;"></i>
+                <span class="cp-label" id="s-cat-label">Diesel Expense</span>
+              </span>
+              <i data-lucide="chevron-down" class="cp-chevron"></i>
+            </button>
+            <div class="custom-picker-menu" id="s-cat-menu"></div>
+          </div>
+          <input type="hidden" id="s-category" value="DIESEL EXPENSE" required>
         </div>
         <div class="form-group" id="s-remarks-group" style="display:none;">
           <label>Custom Category / Remarks</label>
@@ -768,7 +811,10 @@
           </div>
           <div class="form-group">
             <label>Date</label>
-            <input type="date" id="e-date" required>
+            <div class="date-field-wrap">
+              <i data-lucide="calendar-days"></i>
+              <input type="date" id="e-date" required>
+            </div>
           </div>
         </div>
         <div class="form-row">
@@ -792,28 +838,29 @@
           </div>
           <div class="form-group">
             <label>Trip ID (Select Generated)</label>
-            <select id="e-trip" required>
-              <option value="">Select Trip ID</option>
-            </select>
+            <div class="custom-picker trip-picker" id="e-trip-picker">
+              <button type="button" class="custom-picker-trigger" id="e-trip-trigger">
+                <span class="cp-left"><span class="cp-label" id="e-trip-label">Select Trip ID</span></span>
+                <i data-lucide="chevron-down" class="cp-chevron"></i>
+              </button>
+              <div class="custom-picker-menu" id="e-trip-menu"></div>
+            </div>
+            <input type="hidden" id="e-trip" required>
           </div>
         </div>
         <div class="form-group">
           <label>Category</label>
-          <select id="e-category" required>
-            <option value="DIESEL EXPENSE">Diesel Expense</option>
-            <option value="COMMISSION">Commission</option>
-            <option value="MUNSHI FEE">Munshi Fee</option>
-            <option value="TDS">TDS</option>
-            <option value="FOOD">Food</option>
-            <option value="MAINTENANCE">Maintenance</option>
-            <option value="TOLL">Toll</option>
-            <option value="FUEL">Fuel</option>
-            <option value="BREAKDOWN">Breakdown</option>
-            <option value="DRIVER">Driver</option>
-            <option value="TRIP FARE">Trip Fare</option>
-            <option value="ADVANCE">Advance</option>
-            <option value="OTHER">Other</option>
-          </select>
+          <div class="custom-picker cat-picker" id="e-cat-picker">
+            <button type="button" class="custom-picker-trigger" id="e-cat-trigger">
+              <span class="cp-left">
+                <i data-lucide="tag" id="e-cat-icon" style="width:13px;height:13px;flex-shrink:0;"></i>
+                <span class="cp-label" id="e-cat-label">Diesel Expense</span>
+              </span>
+              <i data-lucide="chevron-down" class="cp-chevron"></i>
+            </button>
+            <div class="custom-picker-menu" id="e-cat-menu"></div>
+          </div>
+          <input type="hidden" id="e-category" value="DIESEL EXPENSE" required>
         </div>
         <div class="form-group" id="e-remarks-group" style="display:none;">
           <label>Category Remarks / Type</label>
@@ -884,11 +931,27 @@
     const DELETE_PIN_KEY = 'veltrix-delete-pin';
     const DEFAULT_DELETE_PIN = '9973';
 
+    // Stylish Category List (Matches trips.html)
+    const CATEGORY_OPTIONS = [
+      { value: 'DIESEL EXPENSE', label: 'Diesel Expense', icon: 'fuel' },
+      { value: 'COMMISSION', label: 'Commission', icon: 'percent' },
+      { value: 'MUNSHI FEE', label: 'Munshi Fee', icon: 'clipboard-list' },
+      { value: 'TDS', label: 'TDS', icon: 'landmark' },
+      { value: 'FOOD', label: 'Food', icon: 'utensils' },
+      { value: 'MAINTENANCE', label: 'Maintenance', icon: 'wrench' },
+      { value: 'TOLL', label: 'Toll', icon: 'milestone' },
+      { value: 'FUEL', label: 'Fuel', icon: 'droplets' },
+      { value: 'BREAKDOWN', label: 'Breakdown', icon: 'alert-triangle' },
+      { value: 'DRIVER', label: 'Driver', icon: 'user' },
+      { value: 'TRIP FARE', label: 'Trip Fare', icon: 'indian-rupee' },
+      { value: 'ADVANCE', label: 'Advance', icon: 'wallet' },
+      { value: 'OTHER', label: 'Other', icon: 'tag' }
+    ];
+
     function getDeletePin() {
       return localStorage.getItem(DELETE_PIN_KEY) || DEFAULT_DELETE_PIN;
     }
 
-    // Format YYYY-MM-DD -> DD/MM/YY
     function formatDateDDMMYY(dateStr) {
       if (!dateStr || typeof dateStr !== 'string') return '';
       const parts = dateStr.split('-');
@@ -896,9 +959,57 @@
       return `${parts[2].slice(0, 2)}/${parts[1]}/${parts[0].slice(-2)}`;
     }
 
-    // Rounded INR formatting
     function inr(num) {
       return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+    }
+
+    // Custom Category Picker Renderer
+    function renderCategoryPicker(prefix) {
+      const hiddenEl = document.getElementById(`${prefix}-category`);
+      const labelEl = document.getElementById(`${prefix}-cat-label`);
+      const menuEl = document.getElementById(`${prefix}-cat-menu`);
+      const pickerEl = document.getElementById(`${prefix}-cat-picker`);
+      const remGroup = document.getElementById(`${prefix}-remarks-group`);
+      const remInput = document.getElementById(`${prefix}-remarks`);
+      if (!hiddenEl || !menuEl || !labelEl) return;
+
+      const val = hiddenEl.value || 'DIESEL EXPENSE';
+      const activeObj = CATEGORY_OPTIONS.find(c => c.value === val) || CATEGORY_OPTIONS[0];
+      labelEl.textContent = activeObj.label;
+
+      if (val === 'OTHER') {
+        remGroup.style.display = 'flex';
+        remInput.required = true;
+      } else {
+        remGroup.style.display = 'none';
+        remInput.required = false;
+      }
+
+      menuEl.innerHTML = CATEGORY_OPTIONS.map(c => `
+        <button type="button" class="cp-option ${c.value === val ? 'active' : ''}" data-val="${c.value}">
+          <span class="cp-opt-main">
+            <span class="cp-opt-icon"><i data-lucide="${c.icon}" style="width:13px;height:13px;"></i></span>
+            <span class="cp-opt-title">${c.label}</span>
+          </span>
+          <i data-lucide="check" class="cp-opt-check"></i>
+        </button>
+      `).join('');
+
+      menuEl.querySelectorAll('.cp-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          hiddenEl.value = btn.dataset.val;
+          pickerEl.classList.remove('open');
+          renderCategoryPicker(prefix);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function setCategoryValue(prefix, val) {
+      const hiddenEl = document.getElementById(`${prefix}-category`);
+      if (hiddenEl) hiddenEl.value = val;
+      renderCategoryPicker(prefix);
     }
 
     // PIN Modal Controls
@@ -1003,35 +1114,21 @@
 
     function fromCloudLedger(e) {
       return {
-        id: e.id,
-        date: e.date,
-        vehicle: e.vehicle || 'GENERAL',
-        tripId: e.trip_id ?? e.tripId ?? '',
-        type: e.type || 'expense',
-        category: e.category || 'OTHER',
-        remarks: e.remarks || '',
-        desc: e.description ?? e.desc ?? '',
-        amount: Number(e.amount) || 0,
-        bankId: e.bank_id ?? e.bankId ?? '',
-        paidBy: e.paid_by ?? e.paidBy ?? 'Company',
+        id: e.id, date: e.date, vehicle: e.vehicle || 'GENERAL',
+        tripId: e.trip_id ?? e.tripId ?? '', type: e.type || 'expense',
+        category: e.category || 'OTHER', remarks: e.remarks || '',
+        desc: e.description ?? e.desc ?? '', amount: Number(e.amount) || 0,
+        bankId: e.bank_id ?? e.bankId ?? '', paidBy: e.paid_by ?? e.paidBy ?? 'Company',
         source: e.source || 'Manual'
       };
     }
 
     function toCloudLedger(e) {
       return {
-        id: e.id,
-        date: e.date,
-        vehicle: e.vehicle,
-        trip_id: e.tripId || '',
-        type: e.type,
-        category: e.category,
-        remarks: e.remarks || '',
-        description: e.desc || '',
-        amount: Number(e.amount) || 0,
-        bank_id: e.bankId || '',
-        paid_by: e.paidBy || 'Company',
-        source: e.source || 'Manual'
+        id: e.id, date: e.date, vehicle: e.vehicle, trip_id: e.tripId || '',
+        type: e.type, category: e.category, remarks: e.remarks || '',
+        description: e.desc || '', amount: Number(e.amount) || 0,
+        bank_id: e.bankId || '', paid_by: e.paidBy || 'Company', source: e.source || 'Manual'
       };
     }
 
@@ -1072,17 +1169,12 @@
       }
     }
 
-    // Mirror expense entry into veltrix-expenses + Supabase `expenses` table so trips.html picks it up by Trip ID
     async function syncEntryToTripsExpenses(entry) {
       if (entry.type !== 'expense') return;
       const catLabel = entry.category === 'OTHER' && entry.remarks ? entry.remarks : entry.category;
       const syncRecord = {
-        id: entry.id,
-        date: entry.date,
-        plate: entry.vehicle,
-        category: catLabel,
-        amount: Math.round(Number(entry.amount) || 0),
-        tripId: entry.tripId || '',
+        id: entry.id, date: entry.date, plate: entry.vehicle, category: catLabel,
+        amount: Math.round(Number(entry.amount) || 0), tripId: entry.tripId || '',
         note: `${entry.tripId ? `TRIP ID: ${entry.tripId} • ` : ''}${entry.desc || ''}`
       };
 
@@ -1095,12 +1187,8 @@
 
       if (typeof cloudSave === 'function') {
         await cloudSave('expenses', {
-          id: syncRecord.id,
-          date: syncRecord.date,
-          plate: syncRecord.plate,
-          category: syncRecord.category,
-          amount: syncRecord.amount,
-          note: syncRecord.note
+          id: syncRecord.id, date: syncRecord.date, plate: syncRecord.plate,
+          category: syncRecord.category, amount: syncRecord.amount, note: syncRecord.note
         });
       }
     }
@@ -1148,12 +1236,10 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.displayId.localeCompare(a.displayId));
     }
 
-    // Convert raw/old IDs (like VLT-1798389825348) to formatted IDs (like DEC2603)
     function formatTripIdDisplay(rawId) {
       const clean = String(rawId || '').replace(/\s+/g, '').toUpperCase();
       if (!clean || clean === 'NA' || clean === 'SMS') return '';
       if (/^[A-Z]{3}\d{2}\d{2,}$/.test(clean)) return clean;
-
       const list = getGeneratedTripsList();
       const match = list.find(t =>
         String(t.id || '').replace(/\s+/g, '').toUpperCase() === clean ||
@@ -1162,59 +1248,100 @@
       return match ? match.displayId : clean;
     }
 
-    // Populate both Trip ID dropdowns with ONLY generated Trip IDs from trips.html
-    function populateTripIdDatalist() {
+    // Custom Stylish Trip ID Picker Renderer
+    function renderTripPicker(pickerPrefix, placeholderText) {
       const list = getGeneratedTripsList();
-      const opts = list.map(t => {
-        const label = `${t.displayId} — ${t.plate || 'NO PLATE'} (${formatDateDDMMYY(t.date)})`;
-        return `<option value="${escapeHtml(t.displayId)}" data-plate="${escapeHtml(t.plateUpper)}" data-date="${escapeHtml(t.date || '')}">${escapeHtml(label)}</option>`;
-      }).join('');
+      const hiddenEl = document.getElementById(pickerPrefix);
+      const labelEl = document.getElementById(`${pickerPrefix}-label`);
+      const menuEl = document.getElementById(`${pickerPrefix}-menu`);
+      const pickerEl = document.getElementById(`${pickerPrefix}-picker`);
+      if (!hiddenEl || !menuEl || !labelEl) return;
 
-      const eTrip = document.getElementById('e-trip');
-      const sTrip = document.getElementById('s-trip');
-      if (eTrip) {
-        const prev = eTrip.value;
-        eTrip.innerHTML = `<option value="">Select Trip ID</option>` + opts;
-        if (prev) eTrip.value = prev;
-      }
-      if (sTrip) {
-        const prev = sTrip.value;
-        sTrip.innerHTML = `<option value="">— No Trip ID —</option>` + opts;
-        if (prev) sTrip.value = prev;
-      }
+      const currentVal = hiddenEl.value;
+      const selectedTrip = list.find(t => t.displayId === currentVal);
+      labelEl.textContent = selectedTrip
+        ? `${selectedTrip.displayId} • ${selectedTrip.plate || ''}`
+        : placeholderText;
+
+      const clearOpt = pickerPrefix === 's-trip'
+        ? `<button type="button" class="cp-option ${!currentVal ? 'active' : ''}" data-val="">
+             <span class="cp-opt-text">
+               <span class="cp-opt-title">NO TRIP ID</span>
+               <span class="cp-opt-sub">General expense</span>
+             </span>
+             <i data-lucide="check" class="cp-opt-check"></i>
+           </button>`
+        : '';
+
+      menuEl.innerHTML = clearOpt + list.map(t => `
+        <button type="button" class="cp-option ${currentVal === t.displayId ? 'active' : ''}"
+          data-val="${escapeHtml(t.displayId)}"
+          data-plate="${escapeHtml(t.plateUpper)}"
+          data-date="${escapeHtml(t.date || '')}">
+          <span class="cp-opt-text">
+            <span class="cp-opt-title">${escapeHtml(t.displayId)}</span>
+            <span class="cp-opt-sub">${escapeHtml(t.plate || 'NO PLATE')} • ${formatDateDDMMYY(t.date)}</span>
+          </span>
+          <i data-lucide="check" class="cp-opt-check"></i>
+        </button>
+      `).join('');
+
+      menuEl.querySelectorAll('.cp-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.val || '';
+          hiddenEl.value = val;
+          pickerEl.classList.remove('open');
+          if (val) {
+            const pId = pickerPrefix === 'e-trip' ? 'e-vehicle' : 's-vehicle';
+            const dId = pickerPrefix === 'e-trip' ? 'e-date' : 's-date';
+            if (btn.dataset.plate) document.getElementById(pId).value = btn.dataset.plate;
+            if (btn.dataset.date) document.getElementById(dId).value = btn.dataset.date;
+          }
+          renderTripPicker(pickerPrefix, placeholderText);
+        });
+      });
+
+      lucide.createIcons();
     }
 
-    // Auto-capture matching Trip ID when Vehicle Plate or Date is filled
+    function populateTripIdDatalist() {
+      renderTripPicker('e-trip', 'Select Trip ID');
+      renderTripPicker('s-trip', '— No Trip ID —');
+    }
+
     function autoCaptureTripId(vehicleInputId, dateInputId, tripSelectId) {
       const plate = String(document.getElementById(vehicleInputId).value || '').replace(/\s+/g, '').toUpperCase();
       const dateVal = document.getElementById(dateInputId).value || '';
-      const selectEl = document.getElementById(tripSelectId);
-      if (!selectEl) return;
+      const hiddenEl = document.getElementById(tripSelectId);
+      if (!hiddenEl) return;
 
       const list = getGeneratedTripsList();
       let match = list.find(t => plate && dateVal && t.plateUpper === plate && t.date === dateVal);
-      if (!match && plate) {
-        match = list.find(t => t.plateUpper === plate);
-      }
-      if (!match && dateVal) {
-        match = list.find(t => t.date === dateVal);
-      }
+      if (!match && plate) match = list.find(t => t.plateUpper === plate);
+      if (!match && dateVal) match = list.find(t => t.date === dateVal);
       if (match) {
-        selectEl.value = match.displayId;
+        hiddenEl.value = match.displayId;
+        populateTripIdDatalist();
       }
     }
 
-    // When a Trip ID is manually selected, auto-fill its Vehicle Plate & Date
-    function bindTripDropdownAutoFill(tripSelectId, vehicleInputId, dateInputId) {
-      document.getElementById(tripSelectId).addEventListener('change', (e) => {
-        const opt = e.target.selectedOptions[0];
-        if (!opt || !opt.value) return;
-        const plate = opt.getAttribute('data-plate');
-        const date = opt.getAttribute('data-date');
-        if (plate) document.getElementById(vehicleInputId).value = plate;
-        if (date) document.getElementById(dateInputId).value = date;
+    // Toggle open/close for all custom pickers
+    ['e-trip', 's-trip', 'e-cat', 's-cat'].forEach(prefix => {
+      const trig = document.getElementById(`${prefix}-trigger`);
+      const wrap = document.getElementById(`${prefix}-picker`);
+      if (trig && wrap) {
+        trig.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.custom-picker.open').forEach(p => { if (p !== wrap) p.classList.remove('open'); });
+          wrap.classList.toggle('open');
+        });
+      }
+    });
+    document.addEventListener('click', (e) => {
+      document.querySelectorAll('.custom-picker.open').forEach(wrap => {
+        if (!wrap.contains(e.target)) wrap.classList.remove('open');
       });
-    }
+    });
 
     let banks = [];
     let entries = [];
@@ -1265,7 +1392,6 @@
       const isOpen = monthDropdown.classList.toggle('open');
       monthTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
-
     document.addEventListener('click', (e) => {
       if (!monthDropdown.contains(e.target)) {
         monthDropdown.classList.remove('open');
@@ -1288,9 +1414,7 @@
           cloudLoad('trips')
         ]);
 
-        if (Array.isArray(cTrips)) {
-          saveJson(TRIPS_KEY, cTrips);
-        }
+        if (Array.isArray(cTrips)) saveJson(TRIPS_KEY, cTrips);
 
         if (Array.isArray(cBanks)) {
           const localMap = new Map(banks.map(lb => [lb.id, lb.accountNo]));
@@ -1379,19 +1503,16 @@
       }
     }
 
-    // Compute chronological running balance across all entries, then display newest-first
     function getEntriesWithRunningBalance() {
       const ascending = [...entries]
         .map(e => ({ ...e, paidBy: e.paidBy || 'Company', source: e.source || 'Manual' }))
         .sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
 
       let running = 0;
-      const withBal = ascending.map(e => {
+      return ascending.map(e => {
         running += (e.type === 'income' ? Number(e.amount || 0) : -Number(e.amount || 0));
         return { ...e, runningBalance: running };
-      });
-
-      return withBal.reverse();
+      }).reverse();
     }
 
     function renderLedger() {
@@ -1490,20 +1611,6 @@
     const syncEntryBank = bindPaidByToggle('e-paidby', 'e-bank-group');
     const syncSmsBank = bindPaidByToggle('s-paidby', 's-bank-group');
 
-    function bindOtherToggle(selectId, groupId, inputId) {
-      const sel = document.getElementById(selectId);
-      const grp = document.getElementById(groupId);
-      const inp = document.getElementById(inputId);
-      const sync = () => {
-        if (sel.value === 'OTHER') { grp.style.display = 'flex'; inp.required = true; }
-        else { grp.style.display = 'none'; inp.required = false; }
-      };
-      sel.addEventListener('change', sync);
-      return sync;
-    }
-    const syncEntryRemarks = bindOtherToggle('e-category', 'e-remarks-group', 'e-remarks');
-    const syncSmsRemarks = bindOtherToggle('s-category', 's-remarks-group', 's-remarks');
-
     const entryTypeSel = document.getElementById('e-type');
     const submitBtn = document.getElementById('modal-submit-btn');
     function syncEntrySubmitButton() {
@@ -1551,9 +1658,7 @@
       saveJson(BANKS_KEY, banks);
       renderBanks();
       document.getElementById('bank-modal').classList.remove('open');
-      if (typeof cloudSave === 'function') {
-        await cloudSave('bank_accounts', toCloudBank(newBank));
-      }
+      if (typeof cloudSave === 'function') await cloudSave('bank_accounts', toCloudBank(newBank));
     });
 
     function openSmsModal() {
@@ -1562,8 +1667,9 @@
       document.getElementById('sms-raw').value = '';
       document.getElementById('s-date').valueAsDate = new Date();
       document.getElementById('s-paidby').value = 'Company';
+      document.getElementById('s-trip').value = '';
+      setCategoryValue('s', 'DIESEL EXPENSE');
       syncSmsBank();
-      syncSmsRemarks();
       autoCaptureTripId('s-vehicle', 's-date', 's-trip');
       document.getElementById('sms-modal').classList.add('open');
     }
@@ -1589,11 +1695,10 @@
       const merchMatch = text.match(/\b(?:at|to|from)\s+([A-Za-z0-9 &.,-]+?)(?:\s+on\b|\s+via\b|\.|,|$)/i);
       document.getElementById('s-desc').value = merchMatch ? merchMatch[1].trim() : text.slice(0, 60);
 
-      if (/fuel|diesel|petrol|hpcl|bpcl|iocl|shell/i.test(text)) document.getElementById('s-category').value = 'DIESEL EXPENSE';
-      else if (/toll|fastag|plaza/i.test(text)) document.getElementById('s-category').value = 'TOLL';
-      else if (/food|hotel|dhaba|cafe|restaurant|swiggy|zomato/i.test(text)) document.getElementById('s-category').value = 'FOOD';
-      else if (/repair|garage|tyre|service|workshop/i.test(text)) document.getElementById('s-category').value = 'MAINTENANCE';
-      syncSmsRemarks();
+      if (/fuel|diesel|petrol|hpcl|bpcl|iocl|shell/i.test(text)) setCategoryValue('s', 'DIESEL EXPENSE');
+      else if (/toll|fastag|plaza/i.test(text)) setCategoryValue('s', 'TOLL');
+      else if (/food|hotel|dhaba|cafe|restaurant|swiggy|zomato/i.test(text)) setCategoryValue('s', 'FOOD');
+      else if (/repair|garage|tyre|service|workshop/i.test(text)) setCategoryValue('s', 'MAINTENANCE');
       autoCaptureTripId('s-vehicle', 's-date', 's-trip');
     }
 
@@ -1609,8 +1714,7 @@
       const tripId = parseTripIds(document.getElementById('s-trip').value).map(formatTripIdDisplay).filter(Boolean).join(', ');
 
       const newEntry = {
-        id: 'SMS-' + Date.now(),
-        date: document.getElementById('s-date').value,
+        id: 'SMS-' + Date.now(), date: document.getElementById('s-date').value,
         vehicle, tripId, type, category, remarks,
         desc: document.getElementById('s-desc').value.trim(),
         amount, bankId, paidBy, source: 'SMS'
@@ -1636,10 +1740,10 @@
       document.getElementById('e-type').value = type;
       document.getElementById('e-date').valueAsDate = new Date();
       document.getElementById('e-paidby').value = 'Company';
+      document.getElementById('e-trip').value = '';
       document.getElementById('modal-title').textContent = type === 'income' ? 'Add Income Entry' : 'Add Expense Entry';
-      document.getElementById('e-category').value = type === 'income' ? 'TRIP FARE' : 'DIESEL EXPENSE';
+      setCategoryValue('e', type === 'income' ? 'TRIP FARE' : 'DIESEL EXPENSE');
       syncEntryBank();
-      syncEntryRemarks();
       syncEntrySubmitButton();
       autoCaptureTripId('e-vehicle', 'e-date', 'e-trip');
       modal.classList.add('open');
@@ -1656,13 +1760,13 @@
       document.getElementById('e-bank').value = entry.bankId || '';
       document.getElementById('e-vehicle').value = entry.vehicle || '';
       document.getElementById('e-trip').value = formatTripIdDisplay(entry.tripId);
-      document.getElementById('e-category').value = entry.category || 'OTHER';
+      populateTripIdDatalist();
       document.getElementById('e-remarks').value = entry.remarks || '';
+      setCategoryValue('e', entry.category || 'OTHER');
       document.getElementById('e-desc').value = entry.desc || '';
       document.getElementById('e-amount').value = entry.amount || '';
       document.getElementById('modal-title').textContent = 'Edit Transaction';
       syncEntryBank();
-      syncEntryRemarks();
       syncEntrySubmitButton();
       modal.classList.add('open');
     }
@@ -1683,7 +1787,6 @@
       renderLedger();
       await removeFromCloud('ledger', entryId);
 
-      // Remove synced copy from veltrix-expenses & Supabase `expenses`
       const expList = loadJson(EXPENSES_SYNC_KEY).filter(x => x.id !== entryId);
       saveJson(EXPENSES_SYNC_KEY, expList);
       await removeFromCloud('expenses', entryId);
@@ -1700,6 +1803,12 @@
       const remarks = category === 'OTHER' ? document.getElementById('e-remarks').value.trim().toUpperCase() : '';
       const tripIds = parseTripIds(document.getElementById('e-trip').value).map(formatTripIdDisplay).filter(Boolean).join(', ');
 
+      if (!tripIds) {
+        alert('Please select a generated Trip ID.');
+        document.getElementById('e-trip-picker').classList.add('open');
+        return;
+      }
+
       if (existingId) {
         const idx = entries.findIndex(item => item.id === existingId);
         if (idx === -1) return;
@@ -1710,8 +1819,7 @@
         }
 
         const updatedEntry = {
-          ...oldEntry,
-          date: document.getElementById('e-date').value,
+          ...oldEntry, date: document.getElementById('e-date').value,
           vehicle: document.getElementById('e-vehicle').value.trim().toUpperCase(),
           tripId: tripIds, type, category, remarks,
           desc: document.getElementById('e-desc').value.trim(),
@@ -1725,7 +1833,6 @@
         e.target.reset();
         document.getElementById('e-id').value = '';
         syncEntryBank();
-        syncEntryRemarks();
         modal.classList.remove('open');
         renderLedger();
 
@@ -1735,8 +1842,7 @@
       }
 
       const newEntry = {
-        id: 'L-' + Date.now(),
-        date: document.getElementById('e-date').value,
+        id: 'L-' + Date.now(), date: document.getElementById('e-date').value,
         vehicle: document.getElementById('e-vehicle').value.trim().toUpperCase(),
         tripId: tripIds, type, category, remarks,
         desc: document.getElementById('e-desc').value.trim(),
@@ -1749,7 +1855,6 @@
       if (paidBy === 'Company' && bankId) await adjustBankBalance(bankId, type, amount);
       e.target.reset();
       syncEntryBank();
-      syncEntryRemarks();
       modal.classList.remove('open');
       renderLedger();
 
@@ -1759,7 +1864,7 @@
 
     document.getElementById('search-input').addEventListener('input', renderLedger);
 
-    // Export CSV (With Trip ID & Running Balance)
+    // Export CSV
     document.getElementById('export-btn').addEventListener('click', () => {
       const allEntries = getEntriesWithRunningBalance();
       const exportList = selectedMonth === 'all'
@@ -1831,11 +1936,9 @@
     document.getElementById('s-vehicle').addEventListener('input', () => autoCaptureTripId('s-vehicle', 's-date', 's-trip'));
     document.getElementById('s-date').addEventListener('change', () => autoCaptureTripId('s-vehicle', 's-date', 's-trip'));
 
-    // Auto-fill Vehicle Plate & Date when a generated Trip ID is selected
-    bindTripDropdownAutoFill('e-trip', 'e-vehicle', 'e-date');
-    bindTripDropdownAutoFill('s-trip', 's-vehicle', 's-date');
-
     window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPicker('e');
+      renderCategoryPicker('s');
       syncFromSupabase();
       updateProfileMenu();
     });

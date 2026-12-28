@@ -6,7 +6,7 @@ const ASSETS = [
   '/trips.html',
   '/expenses.html',
   '/ledger.html',
-  '/fleet.html',
+  '/ledger.html',
   '/tracking.html',
   '/about.html',
   '/contact.html',

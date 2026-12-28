@@ -190,7 +190,7 @@
       { href: 'trips.html',    label: 'Trips',       icon: 'map-pin' },
       { href: 'expenses.html', label: 'Expenses',    icon: 'receipt' },
       { href: 'ledger.html',   label: 'Ledger Book', icon: 'book-open' },
-      { href: 'fleet.html',    label: 'Fleet',       icon: 'truck' },
+      { href: 'ledger.html',    label: 'Fleet',       icon: 'truck' },
       { href: 'tracking.html', label: 'Live GPS',    icon: 'navigation' },
       { href: 'about.html',    label: 'About',       icon: 'info' },
       { href: 'contact.html',  label: 'Contact',     icon: 'phone-call' }

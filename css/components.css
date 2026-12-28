@@ -1,116 +1,193 @@
 /* ==========================================================================
-   Veltrix Group Fleet Portal — Reusable Components
+   Veltrix Group — Elevated Pro UI Upgrade (Applied Across All Pages)
    ========================================================================== */
 
-/* Cards */
-.vt-card {
-  background: var(--vt-surface);
-  border: 1px solid var(--vt-border);
-  border-radius: var(--vt-radius-lg);
-  padding: 16px;
-  box-shadow: var(--vt-shadow-sm);
+/* 1. Crisp Typography & Tabular Numbers for ₹ Alignment */
+body {
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.008em;
 }
 
-/* Buttons */
-.vt-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: var(--vt-radius-md);
-  border: 1px solid transparent;
-  font-size: 0.85rem;
-  font-weight: 700;
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+.kpi-value,
+.bank-total,
+.bank-item-bal,
+.amt-income,
+.amt-expense,
+.cell-balance,
+.m-val,
+#calc-net,
+td.right {
+  font-variant-numeric: tabular-nums;
 }
 
-.vt-btn-primary {
-  background: var(--vt-navy);
-  color: var(--vt-text-inverse);
-}
-.vt-btn-primary:hover {
-  background: var(--vt-navy-dark);
-  transform: translateY(-1px);
-}
-
-.vt-btn-outline {
-  background: var(--vt-surface);
-  color: var(--vt-navy);
-  border-color: var(--vt-border);
-}
-.vt-btn-outline:hover {
-  background: var(--vt-surface-muted);
+/* 2. Elevated Cards with Soft Layered Shadows */
+.kpi-card,
+.bank-card,
+.payout-card,
+.table-card,
+.trip-card,
+.fleet-card {
+  border-radius: 14px !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow:
+    0 1px 2px rgba(11, 25, 60, 0.04),
+    0 6px 18px rgba(11, 25, 60, 0.05) !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.16s ease;
 }
 
-.vt-btn-danger {
-  background: var(--vt-danger-bg);
-  color: var(--vt-danger);
-  border-color: var(--vt-danger-border);
+.kpi-card:hover,
+.payout-card:hover {
+  border-color: #CBD5E1 !important;
+  box-shadow:
+    0 2px 6px rgba(11, 25, 60, 0.06),
+    0 10px 26px rgba(11, 25, 60, 0.07) !important;
 }
 
-/* Badges */
-.vt-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.vt-badge-success { background: var(--vt-success-bg); color: var(--vt-success); }
-.vt-badge-warning { background: var(--vt-warning-bg); color: var(--vt-warning); }
-.vt-badge-danger  { background: var(--vt-danger-bg);  color: var(--vt-danger); }
-
-/* Responsive Tables */
-.vt-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--vt-border);
-  border-radius: var(--vt-radius-md);
-  background: var(--vt-surface);
+/* 3. Tactile Buttons & Navy Gradient Primary Actions */
+.btn-primary,
+.btn-navy {
+  background: linear-gradient(180deg, #122658 0%, #0B193C 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  min-height: 38px;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  box-shadow: 0 4px 12px rgba(11, 25, 60, 0.18) !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, opacity 0.16s ease;
 }
 
-.vt-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.84rem;
-}
-.vt-table th,
-.vt-table td {
-  padding: 11px 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--vt-border-subtle);
-  white-space: nowrap;
-}
-.vt-table th {
-  background: var(--vt-bg);
-  color: var(--vt-text-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.vt-table tbody tr:hover {
-  background: var(--vt-bg);
+.btn-income {
+  background: linear-gradient(180deg, #22A948 0%, #168A36 100%) !important;
+  border-radius: 10px !important;
+  min-height: 38px;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2) !important;
 }
 
-/* Form Inputs */
+.btn-expense {
+  background: linear-gradient(180deg, #E54856 0%, #C82333 100%) !important;
+  border-radius: 10px !important;
+  min-height: 38px;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2) !important;
+}
+
+.btn-outline,
+.btn-export,
+.btn-ghost {
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-primary:active,
+.btn-navy:active,
+.btn-income:active,
+.btn-expense:active,
+.btn-outline:active,
+.btn-sm:active,
+.kpi-card:active {
+  transform: scale(0.97);
+}
+
+/* 4. Modern Inputs & Focus Rings */
 .vt-input,
-.vt-select {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--vt-radius-md);
-  border: 1px solid var(--vt-border);
-  background: var(--vt-surface);
-  font-size: 0.88rem;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+.vt-select,
+.form-group input,
+.form-group select,
+.form-group textarea {
+  border-radius: 10px !important;
+  border: 1.5px solid #CBD5E1 !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
+
 .vt-input:focus,
-.vt-select:focus {
-  border-color: var(--vt-navy);
-  box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.08);
+.vt-select:focus,
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none !important;
+  border-color: #0B193C !important;
+  box-shadow: 0 0 0 3.5px rgba(11, 25, 60, 0.11) !important;
+  background: #FFFFFF !important;
+}
+
+/* 5. Frosted Top Header & Bottom Navigation */
+.topbar {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+}
+
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 -4px 18px rgba(11, 25, 60, 0.05);
+}
+
+.nav-tab {
+  position: relative;
+  padding: 4px 0;
+  transition: color 0.16s ease;
+}
+
+.nav-tab.active::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 30px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: #0B193C;
+}
+
+/* 6. Smooth Mobile Bottom-Sheet Modals */
+@media (max-width: 639px) {
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .modal,
+  .modal-lg,
+  .modal-sms {
+    border-radius: 22px 22px 0 0 !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    padding: 20px 16px calc(22px + env(safe-area-inset-bottom)) !important;
+    box-shadow: 0 -10px 36px rgba(11, 25, 60, 0.18) !important;
+    animation: vtSheetSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bottom-nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@keyframes vtSheetSlide {
+  from { transform: translateY(28px); opacity: 0.85; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 7. Cleaner Thin Scrollbars */
+.table-wrap::-webkit-scrollbar,
+.vt-select-popover::-webkit-scrollbar,
+.custom-picker-menu::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.table-wrap::-webkit-scrollbar-thumb,
+.vt-select-popover::-webkit-scrollbar-thumb,
+.custom-picker-menu::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
+
+/* 8. Refined Status & Category Pills */
+.pill,
+.cat-pill {
+  letter-spacing: 0.04em !important;
+  padding: 2.5px 8px !important;
+  font-weight: 800 !important;
 }

@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Veltrix Group — Pro UI Polish & Easy Mobile Ergonomics
+   ========================================================================== */
+
+/* 1. Crisp Typography & Tabular Numbers for ₹ Currency Alignment */
+body {
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.006em;
+}
+
+.kpi-value,
+.bank-total,
+.bank-item-bal,
+.amt-income,
+.amt-expense,
+.cell-balance,
+.m-val,
+#calc-net,
+td.right {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Refined Cards with Subtle Depth */
+.kpi-card,
+.bank-card,
+.payout-card,
+.table-card {
+  border-radius: 12px !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: 0 1px 3px rgba(11, 25, 60, 0.04), 0 4px 12px rgba(11, 25, 60, 0.03) !important;
+  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.16s ease;
+}
+
+.kpi-card:active,
+.btn-action:active,
+.btn-primary:active,
+.btn-outline:active,
+.btn-sm:active,
+.btn-ghost:active {
+  transform: scale(0.975);
+}
+
+/* 3. Easier Touch Targets & Cleaner Focus Rings */
+.btn-action,
+.btn-primary,
+.btn-outline {
+  min-height: 38px;
+  border-radius: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  transition: background 0.16s ease, opacity 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.vt-select-trigger:focus-visible {
+  outline: none !important;
+  border-color: #0B193C !important;
+  box-shadow: 0 0 0 3px rgba(11, 25, 60, 0.12) !important;
+}
+
+/* 4. Bottom Sheet Feel on Mobile Modals */
+@media (max-width: 639px) {
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .modal,
+  .modal-lg,
+  .modal-sms {
+    border-radius: 20px 20px 0 0 !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    padding: 20px 16px calc(22px + env(safe-area-inset-bottom)) !important;
+    animation: vtSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bottom-nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@keyframes vtSheetUp {
+  from { transform: translateY(24px); opacity: 0.85; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 5. Active Pill Indicator on Bottom Nav */
+.nav-tab {
+  position: relative;
+  padding: 4px 0;
+  transition: color 0.16s ease;
+}
+.nav-tab.active::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: #0B193C;
+}
+
+/* 6. Toast Notifications (replaces jarring alert() popups) */
+.vt-toast-container {
+  position: fixed;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: calc(100% - 28px);
+  max-width: 360px;
+  pointer-events: none;
+}
+.vt-toast {
+  background: #0B193C;
+  color: #FFFFFF;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(11, 25, 60, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: vtToastIn 0.22s ease;
+}
+.vt-toast.success { border-left: 4px solid #22C55E; }
+.vt-toast.error { border-left: 4px solid #EF4444; }
+.vt-toast.info { border-left: 4px solid #3B82F6; }
+
+@keyframes vtToastIn {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 7. Cleaner Thin Scrollbars on Tables & Dropdowns */
+.table-wrap::-webkit-scrollbar,
+.vt-select-popover::-webkit-scrollbar,
+.custom-picker-menu::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.table-wrap::-webkit-scrollbar-thumb,
+.vt-select-popover::-webkit-scrollbar-thumb,
+.custom-picker-menu::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
